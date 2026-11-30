@@ -20,7 +20,7 @@ const popups = new DeepdotsPopups();
 
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
-  userId: 'customer-123', // valgfrit — din interne bruger-identifikator
+  userId: 'customer-123', // valgfrit, din interne bruger-identifikator
 });
 
 popups.autoLaunch();

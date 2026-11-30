@@ -132,9 +132,9 @@ Den offentlige demo kører SDK'et mod en rigtig Deepdots-konto.
 
 For integratorer der vil se sammenhængen, leveres repository'et med nogle minimale HTML-eksempler:
 
-- `examples/index.html` — grundlæggende side med tids- og event-triggers.
-- `examples/product.html` — exit-trigger på tværs af rute-skift.
-- `examples/clients/casino/index.html` — brugerdefinerede forretnings-event-triggers drevet af `triggerEvent`.
+- `examples/index.html`, grundlæggende side med tids- og event-triggers.
+- `examples/product.html`, exit-trigger på tværs af rute-skift.
+- `examples/clients/casino/index.html`, brugerdefinerede forretnings-event-triggers drevet af `triggerEvent`.
 
 Kør dem lokalt:
 

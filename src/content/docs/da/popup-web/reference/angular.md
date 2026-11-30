@@ -190,6 +190,8 @@ SDK'et har også brug for disse kilder i din CSP:
 | Direktiv | Kilder |
 | --- | --- |
 | `connect-src` | `https://api.deepdots.com` (eller `https://api-dev.deepdots.com` med `nodeEnv: 'development'`). Med `analytics` konfigureret og `geolocation` ikke slået fra, også `https://ipapi.co`, `https://ipwho.is` og `https://ipinfo.io`. |
+| `script-src` | `https://cdn.jsdelivr.net` og `https://unpkg.com`. Surveyens JavaScript hentes derfra, når et popup bruger en surveyversion, der ikke er med i pakken. Uden dem falder popuppet tilbage til det medfølgende survey-SDK. |
+| `style-src` | `https://cdn.jsdelivr.net` og `https://unpkg.com` af samme grund, plus din nonce (se ovenfor). |
 | `img-src` | De hosts, dine surveys' billeder og logoer serveres fra (`https:` er det enkleste). |
 | `font-src` | Hosten for den tilpassede skrifttype, hvis din popups style angiver en skrifttype-`url`. |
 
@@ -205,6 +207,10 @@ Importér ikke `DeepdotsPopups` statisk og kald ikke `init()` fra en komponents 
 
 :::caution
 Opret SDK'et én gang, via servicen. Kald af `init()` fra flere komponenter ville starte flere instanser, hver med sine egne triggers og sin egen analytics-session.
+:::
+
+:::caution[End-to-end-tests]
+Fra **1.23.1** laver SDK'et ingen API-kald fra automatiserede browsere (Playwright, Selenium, Puppeteer) på andre værter end dev- og testværter, så din e2e-suite får ingen popups og ingen fejl. Send `allowAutomatedBrowsers: true` i `provideDeepdots()`, kun i dine testbuilds. Se [API](/da/popup-web/reference/api/#initconfig).
 :::
 
 :::caution

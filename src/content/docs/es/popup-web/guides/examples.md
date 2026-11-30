@@ -132,9 +132,9 @@ La demo pública ejecuta el SDK contra una cuenta real de Deepdots.
 
 Para integradores que quieran ver el cableado, el repositorio incluye varios ejemplos HTML mínimos:
 
-- `examples/index.html` — página básica con triggers de tiempo y de evento.
-- `examples/product.html` — exit trigger entre cambios de ruta.
-- `examples/clients/casino/index.html` — triggers de eventos de negocio personalizados disparados con `triggerEvent`.
+- `examples/index.html`, página básica con triggers de tiempo y de evento.
+- `examples/product.html`, exit trigger entre cambios de ruta.
+- `examples/clients/casino/index.html`, triggers de eventos de negocio personalizados disparados con `triggerEvent`.
 
 Ejecutarlos localmente:
 

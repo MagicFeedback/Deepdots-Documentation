@@ -1,13 +1,13 @@
 ---
 title: Analytics
-description: Automatisk adfærdsanalyse og sporing af brugerdefinerede events med Deepdots Popup SDK.
+description: Automatisk adfærdsanalytics og tracking af egne events med Deepdots Popup SDK til web.
 ---
 
-Deepdots Popup SDK indeholder et indbygget analyselag, der indsamler adfærdsdata fra dine brugere og videresender dem til en dedikeret integration i dit Deepdots-workspace. Det lader dig måle engagement, navigationsmønstre og forretningskritiske events uden at tilføje et separat analyseværktøj.
+Deepdots Popup SDK til web har et indbygget analytics-lag, der indsamler adfærdsdata fra dine brugere og sender dem til en dedikeret integration i dit Deepdots-workspace. Så kan du måle engagement, navigationsmønstre og forretningskritiske events uden at tilføje et separat analyseværktøj.
 
 ## Opsætning
 
-Tilføj et `analytics`-objekt til `init()` med `publicKey` og `integration`-ID'et for den integration, der er oprettet i dit Deepdots-workspace. Uden det kører SDK'et i **dry-run-tilstand** — intet sendes, og med `debug: true` logges hver event-payload til konsollen.
+Tilføj et `analytics`-objekt til `init()` med `publicKey` og `integration`-ID'et for den integration, du har oprettet i dit Deepdots-workspace. Uden det kører SDK'et i **dry-run-tilstand**: intet sendes, og med `debug: true` logges hver event-payload i konsollen.
 
 ```ts
 import { DeepdotsPopups } from '@magicfeedback/popup-sdk';
@@ -23,121 +23,151 @@ popups.init({
 ```
 
 :::tip
-Det er sikkert at udelade `analytics` under udvikling — med `debug: true` logger dry-run-tilstand hver event-payload til konsollen præcis som den ville blive sendt, så du kan verificere dataene, før du går live.
+At udelade `analytics` er sikkert under udvikling. Med `debug: true` logger dry-run-tilstanden hver event-payload i konsollen, præcis som den ville blive sendt, så du kan kontrollere dataene, før du går live.
+:::
+
+:::note[Analytics sendes ikke fra localhost som standard]
+På `localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0` og `::1` forbliver analytics i dry-run, selvom `analytics` er sat (fra **1.23.0**). Dine lokale tests havner ikke i dit produktionsprojekt. Popups, surveys og svar virker som normalt. Hvis du vil sende analytics fra localhost, for eksempel for at teste integrationen mod DEV, så send `trackLocalhost: true`.
 :::
 
 ---
 
 ## Automatiske data
 
-Følgende data indsamles med **nul ekstra kode**, så længe SDK'et er initialiseret:
+Følgende data indsamles **uden ekstra kode**, så længe SDK'et er initialiseret:
 
 | Data | Hvordan | Hvor det vises |
 | --- | --- | --- |
 | Skærmvisninger (`deepdots_page_view`) | History API (pushState / popstate / hashchange) | Events |
-| Aktiv engagementstid (`deepdots_user_engagement`) | `visibilitychange`-listener | Events |
+| Aktiv engagement-tid (`deepdots_user_engagement`) | `visibilitychange`-lytter | Events |
 | Vedvarende brugeridentitet (`user_id`) | Genereres ved første besøg, gemmes i `localStorage` | Metadata |
-| Enhedstype | Udledt fra User-Agent (mobile / tablet / desktop) | Kontekst |
+| Enhedstype | Udledt af User-Agent (mobile / tablet / desktop) | Kontekst |
 | User agent | `navigator.userAgent` | Kontekst |
-| Sprog (`deepdots_language`) | Registreres automatisk (se [Sprogregistrering](#sprogregistrering)) | Kontekst |
+| Sprog (`deepdots_language`) | Registreres automatisk (se [Sprogdetektion](#sprogdetektion)) | Kontekst |
 | App-version | `appVersion` sendt til `init()` | Kontekst |
 
-Hvert flush (skjult faneblad, lukket side eller manuelt `flushAnalytics()`) sender de akkumulerede events som et batch. Backenden grupperer batches efter session, så du ser én tidslinje pr. brugerbesøg, ikke én post pr. flush.
+Hver flush (fanen skjules, siden lukkes eller manuel `flushAnalytics()`) sender de samlede events som ét batch. Backenden grupperer batches efter session, så du ser én tidslinje pr. brugerbesøg i stedet for én post pr. flush.
 
 :::note[React Native]
-I React Native er History API ikke tilgængeligt. Brug [`setScreen(name)`](#react-native) til at rapportere navigation manuelt. Livscyklus-events bruger `onForeground()` / `onBackground()` i stedet for `visibilitychange`.
+I React Native findes History API ikke. Brug [`setScreen(name)`](#react-native) til at rapportere navigation manuelt. SDK'et følger selv appens `AppState`, så der er intet at koble på for livscyklussen (se [React Native](#react-native)).
 :::
 
-### Sprogregistrering
+### Sprogdetektion
 
-Det sprog, der rapporteres i analytics-konteksten — sendt som `deepdots_language` i Feedback-metadataen — bestemmes **automatisk**, i denne rækkefølge:
+Sproget, der rapporteres i analytics-konteksten, sendes som `deepdots_language` i feedbackens metadata, og det bestemmes **automatisk** i denne rækkefølge:
 
-1. Det `language`, der sendes til `init()` — et eksplicit [BCP-47](https://www.rfc-editor.org/info/bcp47)-tag som `'es-ES'`. Sæt dette, når din app har sin egen i18n, og du vil tvinge det rapporterede sprog.
-2. `navigator.language` — browserens sprog (web).
-3. `Intl`-lokaliteten (`Intl.DateTimeFormat().resolvedOptions().locale`) — fallbacken der bruges, når `navigator.language` ikke er tilgængelig. Det er det, der får registreringen til at virke på **React Native med Hermes**, hvor `navigator.language` ikke findes.
+1. Det `language`, der sendes til `init()`: et eksplicit [BCP-47](https://www.rfc-editor.org/info/bcp47)-sprogmærke som `'es-ES'`. Brug det, når din app har sin egen i18n, og du vil fastlægge det rapporterede sprog.
+2. `navigator.language`: browserens sprog (web).
+3. `Intl`-locale (`Intl.DateTimeFormat().resolvedOptions().locale`): reserveløsningen, når `navigator.language` ikke findes. Det er det, der gør detektionen virkende i **React Native med Hermes**, hvor `navigator.language` ikke findes.
 4. Hvis ingen af disse giver et resultat, udelades feltet.
 
 ```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: { publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY', integration: 'YOUR_INTEGRATION_ID' },
-  language: 'es-ES', // valgfrit — tvinger analytics-sproget; registreres automatisk, hvis udeladt
+  language: 'es-ES', // valgfri: tvinger analytics-sproget; detekteres, hvis den udelades
 });
 ```
 
 :::note
-Dette er sproget for metadataen fra **analytics-integrationen**, ikke surveyets identitets-metadata. I modsætning til navigation og livscyklus kræver sprogregistrering ingen host-integration i React Native — `Intl`-fallbacken klarer det. `country` / `city` bestemmes separat via geo-IP.
+Det er sproget i **analytics-integrationens** metadata, ikke surveyens identitetsmetadata. I modsætning til navigation og livscyklus kræver sprogdetektion ingen værtsopsætning i React Native: `Intl`-reserveløsningen klarer det.
 :::
 
-Det bestemte sprog er også det, popup-**sprogmålretning** (`segments.lang`) matches imod, så sætter du `language` eksplicit, fastlægger du begge ting på én gang. I React Native kræver dette **1.1.8 eller nyere** — se [React Native → Sprogsegmenter](/da/popup-web/reference/react-native/#sprogsegmenter).
+Det opløste sprog er også det, som sprogmålretning af popups (`segments.lang`) sammenlignes med. Hvis du sætter `language` eksplicit, låser du derfor begge dele samtidig. I React Native kræves **1.1.8 eller nyere**: se [React Native → Sprogsegmenter](/da/popup-web/reference/react-native/#sprogsegmenter).
 
 ---
 
 ## Sessioner
 
-En session er ét sammenhængende besøg. Backenden ejer session-id'et og syr batches sammen efter `user_id`, så et besøg læses som én tidslinje i stedet for én post pr. flush.
+En session er et sammenhængende besøg. SDK'et laver et session-ID, når sessionen åbnes, og sender det med hvert batch. Backenden grupperer batches efter det ID, så et besøg vises som én tidslinje i stedet for én post pr. flush. Hver session bliver til ét feedback i Deepdots.
 
-Fra **1.2.0** signaleres begge ender af en session eksplicit:
+Begge ender af en session signaleres eksplicit:
 
-- **`deepdots_session_start`** — ved hver sessionsåbning. Det vil sige `init()`, tilbagevenden til forgrunden, samtykke givet med `setTrackingEnabled(true)` og efter et brugerskift. Hvis du initialiserer med `trackingEnabled: false`, åbnes den første session, når samtykket gives.
-- **`deepdots_session_end`** — ved lukning, med en `reason`. Afslutningsbatchen sendes med `completed: true`, hvilket er det, der fortæller backenden, at posten er færdig.
+- **`deepdots_session_start`**: hver gang en session åbnes, med en parameter `reason`, der siger hvorfor: `cold_start` (`init()`, sideindlæsning eller app-start), `foreground` (appen kommer tilbage, efter sessionen blev lukket), `tracking_enabled` (samtykke givet), `user_change` (login eller logout) og `idle_timeout` (en fane ses igen efter mere end 30 minutter skjult). `bfcache_restore` bruges, når en side kommer tilbage fra browserens back/forward-cache. Hvis du initialiserer med `trackingEnabled: false`, åbnes første session, når samtykke gives.
+- **`deepdots_session_end`**: ved lukning, med en `reason`. Det afsluttende batch sendes med `completed: true`, og det fortæller backenden, at posten er færdig.
 
-Afslutningsbatchen flusher alt, der stadig var åbent, i denne rækkefølge: den aktuelle skærms `deepdots_page_view`, en eventuel ventende `deepdots_mini_service_exit`, den akkumulerede `deepdots_user_engagement` og til sidst `deepdots_session_end`. Intet efterlades til et flush, der aldrig kommer.
+Det afsluttende batch tømmer alt, der stadig er åbent, i rækkefølge: den aktuelle skærms `deepdots_page_view`, eventuelle ventende `deepdots_mini_service_exit`, den samlede `deepdots_user_engagement` og til sidst `deepdots_session_end`. Intet efterlades til en flush, der aldrig kommer.
 
 | `reason` | Hvornår |
 | --- | --- |
-| `page_hide` | Siden lukkes (`pagehide`), og sessionen kan ikke sættes på pause, eller backenden lukker en sat på pause — web (se nedenfor) |
-| `background` | Appen går i baggrunden (`onBackground()`) — React Native |
+| `page_hide` | Siden lukkes, og sessionen kan ikke suspenderes, eller backenden lukker en suspenderet session. Web (se nedenfor) |
+| `background` | Appen går til baggrunden. React Native. Hvis den kommer tilbage inden for 5 minutter, fortsætter samme session |
+| `idle_timeout` | En fane, der har været skjult i mere end 30 minutter, ses igen. Den gamle session lukkes, og en ny starter |
 | `user_change` | `setUserId()` skiftede bruger |
 | `tracking_disabled` | `setTrackingEnabled(false)` |
 | `manual` | `endSession()` |
 
-### Genindlæsning deler ikke sessionen
+### Anonym besøgende, der logger ind
 
-Fra **1.11.0** lukker `pagehide` ikke længere sessionen på web. Browseren udløser det på samme måde ved en genindlæsning (Cmd+R / F5) eller en navigation med fuld sideindlæsning som når fanen lukkes, så lukning der delte hver genindlæsning i to poster. Nu bliver sessionen **sat på pause**:
+Hvis appen starter uden `userId` og sætter det ved login, behandles besøgende som den samme person. Den nye session registrerer det anonyme ID som `previous_user_id`, og popup-historikken bevares, så brugeren ikke ser det samme popup igen. At skifte fra én bruger til en anden, eller logge ud, er et almindeligt brugerskift uden kobling.
 
-1. Sidens sidste batch sender det ventende (den aktuelle `deepdots_page_view`, mini-service-exits og engagement) med en `deepdots_session_suspend`-hændelse og **uden** `completed`.
-2. Postens id gemmes i `sessionStorage`, som overlever en genindlæsning og forsvinder, når fanen lukkes.
-3. Hvis siden indlæses igen i samme fane inden for **1 minut**, fortsætter SDK'et i samme post. Dens første batch har en `deepdots_session_resume`-hændelse (med `suspended_ms`) i stedet for `deepdots_session_start`, så den tæller ikke som en ny session.
+### Genindlæsning bevarer sessionen
+
+Fra **1.11.0** lukker `pagehide` ikke længere sessionen på web. Browseren udsender `pagehide` på samme måde ved genindlæsning (Cmd+R / F5) eller fuld sidenavigation som ved lukning af fanen, så lukning der delte hver genindlæsning i to poster. Nu **suspenderes** sessionen:
+
+1. Det sidste batch på siden sender det, der er ventet (den aktuelle `deepdots_page_view`, mini-service-udgange og engagement), med et `deepdots_session_suspend`-event og **uden** `completed`.
+2. Post-ID'et gemmes i `sessionStorage`, som overlever en genindlæsning og forsvinder med fanen.
+3. Hvis siden indlæses igen i samme fane inden for **1 minut**, fortsætter SDK'et i samme post. Dets første batch har et `deepdots_session_resume`-event (med `suspended_ms`) i stedet for `deepdots_session_start`, så det tæller ikke som en ny session.
 4. Hvis fanen blev lukket, lukker backenden sessionen nogle minutter senere og tilføjer `deepdots_session_end` med `reason: page_hide`.
 
-En anden fane, en anden bruger eller en anden analytics-integration arver aldrig en session sat på pause. Hvis posten endnu ikke kendes, når siden skjules (den første batch er stadig undervejs), eller `sessionStorage` ikke er tilgængelig, lukkes sessionen som før.
+En anden fane, en anden bruger eller en anden analytics-integration arver aldrig en suspenderet session. Hvis posten ikke er kendt endnu, når siden skjules (første batch er stadig på vej), eller hvis `sessionStorage` ikke er tilgængelig, lukkes sessionen som før.
+
+### Forbind din backend til en session
+
+Hver analytics-session bliver til ét feedback i Deepdots, og API'et gemmer sessionens ID på det som `sdkSessionId`. Send det ID til din backend, så kan den finde feedbacket (`GET /feedbacks?filter={"where":{"sdkSessionId":"<id>"}}`) og tilføje data senere, for eksempel push-leverancer, som appen ikke ser.
+
+```ts
+popups.init({
+  apiKey: 'YOUR_PUBLIC_API_KEY',
+  analytics: { publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY', integration: 'YOUR_INTEGRATION_ID' },
+  onFeedbackSession: ({ sessionId, status }) => {
+    // 'open': API'et accepterede første batch. 'closed': feedbacket findes inden for sekunder.
+    myBackend.reportSession(sessionId, status);
+  },
+});
+```
+
+- `open` kommer, når API'et accepterer sessionens første batch, og `closed`, når det accepterer det afsluttende. En session, hvis eneste batch er det afsluttende, melder kun `closed`.
+- `closed` kommer ikke, hvis siden lukkes, før den afsluttende anmodning er returneret, hvis en session droppes efter at have været skjult i 30 minutter, eller hvis den afsluttende anmodning fejler. I de tilfælde kom ID'et allerede med `open`, og API'et lukker selv posten senere.
+- Gem efter `sessionId`, ikke efter ankomstrækkefølge. Den næste sessions `open` kan komme før den forrige sessions `closed`.
+- `getFeedbackSessionId()` returnerer den åbne sessions ID, eller `null`, før dens første batch er accepteret, og efter den er lukket.
+- Det er ikke det samme som `getSessionId()`, som er SDK'ets eget session-ID og ikke kan bruges til at slå feedbacket op.
 
 ### `endSession()`
 
-Lukker sessionen eksplicit. Brug den ved logout eller ved afslutningen af et selvindeholdt flow, når besøget er slut, men siden eller appen ikke er:
+Lukker sessionen eksplicit. Brug det ved logout eller ved afslutningen af et selvstændigt flow, hvor besøget er forbi, men siden eller appen ikke er det:
 
 ```ts
 popups.endSession();
 ```
 
-Den næste sporede event åbner en ny session.
+Den næste sporede handling åbner en ny session.
 
 ### `setUserId(userId?)`
 
-Rapporterer et brugerskift — login, logout eller kontoskift. Den lukker den forrige brugers session med `reason: 'user_change'`, skifter identiteten og åbner en ny session, så de to brugere aldrig deler tidslinje:
+Rapporterer et brugerskift: login, logout eller kontoskift. Det lukker den forrige brugers session med `reason: 'user_change'`, skifter identiteten og åbner en ny session, så de to brugere aldrig deler en tidslinje:
 
 ```ts
-// Login: tilskriv det følgende dit eget bruger-id
+// Login: tilskriv det følgende til dit eget bruger-ID
 popups.setUserId('customer-123');
 
-// Logout: tilbage til SDK'ets anonyme id
+// Logout: tilbage til SDK'ets anonyme ID
 popups.setUserId();
 ```
 
 :::caution
-Brugerattributter og metrikker sat med [`setUserAttributes`](#brugerattributter) og [`setMetric`](#metrikker) **kasseres** ved et brugerskift — de tilhørte den forrige bruger. Sæt dem igen efter skiftet.
+Brugerattributter og målinger, der sættes med [`setUserAttributes`](#brugerattributter) og [`setMetric`](#målinger), **kasseres** ved et brugerskift, fordi de hørte til den forrige bruger. Sæt dem igen efter skiftet.
 :::
 
 :::note
-`setUserId()` er til et skift *under* sessionen. For at identificere den bruger, du allerede kender ved opstart, skal du sende `userId` til `init()`.
+`setUserId()` er til et skift *under* sessionen. Hvis du kender brugeren ved opstart, skal du sende `userId` til `init()`.
 :::
 
 ---
 
-## Brugerdefinerede events
+## Egne events
 
-Brug `track(name, params?)` til at registrere enhver forretnings-event. Event-navne er frie strenge — brug snake_case med små bogstaver for at være konsistent med de automatiske events.
+Brug `track(name, params?)` til at registrere enhver forretningshændelse. Eventnavne er frie tekststrenge. Brug små bogstaver med snake_case for at holde dem i tråd med de automatiske events.
 
 ```ts
 popups.track('add_to_cart', { product_id: 'p-123', value: 49.9, currency: 'EUR' });
@@ -147,25 +177,25 @@ popups.track('plan_upgraded', { plan: 'pro', billing: 'annual' });
 
 ### Søgning
 
-`trackSearch` registrerer en søgeforespørgsel sammen med antallet af resultater. SDK'et tilføjer automatisk `has_results: boolean` ud fra antallet.
+`trackSearch` registrerer en søgning sammen med antallet af resultater. SDK'et tilføjer automatisk `has_results: boolean` ud fra antallet.
 
 ```ts
-popups.trackSearch('løbesko', 0);      // ingen resultater — has_results: false
-popups.trackSearch('t-shirt', 142);    // has_results: true
+popups.trackSearch('running shoes', 0);   // ingen resultater: has_results: false
+popups.trackSearch('t-shirt', 142);       // has_results: true
 ```
 
-### Findbarhedsfriktion
+### Friktion ved at finde
 
-Registrer de øjeblikke, hvor brugere har svært ved at finde det, de har brug for:
+Registrer øjeblikke, hvor brugere har svært ved at finde det, de har brug for:
 
 ```ts
 popups.trackFindabilityFriction('checkout_address');
 popups.trackFindabilityFriction('plan_comparison');
 ```
 
-### Funnel-trin
+### Trin i en tragt
 
-Spor trin inde i en navngiven funnel. Grupper relaterede trin under samme `funnel` og `taskId`, så backenden kan beregne konverteringsrater:
+Registrer trin inde i en navngivet tragt. Gruppér relaterede trin under samme `funnel` og `taskId`, så backenden kan beregne konverteringsrater:
 
 ```ts
 popups.trackFunnelStep('onboarding', 'account_created', 'task-42');
@@ -175,50 +205,50 @@ popups.trackFunnelStep('onboarding', 'first_popup_seen', 'task-42');
 
 ### Meningsfulde interaktioner
 
-Registrer en meningsfuld interaktion — et øjeblik, der signalerer, at brugeren fik reel værdi ud af din app. `interactionType` er grupperingsdimensionen, så hold et lille, stabilt sæt af navne (`get_help`, `homepage`, `contact_support`):
+Registrer en meningsfuld interaktion: et øjeblik, der viser, at brugeren fik reel værdi ud af din app. `interactionType` er grupperingsdimensionen, så hold et lille, stabilt sæt navne (`get_help`, `homepage`, `contact_support`):
 
 ```ts
 popups.trackMeaningfulInteraction('get_help');
 popups.trackMeaningfulInteraction('homepage', { screen: '/home' });
 ```
 
-Hvert kald udsender et `deepdots_meaningful_interaction`-event, der driver **Effectiveness**-dashboardet.
+Hvert kald udsender et `deepdots_meaningful_interaction`-event, som driver dashboardet **Effectiveness**.
 
 :::caution
-Brug denne helper i stedet for `track('meaningful_interaction')`. Et brugerdefineret event sendes med navnerummet `deepdots_event_meaningful_interaction`, som Effectiveness-rapporterne ikke læser — så dataene ville lande i integrationen, men aldrig dukke op på den side. Et kald med en tom `interactionType` kasseres med en advarsel i konsollen.
+Brug denne helper i stedet for `track('meaningful_interaction')`. Et eget event sendes med navneområdet `deepdots_event_meaningful_interaction`, som Effectiveness-rapporterne ikke læser, så dataene havner i integrationen, men vises aldrig på den side. Et kald med tom `interactionType` kasseres med en konsoladvarsel.
 :::
 
 ---
 
-## Sporing af mini-services
+## Tracking af mini-tjenester
 
-En mini-service er ethvert afgrænset workflow i din app (checkout-flow, onboarding-guide, support-chat). SDK'et sporer indgang, udgang og varighed automatisk, når du signalerer grænserne:
+En mini-tjeneste er et afgrænset forløb i din app (checkout, onboarding-guide, supportchat). SDK'et sporer indgang, udgang og varighed automatisk, når du markerer grænserne:
 
 ```ts
-// Brugeren går ind i checkout-flowet
+// Brugeren går ind i checkout-forløbet
 popups.enterMiniService('checkout', 'home_banner');
 
-// … brugeren fuldfører eller forlader flowet …
+// … brugeren fuldfører eller opgiver forløbet …
 
-// Brugeren forlader det — send samme navn; varigheden beregnes automatisk
+// Brugeren forlader: send det samme navn; varigheden beregnes automatisk
 popups.exitMiniService('checkout');
 ```
 
-Flere mini-services kan være aktive på én gang (f.eks. en support-chat åbnet under checkout). Luk altid hver enkelt ved **navn**, så det rette workflow får sin `deepdots_mini_service_exit` og varighed:
+Flere mini-tjenester kan være aktive samtidig (for eksempel en supportchat, der åbnes under checkout). Luk altid hver enkelt med **navnet**, så det rigtige forløb får sit `deepdots_mini_service_exit` og sin varighed:
 
 ```ts
 popups.enterMiniService('checkout', 'home_banner');
 popups.enterMiniService('support_chat', 'fab');   // begge aktive nu
-popups.exitMiniService('checkout');               // lukker checkout; support_chat forbliver åben
+popups.exitMiniService('checkout');               // lukker checkout; support_chat er stadig åben
 ```
 
-Ethvert survey, der vises, mens en mini-service er aktiv, får automatisk et `mini_service`-metadata-tag (den senest indtastede), hvilket lader dig filtrere CSAT-resultater efter workflow-kontekst i Deepdots.
+Enhver survey, der vises, mens en mini-tjeneste er aktiv, får automatisk et `mini_service`-metadatamærke (den senest startede), så du kan filtrere CSAT-resultater efter forløbskonteksten i Deepdots.
 
 ---
 
 ## Brugerattributter
 
-Kald `setUserAttributes` for at knytte forretningsattributter til brugerens analytics-kontekst. Disse inkluderes i hvert efterfølgende flush.
+Kald `setUserAttributes` for at knytte forretningsattributter til brugerens analytics-kontekst. De medtages i hver efterfølgende flush.
 
 ```ts
 popups.setUserAttributes({
@@ -228,24 +258,24 @@ popups.setUserAttributes({
 });
 ```
 
-Attributter er kumulative — hvert kald flettes med tidligere angivne.
+Attributter er kumulative: hvert kald lægges sammen med de tidligere.
 
 :::caution[De overlever ikke en genindlæsning]
-Attributterne ligger i hukommelsen i SDK-instansen: en genindlæsning af siden (eller en genstart af appen i React Native) rydder dem. Sæt dem igen efter hvert `init()`. [`setContactAttributes`](#kontaktpost) nedenfor er den vedvarende modpart.
+Attributterne holdes i hukommelsen i SDK-instansen: en genindlæsning af siden (eller en genstart af appen i React Native) rydder dem. Sæt dem igen efter hver `init()`. [`setContactAttributes`](#kontaktpost) nedenfor er den vedvarende modpart.
 :::
 
-De følger de samme regler som [metrikker](#metrikker): værdier konverteres til tekst, tomme nøgler ignoreres, og kaldet er en no-op, mens tracking er deaktiveret. Et batch afsendes kun, når der er ventende events, så attributter, der sættes uden efterfølgende aktivitet, følger med det første batch med indhold.
+De følger de samme regler som [målinger](#målinger): værdier konverteres til tekst, tomme nøgler ignoreres, og kaldet er en no-op, mens tracking er slået fra. Et batch sendes kun, når der er ventende events, så attributter, der sættes uden senere aktivitet, følger med det første batch, der har indhold.
 
 ### Kontaktpost
 
-`setContactAttributes` sender attributterne til `POST /sdk/popups/contact` og opretter eller opdaterer brugerens kontaktpost i Deepdots. Dette endpoint kaldes kun, når et `userId` blev angivet i `init()`, og tracking er aktiveret.
+`setContactAttributes` sender attributterne til `POST /sdk/popups/contact` og opretter eller opdaterer brugerens kontaktpost i Deepdots. Endpointet kaldes kun, når der er sendt et `userId` til `init()`, og tracking er slået til.
 
 ```ts
 const sent = await popups.setContactAttributes({ language: 'en', age: 34, plan: 'premium' });
-// sent: true hvis et POST blev udført, false hvis attributterne ikke er ændret (deduplikering)
+// sent: true, hvis et POST blev sendt; false, hvis attributterne ikke er ændret (deduplikering)
 ```
 
-Du kan også sende `contactAttributes` direkte i `init()` for at udløse kontaktopdateringen ved opstart:
+Du kan også sende `contactAttributes` direkte til `init()` for at udløse kontaktopdateringen ved opstart:
 
 ```ts
 popups.init({
@@ -257,9 +287,9 @@ popups.init({
 
 ---
 
-## Metrikker
+## Målinger
 
-Kald `setMetric(key, value)` for at registrere en **målbar værdi** — en mængde, du vil rapportere sammen med brugerens analytics-kontekst, såsom kurvværdi eller antal varer i kurven.
+Kald `setMetric(key, value)` for at registrere en **målbar værdi**: en mængde, du vil rapportere sammen med brugerens analytics-kontekst, for eksempel kurvens værdi eller antallet af varer i kurven.
 
 ```ts
 popups.setMetric('cart_value', 49.99);
@@ -272,17 +302,17 @@ Signaturen er:
 setMetric(key: string, value: string | number | boolean): void
 ```
 
-Metrikker lander i et **dedikeret `metrics`-felt** i analytics-payloaden (`POST /sdk/feedback`), adskilt fra `metadata` og fra [brugerattributter](#brugerattributter).
+Målinger havner i et **dedikeret `metrics`-felt** i analytics-payloaden (`POST /sdk/feedback`), adskilt fra `metadata` og fra [brugerattributter](#brugerattributter).
 
 ### Adfærd
 
-- **Vedvarende** — når den er sat, gensendes værdien ved hvert flush, indtil den ændres.
-- **Overskriver pr. key** — at kalde `setMetric` igen med samme key erstatter den tidligere værdi.
-- **Konverteres til string** — værdien gemmes som string på wiren (`49.99` → `"49.99"`).
-- **Tomme keys ignoreres** — et kald med tom `key` er en no-op.
-- **Respekterer kill-switchen** — det er en no-op, mens tracking er deaktiveret (se [Privatliv og samtykke](#privatliv-og-samtykke)).
+- **Vedvarende**: når værdien er sat, sendes den igen i hver flush, indtil den ændres.
+- **Overskrives efter nøgle**: et nyt kald til `setMetric` med samme nøgle erstatter den tidligere værdi.
+- **Konverteres til tekst**: værdien gemmes som tekst på wire'en (`49.99` → `"49.99"`).
+- **Tomme nøgler ignoreres**: et kald med tom `key` er en no-op.
+- **Respekterer kill-switchen**: det er en no-op, mens tracking er slået fra (se [Privatliv og samtykke](#privatliv-og-samtykke)).
 
-### Metrikker vs. brugerattributter
+### Målinger vs. brugerattributter
 
 Begge knytter kontekst til brugeren, men de besvarer forskellige spørgsmål:
 
@@ -292,85 +322,87 @@ Begge knytter kontekst til brugeren, men de besvarer forskellige spørgsmål:
 | Eksempel | `plan: 'pro'`, `sector: 'retail'` | `cart_value: 49.99`, `items_in_cart: 3` |
 | Payload-felt | `metadata` | `metrics` |
 
-Brug attributter til *hvem* — kategorierne du filtrerer og grupperer efter — og metrikker til *hvor meget* — mængderne du måler.
+Brug attributter til *hvem*: de kategorier, du filtrerer og grupperer efter. Brug målinger til *hvor meget*: de mængder, du måler.
 
 ---
 
-## Messaging
+## Beskeder
 
-Spor livscyklussen for din apps notifikationer (push og in-app), så Deepdots kan måle levering, click-through og konvertering pr. besked. Brug en enkelt metode, `trackMessage(stage, options)`, ved hvert trin i besked-funnelen:
+Spor livscyklussen for dine app-notifikationer (push og in-app), så Deepdots kan måle levering, klik og konvertering for hver besked. Brug en enkelt metode, `trackMessage(stage, options)`, på hvert trin i beskedtragten:
 
 ```ts
 // Notifikationen blev leveret (push modtaget, eller in-app-besked vist)
 popups.trackMessage('delivered', { id: 'msg-42', title: 'Summer Sale', channel: 'push', campaign: 'summer_sale' });
 
-// Brugeren trykkede / klikkede på den
+// Brugeren trykkede på eller klikkede på den
 popups.trackMessage('clicked', { id: 'msg-42', title: 'Summer Sale', channel: 'push' });
 
-// Brugeren fuldførte den tilsigtede handling (f.eks. købte)
+// Brugeren fuldførte den tiltænkte handling (f.eks. købte)
 popups.trackMessage('converted', { id: 'msg-42', title: 'Summer Sale', channel: 'push', value: 49.9, currency: 'EUR' });
 ```
 
 | Felt | Type | Beskrivelse |
 | --- | --- | --- |
-| `stage` (1. arg) | `'delivered'` / `'clicked'` / `'converted'` | Trin i besked-funnelen |
-| `id` | string | Korrelerer trinnene for den samme besked |
-| `title` | string | Grupperingsdimension for Messaging-metrikker |
+| `stage` (1. argument) | `'delivered'` / `'clicked'` / `'converted'` | Trin i beskedtragten |
+| `id` | string | Kobler trinene for den samme besked |
+| `title` | string | Grupperingsdimension for beskedmålingerne |
 | `channel` | `'push'` / `'in_app'` | Leveringskanal |
 | `campaign` | string? | Kampagnenavn (valgfrit) |
-| `value` / `currency` | number / string | Konverteringsværdi (typisk ved `converted`) |
-| `params` | object? | Ekstra nøgle/værdi-par |
+| `value` / `currency` | number / string | Konverteringsværdi (typisk på `converted`) |
+| `params` | object? | Eventuelle ekstra nøgle/værdi-par |
 
-Hvert kald udsender én `deepdots_message`-event; backenden grupperer efter `title` (og opdeler efter registreringsstatus / kanal) for at beregne leveringsantal, CTR, unikke click-through-brugere, konverteringsrate og handlingsbrugere.
+Hvert kald udsender ét `deepdots_message`-event. Backenden grupperer efter `title` (og opdeler efter registreringsstatus / kanal) for at beregne leverancer, CTR, unikke brugere der klikker, konverteringsrate og brugere der handler.
 
 :::note
-Messaging er host-instrumenteret — SDK'et kan ikke observere dit notifikationssystem automatisk, så du kalder `trackMessage` fra dine egne push/in-app-handlers.
+Beskeder instrumenteres af værten. SDK'et kan ikke selv se dit notifikationssystem, så du kalder `trackMessage` fra dine egne push- og in-app-handlere.
 :::
 
-### Regler for et korrekt funnel
+### Regler for en korrekt tragt
 
-CTR og konverteringsrate er forhold målt op imod `delivered`. Hvis stadierne ikke passer sammen, bliver de tal forkerte — og mangler `delivered`, bliver værdierne umulige, fordi nævneren er nul.
+CTR og konverteringsrate er forhold beregnet ud fra `delivered`. Hvis trinene ikke stemmer overens, bliver målingerne forkerte, og et manglende `delivered` giver umulige værdier, fordi nævneren er nul.
 
-1. **Send alle tre stadier.** `delivered` sendes, når beskeden når enheden, *før* brugeren åbner den — ved in-app-beskeder når den vises. Uden den findes der ingen nævner.
-2. **Brug det samme `id` i alle tre stadier.** Det er det, der korrelerer funnelet, og det skal være unikt pr. udsendelse, ikke pr. kampagne.
-3. **Ét `id`, én kanal.** Hvis en kampagne sendes både som push *og* som in-app-besked, brug to forskellige `id`-værdier med samme `campaign`.
-4. **Ét kald pr. stadie.** Hvis din klik-handler kan køre ad to veje — åbning af notifikationen plus et deep link — sørg for, at kun én af dem udsender `clicked`.
+1. **Send alle tre trin.** `delivered` sendes, når beskeden når enheden, *før* brugeren åbner den. For in-app-beskeder sendes den, når den vises.
+2. **Brug samme `id` i alle tre trin.** Det er det, der kobler tragten, og det skal være unikt pr. udsendelse, ikke pr. kampagne.
+3. **Ét `id`, én kanal.** Hvis en kampagne sendes både som push og som in-app-besked, så brug to forskellige `id`-værdier, der deler samme `campaign`.
+4. **Ét kald pr. trin.** Hvis din klikhåndtering kan gå to veje (åbn notifikationen og et deep link), så sørg for, at kun den ene udsender `clicked`.
 
 ### Validering
 
-Fra **1.2.0** kasserer SDK'et kald, der bryder disse regler, i stedet for at videresende dem, og advarer i konsollen (advarslens tekst leveres på spansk):
+Fra **1.2.0** kasserer SDK'et kald, der bryder disse regler, i stedet for at videresende dem, og advarer i konsollen:
 
 ```
-[DeepdotsPopups] trackMessage descartado (channel_conflict): message_id "msg-42" ya se reportó en channel "push"; se descarta "in_app"
+[DeepdotsPopups] trackMessage discarded (channel_conflict): message_id "msg-42" was already reported on channel "push"; discarding "in_app"
 ```
 
-| Regel | Hvad kasseres | `reason` |
+| Regel | Hvad der kasseres | `reason` |
 | --- | --- | --- |
 | `channel` skal være `push` eller `in_app` | Enhver anden værdi | `invalid_channel` |
-| Hvert par `(id, stage)` sendes én gang | Det 2. kald til samme stadie for samme besked | `duplicate_stage` |
-| Et `id` beholder sin kanal | Events på en anden kanal end den først sete | `channel_conflict` |
+| Hvert `(id, stage)`-par sendes én gang | Det 2. kald til samme trin for samme besked | `duplicate_stage` |
+| Et `id` beholder sin kanal | Events på en anden kanal end den første, der blev set | `channel_conflict` |
 
-Kontrollerne gælder for sessionen og er pr. enhed, og de overvåger op til 500 besked-id'er (de ældste fjernes først). Et afvist kald bruger ikke state: efter en `channel_conflict` på `in_app` bliver samme stadie på den korrekte kanal stadig sendt.
+Kontrollerne gælder for sessionen og er pr. enhed, og de holder op til 500 besked-ID'er (den ældste fjernes først). Et afvist kald bruger ingen tilstand: efter en `channel_conflict` på `in_app` sendes det samme trin på den rigtige kanal stadig.
 
-Hvis du ser disse advarsler under integrationen, peger de på en reel dobbelttælling — ret kaldstedet i stedet for at ignorere dem.
+Hvis disse advarsler dukker op, mens du integrerer, peger de på en reel dobbelttælling. Ret kaldestedet i stedet for at ignorere dem.
 
 :::caution[`delivered` på push har en strukturel grænse]
-På enheden kan levering kun observeres, hvis din app-proces modtager notifikationen: et *data*-push på Android, en `UNNotificationServiceExtension` med `mutable-content` på iOS. Notifikationer, der ankommer, mens appen er lukket, eller med begrænsede tilladelser, udløser den aldrig — så et `delivered`-antal målt i appen ligger under det reelle, og CTR ser højt ud.
+På enheden kan levering kun observeres, hvis din appproces modtager notifikationen: et *data*-push på Android eller en `UNNotificationServiceExtension` med `mutable-content` på iOS. Notifikationer, der ankommer, mens appen er lukket, eller med begrænsede tilladelser, udløser det aldrig. Et `delivered`-antal målt i appen ligger derfor under det reelle, og CTR bliver for høj.
 
-For at få en pålidelig nævner bør du tage `delivered` fra din afsender-udbyder (FCM/APNs eller din kampagneplatform) og bruge SDK'ets `delivered` som sekundært signal og som kilde til sandhed for `in_app`.
+Til en pålidelig nævner skal du tage `delivered` fra din udsendelsesudbyder (FCM/APNs eller din kampagneplatform) og kun betragte SDK'ets `delivered` som et sekundært signal og som sandhedskilde for `in_app`.
 :::
 
 ---
 
-## Crash- og fejlrapportering
+## Fejl- og crashrapportering
 
-SDK'et opfanger applikationsfejl og viser dem som `deepdots_app_crash`-events, hvilket driver Stability-metrikkerne (crash-frie brugere, crashes pr. release og enhed). En `deepdots_session_start`-event udsendes ved hver [sessionsåbning](#sessioner), så backenden kan beregne crash-frie rater.
+SDK'et fanger applikationsfejl og sender dem som `deepdots_app_crash`-events, som driver stabilitetsmålingerne (crash-fri brugere, crashes pr. release og enhed). Et `deepdots_session_start`-event sendes ved hver [sessionsåbning](#sessioner), så backenden kan beregne crash-fri rater.
 
-### Automatisk opfangning
+### Automatisk indsamling
 
-Uhåndterede fejl opfanges automatisk — på web via `window.onerror` / `unhandledrejection`, og i React Native via `global.ErrorUtils` (koblet af `setupReactNative`). Opfangede crashes gemmes lokalt og afspilles ved næste opstart, fordi processen kan dø før næste flush — så det crash, der afsluttede en session, når stadig frem til Deepdots.
+Uhåndterede fejl indsamles automatisk: på web via `window.onerror` / `unhandledrejection`, og i React Native via `global.ErrorUtils` og under Hermes også promises, der afvises uden `catch` (fra **1.20.0**). Indsamlede crashes gemmes lokalt og afspilles ved næste start, fordi processen kan dø, før næste flush sker, så crashet der afsluttede en session også når Deepdots. Sæt `autoTrack: { errors: false }` for at slå den automatiske indsamling fra. Handlere, andre værktøjer har installeret, modtager fortsat alle fejl.
 
-### Manuel fejlrapportering
+Noget browserstøj rapporteres aldrig: meddelelserne "ResizeObserver loop". Netværks- og lagerfejl, for eksempel en mislykket autentificeringsanmodning eller en IndexedDB-forbindelse, der lukkes, rapporteres som ikke-fatale advarsler og tæller ikke mod crash-fri brugere (fra **1.23.0**).
+
+### Rapporter fejl manuelt
 
 Brug `reportError` til håndterede fejl, med en valgfri alvorlighedsgrad og fri kontekst:
 
@@ -382,25 +414,25 @@ try {
 }
 ```
 
-| Mulighed | Værdier | Standard |
+| Option | Værdier | Standard |
 | --- | --- | --- |
 | `severity` | `'fatal'` / `'error'` / `'warning'` | `'error'` |
 | `handled` | `boolean` | `true` |
-| `context` | fri nøgle/værdi-map (præfikset `ctx_` i payloaden) | — |
+| `context` | fri nøgle/værdi-map (præfikset `ctx_` i payloaden) |, |
 
-Crash-konteksten (app-version, OS, enhed) opfanges i det øjeblik, crashet sker, så et crash på en ældre release rapporterer stadig den version, det skete på.
+Crashkonteksten (app-version, OS, enhed) fanges i det øjeblik, crashet sker, så et crash i en ældre release angiver den version, det skete i.
 
 :::caution
-Dækningen gælder **håndterede JS-fejl**: uhåndterede fejl på web (`window.onerror` / `unhandledrejection`) og på React Native (`global.ErrorUtils`), plus alt hvad du sender via `reportError`. **Native** crashes under React Native (iOS / Android) opfanges **ikke** — hvis du allerede kører en native crash-reporter (Crashlytics, Sentry), så videresend dens rapporter til `reportError`.
+Dækningen gælder **håndterede JS-fejl**: uhåndterede fejl på web (`window.onerror` / `unhandledrejection`) og i React Native (`global.ErrorUtils`), plus alt du sender via `reportError`. **Native** crashes i React Native (iOS / Android) fanges **ikke**. Hvis du allerede bruger en native crashrapportering (Crashlytics, Sentry), så videresend dens rapporter til `reportError`.
 :::
 
-Crash-rapportering respekterer den samme samtykke-kill-switch som resten af analytics (`trackingEnabled` / `setTrackingEnabled`).
+Crashrapportering respekterer samme samtykke-kill-switch som resten af analytics (`trackingEnabled` / `setTrackingEnabled`).
 
 ---
 
 ## Privatliv og samtykke
 
-Sæt `trackingEnabled: false` i `init()` for at starte med al analytics- og kontakt-tracking deaktiveret — nyttigt, når du har brug for eksplicit brugersamtykke, før du indsamler data.
+Sæt `trackingEnabled: false` i `init()` for at starte med al analytics og kontakt-tracking slået fra. Det er nyttigt, når du har brug for eksplicit brugersamtykke, før du indsamler data.
 
 ```ts
 popups.init({
@@ -412,56 +444,47 @@ popups.init({
 popups.setTrackingEnabled(true);
 ```
 
-`setTrackingEnabled(false)` lukker den aktuelle [session](#sessioner) med `reason: 'tracking_disabled'` og suspenderer alle udgående kald (analytics, kontakt) — de data, der blev indsamlet før fravalget, leveres stadig i stedet for at blive smidt væk. `setTrackingEnabled(true)` genoptager dem, tildeler et vedvarende `user_id`, hvis et ikke allerede var gemt, og åbner en ny session.
+`setTrackingEnabled(false)` lukker den aktuelle [session](#sessioner) med `reason: 'tracking_disabled'` og suspenderer alle udgående kald (analytics og kontakt). Data indsamlet før fravalget sendes stadig, i stedet for at blive kasseret. `setTrackingEnabled(true)` genoptager dem, tildeler et vedvarende `user_id`, hvis der ikke allerede er ét gemt, og åbner en ny session.
+
+Hvis du helt vil stoppe opslaget af land og by, så sæt `geolocation: false`. Opslaget kalder tredjepartstjenester, så slå det fra, hvis dine samtykkevilkår ikke dækker det.
 
 ---
 
 ## React Native
 
-I React Native kræver to automatiske adfærd eksplicit host-integration:
+I React Native kræver to automatiske adfærdsmønstre eksplicit integration fra værten:
 
-### Navigationssporing
+### Navigation tracking
 
-Fordi History API er utilgængeligt, skal du rapportere skærmændringer manuelt efter hver navigations-event:
+Fordi History API ikke er tilgængelig, skal du rapportere skiftene af skærm manuelt efter hver navigationshændelse:
 
 ```ts
 // I React Navigations onStateChange-callback:
 popups.setScreen(route.name);
 ```
 
-### Livscyklus (engagementstid)
+### Livscyklus (engagement-tid)
 
-Forbind SDK'et til appens forgrunds-/baggrunds-livscyklus, så engagementstiden måles korrekt, og events flushes, når appen går i baggrunden:
+SDK'et lytter selv til `AppState` (`autoTrack.lifecycle`, slået til som standard fra **1.19.0**): `active` åbner en session, `inactive` sender det ventende, og `background` lukker den. Du behøver ikke kalde noget. Hvis du selv kalder `onForeground()`, `onInactive()` eller `onBackground()`, er det uskadeligt, fordi intet sendes to gange.
 
-```ts
-import { AppState } from 'react-native';
-
-AppState.addEventListener('change', (state) => {
-  if (state === 'active') popups.onForeground();
-  else popups.onBackground(); // lukker sessionen og flusher
-});
-```
-
-:::caution
-Fra **1.2.0** **lukker** `onBackground()` sessionen (`reason: 'background'`), og `onForeground()` åbner en ny. Kald den kun ved en reel overgang til baggrunden — på iOS må du ikke koble den til `willResignActive`: `inactive`-tilstanden er forbigående (et indgående opkald, app-skifteren) og ville dele ét besøg op i to sessioner.
-:::
+Hvis appen åbnes igen inden for 5 minutter, fortsætter samme session (fra **1.21.0**). Derefter starter en ny session.
 
 :::tip
-`<DeepdotsProvider>` fra `@magicfeedback/popup-sdk/react-native` (og `setupReactNative()` under den) kobler `AppState`-livscyklussen for dig — men **ikke** `setScreen`: navigation skal altid rapporteres fra din navigator. Se [React Native-referencen](/da/popup-web/reference/react-native/) for den komplette opsætning.
+`<DeepdotsProvider>` fra `@magicfeedback/popup-sdk/react-native` (og `setupReactNative()` under den) kobler livscyklussen for dig, men **ikke** `setScreen`: navigation skal altid rapporteres fra din navigator. Se [React Native-referencen](/da/popup-web/reference/react-native/) for hele opsætningen.
 :::
 
 ---
 
 ## Forhåndsvisning af events før afsendelse
 
-Under udvikling kan du inspicere den aktuelle event-buffer uden at flushe:
+Under udvikling kan du inspicere eventbufferen uden at flushe:
 
 ```ts
 const preview = popups.previewAnalytics();
 console.log(preview.events);   // alle events i kø siden sidste flush
 ```
 
-For at fremtvinge et flush manuelt (nyttigt til test):
+For at tvinge en manuel flush (nyttigt til test):
 
 ```ts
 popups.flushAnalytics();
@@ -469,18 +492,19 @@ popups.flushAnalytics();
 
 ## Leveringsgarantier
 
-Flush sker automatisk — hvert 30. sekund i forgrunden, når bufferen når 20 events, når fanen skjules, og når siden eller appen lukkes. Du har sjældent brug for selv at kalde `flushAnalytics()`. Fra **1.1.8** og frem er kanalen hærdet, så det sidste batch i et besøg — det, der bærer det afsluttende `deepdots_page_view` og `deepdots_user_engagement` — ikke går tabt:
+Flushes sker automatisk: hvert 30. sekund, når siden eller appen er synlig, når bufferen fyldes, når fanen skjules, og når siden eller appen lukkes. Du behøver sjældent selv at kalde `flushAnalytics()`. Kanalen er bygget, så det sidste batch af et besøg, det med det afsluttende `deepdots_page_view` og `deepdots_user_engagement`, ikke går tabt:
 
-- **Overlever navigation og lukning** — forespørgslen bruger `keepalive`, og det afsluttende flush ved sidelukning skifter til `navigator.sendBeacon`. Browsere afbryder den ikke længere undervejs.
-- **Genforsøger forbigående fejl** — en netværksfejl eller en `5xx` / `408` / `429` lægger batchet tilbage forrest i bufferen i kronologisk orden, så det genforsøges ved næste flush. Op til 200 events holdes; derudover kasseres de ældste.
-- **Rapporterer permanente fejl** — en `4xx` (for eksempel en `406` for en ukendt Contact) logges med status og svarets indhold, og batchet kasseres i stedet for at fejle lydløst.
-- **Holder én post pr. besøg** — indtil backend har returneret et session-id, serialiseres batches i stedet for at sendes parallelt, så et besøg ikke deles over to poster.
+- **Overlever navigation og lukning**: hvert batch sendes med `fetch`, og det afsluttende også med `keepalive`, så browseren ikke afbryder det midt i.
+- **Forsøger igen ved midlertidige fejl**: en netværksfejl, en timeout eller en `5xx` / `408` / `429` beholder batchet, som det blev bygget, med sin session, og sendes igen før næste batch.
+- **Rapporterer permanente fejl**: en `4xx` logges med sin status og svarets indhold, og batchet kasseres, i stedet for at fejle stille.
+- **Holder én post pr. besøg**: hvert batch bærer det session-ID, der blev lavet, da sessionen åbnede, så et sent svar ikke kan dele besøget i to.
+- **React Native**: et afsluttende batch, der ikke kunne sendes, gemmes og sendes ved næste start (ventende batches ældre end 24 timer kasseres).
 
 :::note
-Genforsøg gør leveringen **at-least-once**: mister man et svar, efter backend allerede har behandlet et batch, sendes de events igen. En event identificeres entydigt ved bruger + eventnavn + timestamp — så bygger du rapportering på integrationens rådata, skal du deduplikere på den kombination.
+Gentagelse gør leveringen **mindst én gang**: hvis et svar går tabt, efter backenden allerede har behandlet et batch, sendes de events igen. Et event identificeres entydigt af bruger + eventnavn + tidsstempel, så hvis du bygger rapportering på de rå integrationsdata, så dedupliker på den tredobbelte værdi.
 :::
 
-`flushAnalytics()` tager et `final`-flag, som er det, SDK'et selv bruger ved sidelukning. Send det kun, hvis du implementerer din egen nedlukningssti — det foretrækker `sendBeacon` og venter ikke på svaret:
+`flushAnalytics()` tager et `final`-flag, som SDK'et bruger internt ved sidelukning. Send det kun, hvis du selv implementerer en lukkeprocedure. Den venter ikke på svaret:
 
 ```ts
 popups.flushAnalytics({ final: true });

@@ -5,7 +5,7 @@ description: Muestra encuestas de Deepdots como popups dentro de tu producto sin
 
 # Deepdots Popup SDK
 
-El **Deepdots Popup SDK** permite que tu producto muestre encuestas de Deepdots como popups en el momento exacto — sin necesidad de construir un sistema de popups a medida cada vez que quieras pedir feedback.
+El **Deepdots Popup SDK** permite que tu producto muestre encuestas de Deepdots como popups en el momento exacto, sin necesidad de construir un sistema de popups a medida cada vez que quieras pedir feedback.
 
 Instalas el SDK, le das tu API key, y los popups, triggers, segmentación y cooldowns se gestionan centralmente desde Deepdots. Tu código solo necesita inicializar el SDK una vez y, opcionalmente, lanzar eventos cuando ocurra algo relevante en tu flujo de negocio.
 
@@ -15,7 +15,7 @@ Instalas el SDK, le das tu API key, y los popups, triggers, segmentación y cool
 - Los dispara según tiempo en página, profundidad de scroll, click en un elemento, salida de ruta o un evento de negocio que tú emites.
 - Segmenta por ruta del sitio.
 - Aplica cooldowns para no interrumpir al mismo usuario dos veces.
-- Emite eventos (`popup_shown`, `popup_clicked`, `survey_completed`) para que puedas medir el funnel.
+- Emite eventos (`popup_shown`, `popup_clicked`, `survey_completed`, `survey_error`) para que puedas medir el funnel.
 
 ## Lo que no tienes que hacer
 
@@ -41,8 +41,8 @@ Instalas el SDK, le das tu API key, y los popups, triggers, segmentación y cool
 
 ### Producto, ventas, customer success
 
-- [Qué es un trigger](/es/popup-web/guides/triggers/) — todas las formas en que un popup puede lanzarse.
-- [Eventos que emite el SDK](/es/popup-web/guides/events/) — qué verá tu analítica.
+- [Qué es un trigger](/es/popup-web/guides/triggers/), todas las formas en que un popup puede lanzarse.
+- [Eventos que emite el SDK](/es/popup-web/guides/events/), qué verá tu analítica.
 
 ### Integración técnica
 
@@ -51,3 +51,4 @@ Instalas el SDK, le das tu API key, y los popups, triggers, segmentación y cool
 - [Triggers en detalle](/es/popup-web/guides/triggers/)
 - [Referencia de la API](/es/popup-web/reference/api/)
 - [React](/es/popup-web/reference/react/) · [Angular](/es/popup-web/reference/angular/) · [React Native](/es/popup-web/reference/react-native/)
+- [Registro de cambios](/es/popup-web/reference/changelog/): qué ha cambiado para quien integra, por versión
