@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Common causes of setup or runtime issues based on the current codebase and example apps.
+description: Common causes of setup or runtime issues, and the known limitations of the current release.
 ---
 
 # Troubleshooting
@@ -13,7 +13,14 @@ Check:
 - a valid `publicKey` is present
 - `attachContext(...)` was called with a valid platform context
 - `setPath(...)` matches the paths expected by popup segmentation
+- the app language (`provideLang`, or the device language) is in the popup's language list (`segments.lang`)
 - `autoLaunch` is enabled, or `autoLaunch()` is called after initialization
+- the delay set in Deepdots has passed. A popup that is still waiting is cancelled when the user moves to another screen with `setPath` or when the app goes to the background
+
+## A popup appears late or after a dialog
+
+- A popup triggered while a host dialog is open waits and shows when the dialog closes. On Android this covers dialogs, bottom sheets and pickers. On iOS it covers host alerts. On iOS a sheet or full-screen screen does not hold it back: the popup is shown over it.
+- The SDK shows one popup at a time. A trigger that fires while a popup is open does not show it again.
 
 ## Popups don't load
 
@@ -33,17 +40,13 @@ Check:
 
 ## Survey rendering issues
 
-The survey is rendered inside a native web view, which loads the survey script and stylesheet from the jsDelivr CDN (`cdn.jsdelivr.net`) and the survey from the Deepdots API.
+The survey is drawn in a native web view. On Android the survey script ships with the SDK. On iOS, and whenever the survey version assigned in Deepdots uses a different survey SDK, the web view loads it from jsDelivr (`cdn.jsdelivr.net`), then from unpkg (`unpkg.com`). The survey itself comes from the Deepdots API.
 
 Check:
 
-- the device has network access and `cdn.jsdelivr.net` is not blocked by a proxy, VPN or firewall
+- the device has network access and `cdn.jsdelivr.net` and `unpkg.com` are not blocked by a proxy, VPN or firewall
 - the survey is published and belongs to the same environment as the `publicKey`
 - the SDK logs with `debug = true` (Logcat / Xcode console) for web view errors
-
-## The app crashes when a popup opens on iOS
-
-Update to 0.7.2 or later. Earlier versions close the app when the `Info.plist` lacks `CADisableMinimumFrameDurationOnPhone` set to `true`; if you cannot update yet, add that key. The popup is rendered with Compose Multiplatform, which checks it. See [Installation](/popup-native/getting-started/installation/#ios).
 
 ## Validation or submit errors in survey flows
 
@@ -60,3 +63,12 @@ Check:
 - the local or hosted XCFramework exists
 - `spm/Package.swift` points to the correct release ZIP and checksum
 - the iOS demo has resolved package dependencies after regenerating the local binary if needed
+
+## Known limitations at 0.7.14
+
+These are open in the current release. They are not caused by your code.
+
+- **iOS needs access to a CDN for the survey script.** The XCFramework does not contain the survey script. If jsDelivr and unpkg are both blocked, the survey does not load on iOS.
+- **The first popup after a cold start can show a spinner.** The web view loads its renderer the first time, which can take longer than the popup's reveal limit (1.2 s). The popup opens with a spinner and its card grows when the survey arrives. Later popups open at once.
+- **Activities that are not `ComponentActivity`** (for example `FlutterActivity`) are not followed by the popup's pause and stop. The popup does not react when the host Activity pauses or stops.
+- **Session close on a killed app is opportunistic.** See [Analytics](/popup-native/guides/analytics/#sessions).

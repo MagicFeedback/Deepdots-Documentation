@@ -5,7 +5,7 @@ description: Public entry points exposed by the shared SDK.
 
 # API Reference
 
-This page summarizes the public entry points visible in the shared Kotlin code.
+This page summarizes the public entry points of the SDK, as of 0.7.14. Items that are new since 0.7.2 are marked with the version that added them.
 
 ## Primary SDK class
 
@@ -25,9 +25,22 @@ Main responsibilities:
 ### Initialization
 
 - `init(options: InitOptions)`
-- `initialize(options: InitOptions)`
+- `initialize(options: InitOptions)`: the same as `init`. It only works once per instance.
 - `autoLaunch()`
 - `attachContext(context: PlatformContext)`
+
+### Appearance
+
+- `setAppearance(appearance: Appearance?)` (from **0.7.13**): light, dark or system popup. `null` goes back to the survey Style colours. An open popup changes colour at once; the survey takes the mode when the next popup opens.
+- `getAppearance(): Appearance?` (from **0.7.13**)
+
+`InitOptions.appearance` sets the same value at start-up. See [Light and dark mode](/popup-native/guides/dark-mode/).
+
+### Lifecycle
+
+- `onForeground()`: opens a new analytics session when the app comes to the foreground.
+- `onBackground()`: closes the session and sends it. Call it when the **app** goes to the background, not from transient states. See [Best practices](/popup-native/guides/best-practices/#lifecycle).
+- `endSession()`: closes the session explicitly, for example at logout.
 
 ### Navigation and triggers
 
@@ -37,11 +50,14 @@ Main responsibilities:
 - `triggerEvent(eventName: String)`
 - `triggerClick(targetId: String)`
 
+Triggers can have a delay set in Deepdots. See [Trigger models](/popup-native/reference/models-and-events/#trigger-models).
+
 ### Display
 
 - `show(options: ShowOptions, context: PlatformContext)`
 - `showByPopupId(popupId: String, context: PlatformContext)`
 - `triggerSurvey(surveyId: String, context: PlatformContext, popupId: String? = null)`
+- `close(context: PlatformContext)`: closes the popup on screen and cancels a popup that is waiting for a host dialog.
 
 ### Events
 
@@ -51,25 +67,20 @@ Main responsibilities:
 ### Analytics and identity
 
 - `track(name: String, params: Map<String, Any?>? = null)`
-- `setUserAttributes(attributes: Map<String, Any?>)` — dimensions to break reports
-  down by. Held in memory only, so set them again after every `init()`.
-- `setMetric(key: String, value: Any?)` — measurable values, sent in the
-  dedicated `feedback.metrics` field of the payload. Re-sent on every flush
-  and held in memory only, like the attributes above.
-- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`
+- `setUserAttributes(attributes: Map<String, Any?>)`: dimensions to break reports down by. Held in memory only, so set them again after every `init()`.
+- `setMetric(key: String, value: Any?)`: measurable values, sent in the dedicated `feedback.metrics` field of the payload. Re-sent on every flush and held in memory only, like the attributes above.
+- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`: sends the attributes to the user's contact record. It returns `false` when the attributes did not change or the send failed. A failed send is retried on the next call (from **0.7.3**).
 - `setUserId(userId: String? = null)`
 - `setTrackingEnabled(enabled: Boolean)`
-- `endSession()`
-- `enterMiniService(name: String, entryPointType: String? = null)` /
-  `exitMiniService(name: String)`
+- `getUserId(): String?` and `getSessionId(): String?`
+- `enterMiniService(name: String, entryPointType: String? = null)` / `exitMiniService(name: String)`
+- Analytics helpers: `trackSearch`, `trackFunnelStep`, `trackFindabilityFriction`, `trackMeaningfulInteraction` and `trackMessage`. They have the same names on Android and iOS.
 
 See [Analytics](/popup-native/guides/analytics/) for what each one records.
 
 ### Diagnostics
 
-- `environment: Environment` — read-only, reflects the backend the SDK is
-  pointed at after `init()` (defaults to `Environment.Production`). Useful for
-  asserting at runtime which backend a given `publicKey` is hitting.
+- `environment: Environment`: read-only, reflects the backend the SDK is pointed at after `init()` (defaults to `Environment.Production`). Useful for asserting at runtime which backend a given `publicKey` is hitting.
 
 ## Convenience helpers
 
@@ -84,6 +95,14 @@ The `Deepdots` object provides utility helpers:
 - `dismiss(context)`
 - `getSurveyHtml(surveyId, productId)`
 - `createInitializedSimple(...)`
+
+## SDK identity
+
+### `SdkIdentity`
+
+Each response and analytics batch carries the SDK name and version (from **0.7.11**), so Deepdots can tell which SDK sent it. The version is read from `SdkIdentity.version`.
+
+Wrappers such as the Flutter plugin declare themselves with `SdkIdentity.setWrapper(name, version)` before `init`. Host apps do not need to call it.
 
 ## Platform-specific helpers
 

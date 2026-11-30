@@ -1,62 +1,74 @@
 ---
 title: Troubleshooting
-description: Causas comunes de problemas de configuración o de runtime según la base de código actual y las apps de ejemplo.
+description: Causas habituales de problemas de configuración o de ejecución, y las limitaciones conocidas de la versión actual.
 ---
 
 # Troubleshooting
 
-## Los popups no aparecen nunca
+## El popup no aparece
 
 Comprueba:
 
-- que `initialize(...)` o `init(...)` se llamó una sola vez sobre una instancia nueva
-- que hay un `publicKey` válido
-- que se llamó a `attachContext(...)` con un contexto de plataforma válido
-- que `setPath(...)` coincide con los paths que espera la segmentación del popup
-- que `autoLaunch` está activado, o que se llama a `autoLaunch()` tras la inicialización
+- `initialize(...)` o `init(...)` se llamó una sola vez en una instancia nueva
+- hay un `publicKey` válido
+- `attachContext(...)` se llamó con un contexto de plataforma válido
+- `setPath(...)` coincide con las rutas que espera la segmentación del popup
+- el idioma de la app (`provideLang`, o el del dispositivo) está en la lista de idiomas del popup (`segments.lang`)
+- `autoLaunch` está activado, o se llama a `autoLaunch()` tras la inicialización
+- ya ha pasado el retraso configurado en Deepdots. Un popup que sigue esperando se cancela cuando el usuario pasa a otra pantalla con `setPath` o cuando la app pasa a background
+
+## El popup aparece tarde o tras un diálogo
+
+- Un popup disparado mientras hay un diálogo del host abierto espera y se muestra al cerrarse el diálogo. En Android incluye diálogos, bottom sheets y selectores. En iOS incluye las alertas del host. En iOS, una hoja o una pantalla completa no lo retiene: el popup se muestra encima.
+- El SDK muestra un popup a la vez. Un trigger que se dispara mientras hay un popup abierto no lo vuelve a mostrar.
 
 ## Los popups no cargan
 
 Comprueba:
 
-- que el entorno de runtime apunta a la URL base del backend esperada
-- que el backend tiene definiciones de popup para el `publicKey` dado
-- que la app provee los valores de idioma y path esperados
+- el entorno apunta a la URL base del backend esperada
+- el backend tiene definiciones de popup para ese `publicKey`
+- la app envía el idioma y las rutas esperados
 
 ## Los triggers de scroll o de evento no se disparan
 
 Comprueba:
 
-- que la app host realmente reenvía el porcentaje de scroll a través de `onScroll(...)`
-- que los eventos personalizados se envían con `triggerEvent(...)`
-- que los flujos basados en click usan `triggerClick(...)`
+- la app envía el porcentaje de scroll con `onScroll(...)`
+- los eventos propios se envían con `triggerEvent(...)`
+- los flujos basados en clics usan `triggerClick(...)`
 
-## Problemas al renderizar la encuesta
+## Problemas al mostrar la encuesta
 
-La encuesta se pinta dentro de una web view nativa, que carga el script y la hoja de estilos de la encuesta desde el CDN de jsDelivr (`cdn.jsdelivr.net`) y la encuesta desde la API de Deepdots.
+La encuesta se dibuja en un web view nativo. En Android, el script de la encuesta viene incluido en el SDK. En iOS, y siempre que la versión de encuesta asignada en Deepdots use otro SDK de encuestas, el web view lo carga desde jsDelivr (`cdn.jsdelivr.net`) y después desde unpkg (`unpkg.com`). La encuesta en sí viene de la API de Deepdots.
 
 Comprueba:
 
-- que el dispositivo tiene red y que ningún proxy, VPN o firewall bloquea `cdn.jsdelivr.net`
-- que la encuesta está publicada y pertenece al mismo entorno que el `publicKey`
-- los logs del SDK con `debug = true` (Logcat / consola de Xcode) por si hay errores de la web view
+- el dispositivo tiene red y `cdn.jsdelivr.net` y `unpkg.com` no están bloqueados por un proxy, una VPN o un cortafuegos
+- la encuesta está publicada y pertenece al mismo entorno que el `publicKey`
+- el SDK registra los errores del web view con `debug = true` (Logcat o consola de Xcode)
 
-## La app se cierra al abrir un popup en iOS
+## Errores de validación o de envío en las encuestas
 
-Actualiza a la 0.7.2 o posterior. Las versiones anteriores cierran la app si el `Info.plist` no tiene `CADisableMinimumFrameDurationOnPhone` a `true`; si aún no puedes actualizar, añade esa clave. El popup se pinta con Compose Multiplatform, que la comprueba. Consulta [Installation](/es/popup-native/getting-started/installation/#ios).
+El código gestiona los errores de validación y de envío, y los muestra en la interfaz. Si la encuesta se queda bloqueada:
 
-## Errores de validación o de envío en los flujos de encuesta
-
-El código maneja tanto errores de validación como de envío y los muestra en la UI. Si la encuesta se queda bloqueada:
-
-- inspecciona los logs del WebView de Android
-- inspecciona la salida de consola de iOS y los mensajes del puente
+- revisa los logs del WebView de Android
+- revisa la consola de iOS y los mensajes del puente
 - confirma que el payload de la encuesta contiene los valores de progreso y total esperados
 
-## Problemas de compilación o resolución del paquete binario en iOS
+## Problemas al compilar o resolver el paquete binario de iOS
 
 Comprueba:
 
-- que el XCFramework local o alojado existe
-- que `spm/Package.swift` apunta al ZIP de release y al checksum correctos
-- que la demo de iOS ha resuelto las dependencias del paquete tras regenerar el binario local si hacía falta
+- existe el XCFramework, local o alojado
+- `spm/Package.swift` apunta al ZIP de la release y al checksum correctos
+- la demo de iOS ha resuelto las dependencias, tras regenerar el binario local si hace falta
+
+## Limitaciones conocidas en 0.7.14
+
+Siguen abiertas en la versión actual. No las causa tu código.
+
+- **iOS necesita acceso a un CDN para el script de la encuesta.** El XCFramework no contiene el script de la encuesta. Si jsDelivr y unpkg están bloqueados, la encuesta no carga en iOS.
+- **El primer popup tras un arranque en frío puede mostrar un spinner.** La primera vez, el web view carga su renderer, y eso puede tardar más que el límite de revelado del popup (1,2 s). El popup se abre con un spinner y la tarjeta crece cuando llega la encuesta. Los siguientes se abren al momento.
+- **Las Activities que no son `ComponentActivity`** (por ejemplo `FlutterActivity`) no las sigue el pause y el stop del popup. El popup no reacciona cuando la Activity del host pasa a pausa o a stop.
+- **El cierre de sesión en una app cerrada a la fuerza es oportunista.** Consulta [Analytics](/es/popup-native/guides/analytics/#sesiones).

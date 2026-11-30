@@ -36,7 +36,7 @@ Swift kan ikke se Kotlins standardværdier, så `InitOptions` og `PopupOptions` 
 
 ### iOS: tilføj den anbefalede nøgle i `Info.plist`
 
-Popuppen renderes med Compose Multiplatform, som bruger `CADisableMinimumFrameDurationOnPhone` sat til `true` til at animere med 120 Hz på ProMotion-enheder. Uden den animeres popuppen med 60 Hz. I SDK-versioner før 0.7.2 er nøglen påkrævet: uden den lukker appen, når en popup åbner. Se [Installation](/da/popup-native/getting-started/installation/#ios).
+Popuppen renderes med Compose Multiplatform, som bruger `CADisableMinimumFrameDurationOnPhone` sat til `true` til at animere med 120 Hz på ProMotion-enheder. Uden den animeres popuppen med 60 Hz. Fra 0.7.2 er nøglen valgfri: appen lukker ikke længere, når en popup åbner uden den. Se [Installation](/da/popup-native/getting-started/installation/#ios).
 
 ### Hold udvikling og produktion adskilt
 
@@ -107,12 +107,13 @@ Hvis brugeren lukker appen helt, giver ingen platform et callback, så den sessi
 
 - **Scroll:** rapportér en procent fra 0 til 100 med `onScroll`, og kun når den ændrer sig, ikke for hver scroll-frame.
 - **Egne events:** navnene i `triggerEvent` skal matche det event, der er konfigureret i Deepdots, præcist. Aftal en fast liste (små bogstaver og `snake_case`), og brug de samme navne på Android og iOS.
+- **Forsinkelser:** den *Delay (seconds)*, der er sat i Deepdots, gælder for alle trigger-typer. Hvis samme trigger udløses igen, startes nedtællingen ikke forfra. Går brugeren til en anden skærm med `setPath`, eller går appen i baggrunden, annulleres en popup, der stadig venter.
 - **Foretræk triggers frem for manuel visning.** `show(...)` viser popuppen med det samme, uden path-segmentering og cooldown-regler. Popups, der startes af triggers, kan omplanlægges, målrettes om eller sættes på pause fra Deepdots uden en ny app-version.
 - **Hold popups ude af kritiske flows** som betaling eller onboarding ved at tilføje de ruter til popuppens udelukkede paths.
 
 ## Sprog
 
-`provideLang` skal returnere sproget i appens brugerflade. Har appen sin egen sprogindstilling, så returnér den, ikke enhedens sprog. Sprogsegmenteringen bruger det, og det gør popuppens knapper også, indtil surveyen er indlæst; derefter følger knapperne surveyens sprog.
+`provideLang` skal returnere sproget i appens brugerflade. Har appen sin egen sprogindstilling, så returnér den, ikke enhedens sprog. Sprogsegmenteringen bruger det, og det gør popuppens knapper også, indtil surveyen er indlæst; derefter følger knapperne surveyens sprog. En popup med en sprogliste i Deepdots (`segments.lang`) vises kun, når det aktuelle sprog matcher en af dem. Forskelle i store og små bogstaver ignoreres, og der matches på præfiks, så `en-US` matcher `en`. Uden `provideLang` bruges enhedens sprog. Kan intet sprog bestemmes, filtreres popuppen ikke efter sprog.
 
 ## Analytics
 
@@ -126,7 +127,7 @@ Hvis brugeren lukker appen helt, giver ingen platform et callback, så den sessi
 
 - [ ] `debug = false` og `Environment.Production`
 - [ ] `publicKey` og `analytics`-nøgler til produktion
-- [ ] `CADisableMinimumFrameDurationOnPhone` i iOS-appens `Info.plist` (påkrævet før 0.7.2)
+- [ ] `CADisableMinimumFrameDurationOnPhone` i iOS-appens `Info.plist` (anbefalet)
 - [ ] `setPath` kaldes fra navigationslaget, for hver skærm
 - [ ] `onForeground` / `onBackground` koblet på app-niveau, ikke på midlertidige tilstande
 - [ ] `setUserId` kaldes ved login og logout

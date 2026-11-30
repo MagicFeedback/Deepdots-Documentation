@@ -24,15 +24,22 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 | `contactAttributes` | `null` | Attributter der gemmes på backend-kontakten (kræver `metadata["userId"]`) |
 | `renderChrome` | `true` | Om SDK'et tegner scrim og kort |
 | `showProgressBar` | `null` | Fremskridtstekst og -bjælke under popuppens header |
+| `appearance` | `null` | Lys, mørk eller systemstyret popup. `null` følger surveyens Style-farver |
 | `metadata` | `null` | Vilkårlige værtsmetadata, der sendes til backend |
 
 `renderChrome` (standard `true`, fra **0.4.0**) styrer, om SDK'et tegner popup-"modalen" — det nedtonede scrim og det afrundede kort med elevation, som `PopupView` tegner. Sæt den til `false` for at rendere popuppen gennemsigtig og fuld-bredde, så den falder ind i din egen skærm; surveyen forbliver funktionel (lukkeknap i headeren, footer med back/start/complete/send). Den spejler web/RN-flaget `renderChrome`. Bemærk den native divergens: chromet er native Compose (ikke HTML), og SDK'et auto-monterer stadig et fuldskærms-overlay, så flaget fjerner scrim og kort, men overlader ikke container-monteringen til din app.
 
-`showProgressBar` (standard `null`, fra **0.5.0**) viser en `Spørgsmål X af Y`-tekst med en fremskridtsbjælke under popuppens header. `null` følger den `showProgressBar`, der er konfigureret for surveyen i platformen; `true` / `false` tvinger den fra værten. Den respekterer surveyens `progressUnit` (antal spørgsmål eller procent), `showProgressUnit` og `loadingBarColor`, og er skjult på startskærmen, på afslutningsskærmen og når surveyen kun har én side. Den spejler web/RN-flaget `showProgressBar`.
+`showProgressBar` (standard `null`, fra **0.5.0**) viser en `Spørgsmål X af Y`-tekst med en fremskridtsbjælke under popuppens header. `null` følger den `showProgressBar`, der er konfigureret for surveyen i platformen; `true` / `false` tvinger den fra værten. Den respekterer surveyens `progressUnit` (antal spørgsmål eller procent), `showProgressUnit` og `loadingBarColor`, og er skjult på startskærmen, på afslutningsskærmen og når surveyen kun har én side. Den spejler web/RN-flaget `showProgressBar`. Surveyens stil kan sætte `progressMode: "completed"` (fra **0.7.14**), så fremskridtsbjælken tæller besvarede spørgsmål i stedet for det aktuelle, fx »2 af 5 besvaret«. Bjælken bevæger sig ikke, mens et AI-opfølgningsspørgsmål er åbent, og viser 100 % på takk-skærmen.
 
 :::note
 `surveyCss`, som findes i Web- og React Native-SDK'erne, understøttes **ikke** på native: popup-chromet er Compose, ikke HTML, så der er intet stylesheet at injicere i. Brug i stedet den popup-stil, der er konfigureret i platformen (`theme`, `position`, `font`).
 :::
+
+`appearance` (standard `null`, fra **0.7.13**) vælger en lys, mørk eller systemstyret popup. `null` beholder surveyens Style-farver. Den kan også ændres senere med `setAppearance()`. Se [Lys og mørk tilstand](/da/popup-native/guides/dark-mode/).
+
+### `Appearance`
+
+`System`, `Light` og `Dark`. `System` følger enhedens indstilling. Sæt den med `InitOptions.appearance` eller `setAppearance()`.
 
 ### `PopupOptions`
 
@@ -63,16 +70,19 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 - `productId`
 - `style`
 - `segments`
+- `surveySdkVersion`: survey-SDK'et, som Admin har tildelt surveyen, fra **0.7.11**. `null` betyder det medfølgende survey-SDK. Se [Kompatibilitet med undersøgelsesversioner](/da/popup-native/reference/survey-compatibility/)
 
 ## Trigger-modeller
 
-Understøttede trigger-typer i koden:
+Understøttede trigger-typer i koden. Hver har en `delaySeconds`-værdi, som er *Delay (seconds)* sat i Deepdots:
 
-- `Trigger.TimeOnPage(seconds: Double)`
-- `Trigger.Scroll(percentage: Int)`
+- `Trigger.TimeOnPage(seconds: Double, delaySeconds: Double)`
+- `Trigger.Scroll(percentage: Int, delaySeconds: Double)`
 - `Trigger.Exit(delaySeconds: Double = 0.0)`
-- `Trigger.Event(name: String)`
-- `Trigger.Click(targetId: String)`
+- `Trigger.Event(name: String, delaySeconds: Double)`
+- `Trigger.Click(targetId: String, delaySeconds: Double)`
+
+Konstruktørerne med kun hovedværdien (fx `Trigger.Event(name)`) virker stadig og betyder ingen forsinkelse. Fra **0.7.11** respekteres forsinkelsen for alle trigger-typer. Forsinkelsen tæller fra det øjeblik, triggeren udløses. Ventende forsinkelser gemmes kun i hukommelsen, så en popup, der venter, bortfalder, når appen genstartes.
 
 ## Stil- og segmenteringsmodeller
 
@@ -89,8 +99,9 @@ Understøttede trigger-typer i koden:
 
 ### `Segments`
 
-- `lang`
-- `path`
+- `lang`: popuppen vises kun for disse sprog. Store og små bogstaver ignoreres, og der matches på præfiks (`en-US` matcher `en`). Fra **0.7.4**. En popup uden sprogliste vises for alle.
+- `path`: skærmene, hvor popuppen må vises. Tom betyder alle skærme.
+- `excludedPaths`: skærmene, hvor den ikke må vises. Den vinder over `path`.
 
 ## Event-model
 

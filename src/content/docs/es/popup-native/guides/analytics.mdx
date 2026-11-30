@@ -94,6 +94,8 @@ sdk.setPath("/products/42")   // cierra "/home" con su duración, abre "/product
 
 El path también alimenta los triggers de ruta de los popups y los popups de salida de ruta, así que mantenlo al día aunque solo te importen los popups.
 
+`deepdots_page_view` lleva el `path` real (por ejemplo `/orders/42`) junto al `screen` normalizado (`/orders/:id`). Pasar de un elemento a otro de la misma pantalla es una visita propia. Cuando la app vuelve desde background, se reanuda la última pantalla y se vuelve a contar, así que el siguiente `setPath()` no se toma como primera pantalla.
+
 ### Sesiones y engagement
 
 Conecta el SDK al ciclo de vida de la app para que una sesión se abra en foreground y se cierre en background.
@@ -129,7 +131,7 @@ NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackground
 
 Una sesión es una visita continua. El backend es dueño del session id y cose los lotes por `user_id`. Ambos extremos se señalizan de forma explícita:
 
-- **`deepdots_session_start`** — en cada apertura de sesión: `initialize()`, volver a foreground, conceder consentimiento con `setTrackingEnabled(true)` y tras un cambio de usuario.
+- **`deepdots_session_start`**: al abrir cada sesión, con un `reason`: `cold_start` (`initialize()`), `foreground` (vuelta al primer plano), `tracking_enabled` (consentimiento dado con `setTrackingEnabled(true)`) y `user_change` (`setUserId()`). Así analytics distingue un arranque real de la app de una vuelta desde background.
 - **`deepdots_session_end`** — al cerrar, con un `reason`. El último lote se envía con `completed: true`, que es lo que le indica al backend que el registro ha terminado.
 
 El lote de cierre vacía todo lo que queda abierto, en orden: el `deepdots_page_view` de la pantalla actual, cualquier `deepdots_mini_service_exit` pendiente, el `deepdots_user_engagement` acumulado y por último `deepdots_session_end`.
@@ -142,7 +144,7 @@ El lote de cierre vacía todo lo que queda abierto, en orden: el `deepdots_page_
 | `manual` | `endSession()` |
 
 :::caution
-El cierre de sesión es **oportunista**: un kill duro (deslizar para cerrar), un crash o un apagón no dan callback en ninguna plataforma, así que ese registro nunca recibe su `session_end`. El backend sigue necesitando una ventana de inactividad para cerrarlos.
+El cierre de sesión es **oportunista**: un kill duro (deslizar para cerrar), un crash o un apagón antes de que el lote de cierre se guarde no dan callback en ninguna plataforma, así que ese registro nunca recibe su `session_end`. Un lote de cierre que ya se guardó lo reenvía el siguiente `init()`. El backend sigue necesitando una ventana de inactividad para cerrar el resto.
 :::
 
 ### `endSession()`
@@ -252,7 +254,7 @@ Siguen las mismas reglas que las [métricas](#métricas): los valores se convier
 
 ### Registro de contacto
 
-`setContactAttributes` envía los atributos a `POST /sdk/popups/contact`, creando o actualizando el registro de contacto del usuario. Es una función `suspend` y solo se dispara cuando se proporcionó un `userId` y el tracking está activo; devuelve `true` si se hizo un POST, `false` si los atributos no cambiaron (deduplicación).
+`setContactAttributes` envía los atributos a `POST /sdk/popups/contact`, creando o actualizando el registro de contacto del usuario. Es una función `suspend` y solo se dispara cuando se proporcionó un `userId` y el tracking está activo. Devuelve `true` cuando la API acepta el POST, y `false` si los atributos no cambiaron (no se hace POST) o si el envío falló. Un envío fallido se reintenta en la siguiente llamada.
 
 ```kotlin
 val sent = sdk.setContactAttributes(mapOf("language" to "es", "age" to 34, "plan" to "premium"))
@@ -393,6 +395,7 @@ Los flushes también ocurren automáticamente (periódicamente en foreground, po
 
 - **Reintenta fallos transitorios** — un error de red o un `5xx` / `408` / `429` devuelve el lote al principio del buffer, en orden cronológico, para reintentarlo en el siguiente flush.
 - **Reporta fallos permanentes** — un `4xx` (por ejemplo un `406` de Contact desconocido) se loguea con su status y su cuerpo, y el lote se descarta en vez de fallar en silencio.
+- **Guarda el lote de cierre**: el lote que cierra una sesión se guarda antes de enviarse. Si la app se mata con la petición en curso, o la petición falla con un error de red o un `5xx`, el siguiente `init()` lo reenvía. Los lotes entregados o rechazados se eliminan. Se guardan hasta 50, durante 24 horas como máximo.
 - **Mantiene un registro por visita** — hasta que el backend devuelve un session id, los lotes se serializan en vez de enviarse en paralelo.
 
 :::note
