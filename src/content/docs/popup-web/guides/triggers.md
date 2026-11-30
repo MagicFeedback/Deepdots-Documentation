@@ -14,8 +14,10 @@ However, depending on the trigger type, your application may need to do somethin
 | `time_on_page`  | The user has been on a page for N seconds.             | `number` — **seconds** on page                   |
 | `scroll`        | The user has scrolled N% of the page height.           | `number` — percentage `0–100`                    |
 | `click`         | The user clicks an element with a specific DOM id.     | `string` — the element's `id` attribute          |
-| `exit`          | The user navigates away from the current route.        | `number` — **seconds** of delay on the next route |
+| `exit`          | The user navigates away from the current route.        | Delay in seconds, set in the Admin (`delaySeconds`) |
 | `event`         | Your application calls `popups.triggerEvent(name)`.    | `string` — the event name                        |
+
+Every trigger can also have a **Delay** (in seconds) set in Deepdots. See [Delay](#delay).
 
 ---
 
@@ -173,6 +175,29 @@ Event triggers give you the most control. Use them for any popup that should fir
 :::caution
 Event names are matched literally. `'CheckoutCompleted'` is **not** the same as `'checkout_completed'`. Agree on a naming convention (we recommend lowercase snake_case) with the team that configures popups in Deepdots.
 :::
+
+---
+
+## Delay
+
+A popup can wait after its trigger fires. The wait is set as **Delay (seconds)** in Deepdots and works for every trigger type:
+
+- The delay counts from the moment the trigger fires (for `time_on_page`, after the time on the page).
+- For `exit`, the delay is the wait on the next route.
+- Firing the same trigger again while the popup waits does not restart or duplicate it.
+- A route change, or the app going to the background in React Native, cancels a pending popup.
+- When the delay ends, the SDK checks everything again (segments, language, cooldowns). If the same popup was already shown in the meantime, it is dropped.
+- A delay of 0, or no delay, shows the popup at once.
+
+Pending delays are kept in memory only. Exit popups already queued are kept in `sessionStorage`.
+
+## Calls before the popups load
+
+`init()` loads the popup definitions asynchronously. A `triggerEvent()` call made before they arrive is kept (up to 20 calls) and evaluated in order once they load. If the load fails, those calls are discarded.
+
+## Only one popup at a time
+
+The SDK shows one popup at a time. If another popup comes due while one is open, it is skipped without side effects: it is not counted as shown and its cooldown does not start.
 
 ---
 

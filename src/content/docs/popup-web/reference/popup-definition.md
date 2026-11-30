@@ -17,6 +17,7 @@ interface PopupDefinition {
   triggers: Array<{
     type: 'time_on_page' | 'scroll' | 'exit' | 'click' | 'event';
     value: number | string;
+    delaySeconds?: number;  // Delay set in Deepdots; 0 or missing = at once
   }>;
   cooldown?: Array<{
     answered: 'SHOWED' | 'PARTIAL' | 'COMPLETED';
@@ -34,6 +35,8 @@ interface PopupDefinition {
   style?: {
     theme: 'light' | 'dark';
     position: 'bottom' | 'bottom-right' | 'bottom-left' | 'top' | 'top-right' | 'top-left' | 'center';
+    size?: 'small' | 'regular';   // card up to 360px, or up to 600px (default)
+    blockPage?: boolean;          // backdrop over the page; default false
     font?: {
       family: string;   // e.g. 'Inter' — a family name, not a CSS stack
       url?: string;     // optional woff2/woff/ttf/otf file to load it from
@@ -41,20 +44,30 @@ interface PopupDefinition {
   };
   segments?: {
     path?: string[];
+    excludedPaths?: string[];
     lang?: string[];
   };
+  surveyFrontend?: {
+    version?: string;      // survey version resolved in the Admin
+    preference?: string;   // 'latest' or a pinned version
+    sdkVersion?: string | null;  // @magicfeedback/native the survey was built with
+  } | null;
 }
 ```
 
 ## Fields that affect behavior
 
-- **`title`** — from 1.5.0, rendered in the popup header, to the left of the close button. It belongs to the popup, so two popups on the same survey can carry different titles, and an empty string is a valid choice: the header then shows only the close button. The SDK never falls back to the survey's own title.
-- **`triggers`** — when the popup is shown. See [Triggers](/popup-web/guides/triggers/) for value semantics per trigger type.
+- **`title`** — rendered in the popup header, to the left of the close button. It belongs to the popup, so two popups on the same survey can carry different titles, and an empty string is a valid choice: the header then shows only the close button. The SDK never falls back to the survey's own title.
+- **`triggers`** — when the popup is shown. See [Triggers](/popup-web/guides/triggers/) for value semantics per trigger type and for the Delay.
 - **`cooldown`** — how long to wait before showing again, depending on the user's progress (`SHOWED`, `PARTIAL`, `COMPLETED`).
 - **`segments.path`** — list of routes where the popup is allowed to appear.
-- **`segments.lang`** — languages the popup is allowed to appear in, matched as a prefix against the language resolved at `init()` (`en` matches `en-US`). That language is the `language` you passed to `init()`, else `navigator.language`, else the `Intl` locale — so it works on React Native too (1.1.8+). When no language can be resolved at all, the segment is ignored and the popup is shown.
-- **`style.theme` / `style.position`** — visual variant.
+- **`segments.excludedPaths`** — routes where the popup must not appear. It wins over `path`, so `path: ['/']` with `excludedPaths: ['/cart']` means everywhere except the cart. Entries starting with `/` match any address that contains them (this also covers hash routes such as `/#/cart`). Other entries must match the path exactly. Absolute URLs match the full address.
+- **`segments.lang`** — languages the popup is allowed to appear in, matched as a prefix against the language resolved at `init()` (`en` matches `en-US`). That language is the `language` you passed to `init()`, else `navigator.language`, else the `Intl` locale, so it also works in React Native. When no language can be resolved at all, the segment is ignored and the popup is shown.
+- **`style.theme` / `style.position`** — visual variant. `center` is a modal and always blocks the page. The corner positions do not block the page unless `blockPage` is set.
+- **`style.size`** — `small` gives a card up to 360px wide (300px on narrow screens), for one short question. `regular`, the default, is up to 600px.
+- **`style.blockPage`** — when `true`, a backdrop covers the page and the popup keeps the clicks while it is open. Default `false`. In React Native the backdrop is painted, but whether touches reach the app below depends on how your app mounts the WebView.
 - **`style.font`** — custom font for the popup and the survey inside it. See [Custom font](#custom-font).
+- **`surveyFrontend`** — the survey version assigned in the Admin. The popup draws the survey with that version's survey SDK when this SDK supports it. See [Survey version compatibility](/popup-web/reference/survey-compatibility/).
 
 ## Custom font
 

@@ -13,13 +13,11 @@ For most apps the integration is one component: wrap your app in `<DeepdotsProvi
 npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
-:::caution[Minimum version]
-The `/react-native` entry point exists from **1.1.1** onwards — on earlier versions the import fails, because the package exposes no such subpath. For React Native, install **1.1.8 or newer**: up to 1.1.7, a popup configured with a language segment crashed the whole trigger evaluation in RN (see [Language segments](#language-segments)).
-
-```bash
-npm install @magicfeedback/popup-sdk@^1.1.8
-```
+:::caution[Use 1.21.1 or later]
+Version 1.20.0 crashes the app at import on recent Hermes (Expo SDK 58, React Native 0.88). Use **1.21.1** or later, and install the current release with `npm install @magicfeedback/popup-sdk@^1.23.1`.
 :::
+
+Supported versions: React Native 0.70 and later, `react-native-webview` 11 and later, `react-native-mmkv` 2 and later, and `react-native-device-info` 10 and later.
 
 Two optional packages unlock the rest of the feature set. Install both unless you have a reason not to:
 
@@ -30,6 +28,8 @@ npm install react-native-mmkv react-native-device-info
 ```bash
 cd ios && pod install
 ```
+
+The package also ships a small iOS module that asks iOS for background time while analytics requests are in flight, so the request that closes a session is not lost when the app goes to the background. It is linked by autolinking on `pod install`, so run it after every update. Expo Go does not include it: there the closing batch is stored and sent on the next launch.
 
 | Package | Required | What it gives you |
 | --- | --- | --- |
@@ -79,8 +79,9 @@ export default function App() {
 | Persistent identity | MMKV instance (`id: 'deepdots-sdk'`) when `react-native-mmkv` is installed |
 | Device info | `react-native-device-info` when installed |
 | Platform | `Platform.OS` → `'ios'` / `'android'` in the analytics context |
-| Engagement time | `AppState` → `onForeground()` / `onBackground()` (flushes on background) |
-| Crash capture | `global.ErrorUtils` → unhandled JS errors as `deepdots_app_crash` |
+| Session and engagement | `AppState`: `active` opens a session, `inactive` sends what is pending, `background` closes it. A return within 5 minutes continues the same session. Set `autoTrack: { lifecycle: false }` to turn this off |
+| Crash capture | `global.ErrorUtils` and promise rejections without `catch` (under Hermes) → unhandled JS errors as `deepdots_app_crash`. Set `autoTrack: { errors: false }` to turn this off |
+| Appearance | `appearance: 'system' \| 'light' \| 'dark'` is passed to the survey WebView (see [Light and dark mode](/popup-web/guides/dark-mode/)) |
 | Survey rendering | `ReactNativePopupRenderer` + a `Modal` with a `WebView`, mounted on demand |
 
 Two things are **not** automatic and need a few lines from you: [navigation tracking](#navigation-tracking) and [starting the triggers](#showing-popups).
@@ -126,7 +127,7 @@ function DeepdotsBootstrap() {
 Alternatively, skip `autoLaunch()` and show popups imperatively with `dd.triggerEvent('some_event')` — matching `event` triggers fire immediately.
 
 :::note[Which triggers work in React Native]
-`time_on_page` and `event` work as documented. `scroll`, `click`, and `exit` depend on the DOM (`window.scrollY`, `document.getElementById`, History API) and never fire in React Native — use `event` triggers plus `triggerEvent()` instead. Popup `path` segments are also skipped (there is no `location`), so a path-scoped popup is treated as matching everywhere. `lang` segments **do** work — see below.
+`time_on_page` and `event` work as documented, including the Delay set in Deepdots. `scroll`, `click`, and `exit` depend on the DOM (`window.scrollY`, `document.getElementById`, History API) and never fire in React Native — use `event` triggers plus `triggerEvent()` instead. Popup `path` segments are also skipped (there is no `location`), so a path-scoped popup is treated as matching everywhere. `lang` segments **do** work — see below.
 :::
 
 ### Language segments
@@ -241,7 +242,11 @@ export function DeepdotsHost({ children }: { children: React.ReactNode }) {
 }
 ```
 
-The renderer is a **bridge**, not a stub: `onShow` hands you `{ surveyId, productId, html }` ready for `<WebView source={{ html }}>`, and `handleMessage` translates the WebView messages into SDK events — first interaction → `popup_clicked` (`PARTIAL`), completion → `survey_completed` (`COMPLETED`).
+The renderer is a **bridge**, not a stub: `onShow` hands you `{ surveyId, productId, html }` ready for `<WebView source={{ html }}>`, and `handleMessage` translates the WebView messages into SDK events — first interaction → `popup_clicked` (`PARTIAL`), completion → `survey_completed` (`COMPLETED`), a page that could not be sent → `survey_error`.
+
+If the survey cannot be loaded, the WebView shows a short notice with a Cancel button and sends an `error:*` message. Treat any `error:*` message as "ready", so the container still opens. The failed load is not reported as a click.
+
+On iOS the WebView ignores focus set from JavaScript unless the keyboard may open without a direct tap. The Provider already sets this. If you mount the WebView yourself, add `keyboardDisplayRequiresUserAction={false}`, so a text question at the start of a page gets the cursor.
 
 :::caution[`survey_completed` no longer closes the popup (1.5.0)]
 Up to 1.4.0 the renderer unmounted the WebView as soon as the survey was completed. That hid the survey's own thank-you screen, which had just been rendered. From 1.5.0 `survey_completed` only reports the `COMPLETED` status; `onHide` fires later, when the user taps the completion button and the WebView sends `popup_close`.
@@ -282,7 +287,7 @@ That page also lists the class names to target. From 1.5.0 the SDK exposes the s
 | `mmkv` | MMKV instance | `config.storage`, else in-memory |
 | `deviceInfo` | `react-native-device-info` module | `config.device`, else omitted |
 | `appState` | `AppState` | No lifecycle wiring |
-| `platform` | `'ios'` / `'android'` / `'web'` | `config.platform`, else `'web'` |
+| `platform` | `'ios'` / `'android'` / `'web'` | `config.platform`, else `Platform.OS` |
 | `renderer` | `PopupRenderer` | The SDK's default renderer |
 | `errorUtils` | `global.ErrorUtils` | `globalThis.ErrorUtils` if present |
 

@@ -22,12 +22,40 @@ popups.init({
 | `userId` | no       | Identifier sent with every popup event.                  |
 | `language` | no     | BCP-47 language tag (e.g. `es-ES`). Drives both the analytics context and popup [language targeting](/popup-web/reference/popup-definition/#fields-that-affect-behavior) (`segments.lang`). Auto-detected from the browser (or `Intl` on React Native) when omitted. See [Analytics → Language detection](/popup-web/guides/analytics/#language-detection). |
 | `contactAttributes` | no | Internal user attributes to send to the Contact (requires `userId`). See [`setContactAttributes`](#setcontactattributesattributes). |
+| `nodeEnv` | no | `'production'` (default) or `'development'`. Chooses the API host. See [Installation](/popup-web/getting-started/installation/#environments). |
+| `trackingEnabled` | no | Analytics on (default) or off. Use `false` until the user gives consent, then call `setTrackingEnabled(true)`. |
+| `appVersion` | no | Your app's version, reported in the analytics device context. |
+| `analytics` | no | `{ publicKey, integration }` of the analytics integration. Without it, analytics stays in dry-run: nothing is sent. See [Analytics](/popup-web/guides/analytics/). |
+| `trackLocalhost` | no | Default `false`. On a local dev host (`localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0`, `::1`) analytics stays in dry-run, so local work does not reach your production project. `true` sends from localhost anyway. Popups are not affected. |
+| `allowAutomatedBrowsers` | no | Default `false`. See the caution below. Web only. |
+| `appearance` | no | `'system'`, `'light'` or `'dark'`. See [Light and dark mode](/popup-web/guides/dark-mode/). |
+| `geolocation` | no | Default `true`. `false` stops the country and city lookup. |
+| `onFeedbackSession` | no | Called with `{ sessionId, status }` when an analytics session opens or closes. See [Linking your backend to a session](/popup-web/guides/analytics/#linking-your-backend-to-a-session). |
+| `autoTrack` | no | What the SDK detects on its own: `{ lifecycle?, errors? }`, both on by default. See [React Native](/popup-web/reference/react-native/). |
+| `backgroundTask` | no | React Native on iOS. Replaces the built-in background task for analytics requests. Usually not needed. |
 | `debug`  | no       | Enables the SDK's debug output. Off by default.           |
 | `logger` | no       | Custom destination for that debug output. See [Custom logger](#custom-logger). |
 | `renderChrome` | no | **React Native only** (from 1.4.0). Default `true`. Set `false` when you mount your own decorated container so the survey WebView renders without the SDK's own card and backdrop. See [React Native → renderChrome](/popup-web/reference/react-native/#rendering-the-survey-without-the-sdks-card-renderchrome). |
 | `showProgressBar` | no | From 1.5.0. Shows a `Question X of Y` label and a progress bar in the popup header. Omit it to respect whatever the platform configured for the survey. See [Progress bar](#progress-bar). |
 | `surveyCss` | no | From 1.5.0. Your own CSS, injected as the last stylesheet so it wins the cascade. The way to restyle the question area per integration. See [Custom CSS](#custom-css). |
 | `cspNonce` | no | From 1.15.0. The nonce of your page's Content-Security-Policy, for strict CSPs (`style-src 'nonce-…'` without `'unsafe-inline'`). The popup puts it on every `<style>` it injects; without it the survey renders unstyled. Web only. See [Angular → Content Security Policy](/popup-web/reference/angular/#content-security-policy). |
+
+:::caution[Automated browsers get no popups]
+From **1.23.1** the SDK makes no API call in a crawler or in a browser driven by automation (`navigator.webdriver`: Playwright, Selenium, Puppeteer). That means no popups, no contact and no analytics, and no error. This stops bots from becoming contacts and using up a popup's daily viewer quota.
+
+Dev and test hosts are not affected: `localhost`, `127.x`, `::1`, `*.localhost`, `*.test`, `*.local`, `*.internal`, `*.example`, `app.deepdots.com` and `app-dev.deepdots.com` keep receiving popups from automated browsers.
+
+On any other host, end-to-end tests that drive a real browser need `allowAutomatedBrowsers: true`, or they get no popups and no error:
+
+```ts
+popups.init({
+  apiKey: 'YOUR_PUBLIC_API_KEY',
+  allowAutomatedBrowsers: true, // only in your own end-to-end test builds
+});
+```
+
+In-app webviews (Android `; wv`, Capacitor, Electron, Facebook in-app) are not treated as automated browsers.
+:::
 
 ### Progress bar
 
@@ -54,7 +82,14 @@ The bar only appears when there is more than one page, once past the start scree
 Dynamic follow-up questions are not part of the page graph: they advance the bar by half a step but do not change the total. The label rounds down, so a follow-up under question 2 still reads `Question 2` while the bar moves forward.
 :::
 
-The label text is currently English only. If you need it localized, turn the unit off with `showProgressUnit` in the platform and render your own header.
+The label text is localized in the same languages as the popup's other texts. If you need your own wording, turn the unit off with `showProgressUnit` in the platform and render your own header.
+
+The survey's Style in Deepdots also sets what the bar counts, through `progressMode`:
+
+- `current` (default): the bar shows the current question.
+- `completed`: the bar starts at 0%, shows `2 of 5 answered` on question 3, does not move while an AI follow-up is open, and shows 100% on the thank-you screen.
+
+This is set in the survey Style, not in `init()`.
 
 ### Custom CSS
 
@@ -197,9 +232,41 @@ popups.triggerEvent('checkout_completed');
 
 See [Triggers → event](/popup-web/guides/triggers/#event) for details.
 
+## `triggerSurvey(surveyId, popupId?, options?)`
+
+Opens a survey directly, skipping the trigger evaluation. `options.delaySeconds` waits before showing it. Segments, cooldowns and the one-popup-at-a-time rule still apply.
+
+```ts
+popups.triggerSurvey('survey-home-001');
+popups.triggerSurvey('survey-home-001', 'popup-42', { delaySeconds: 10 });
+```
+
+## `setAppearance(appearance?)` / `getAppearance()`
+
+Changes light or dark mode from your app. It applies to the next popup that opens. See [Light and dark mode](/popup-web/guides/dark-mode/).
+
+```ts
+popups.setAppearance('dark');
+popups.getAppearance(); // 'dark'
+```
+
+## `setUserId(userId?)` and `endSession()`
+
+`setUserId()` reports a login, logout or account switch. It closes the previous user's analytics session and starts a new one. Call it without an argument on logout. `endSession()` closes the current analytics session, for example at the end of a self-contained flow. See [Analytics → Sessions](/popup-web/guides/analytics/#sessions).
+
+```ts
+popups.setUserId('customer-123'); // after login
+popups.setUserId();               // after logout
+popups.endSession();
+```
+
+## `getFeedbackSessionId()`
+
+Returns the id that the open analytics session will be stored under on the Deepdots feedback, or `null`. Use `onFeedbackSession` if you need to be told when it changes. See [Linking your backend to a session](/popup-web/guides/analytics/#linking-your-backend-to-a-session).
+
 ## `on(event, listener)` / `off(event, listener)`
 
-Subscribe to the SDK events: `popup_shown`, `popup_clicked`, `survey_completed`.
+Subscribe to the SDK events: `popup_shown`, `popup_clicked`, `survey_completed` and `survey_error`.
 
 ```ts
 const onShown = (event) => analytics.track('popup_shown', event);

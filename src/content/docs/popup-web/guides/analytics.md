@@ -26,6 +26,10 @@ popups.init({
 Omitting `analytics` is safe during development — with `debug: true`, dry-run mode logs every event payload to the console exactly as it would be sent, so you can verify the data before going live.
 :::
 
+:::note[Local development is not sent by default]
+On `localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0` and `::1` the analytics channel stays in dry-run even when `analytics` is set (since **1.23.0**). Your local tests do not land in your production project. Popups, surveys and answers work as usual. To send analytics from localhost, for example to check the integration against DEV, pass `trackLocalhost: true`.
+:::
+
 ---
 
 ## Automatic data
@@ -45,7 +49,7 @@ The following data is collected with **zero extra code** as long as the SDK is i
 Each flush (tab hidden, page closed, or manual `flushAnalytics()`) sends the accumulated events as a batch. The backend groups batches by session so you see a single timeline per user visit, not one record per flush.
 
 :::note[React Native]
-In React Native, History API is not available. Use [`setScreen(name)`](#react-native) to report navigation manually. Lifecycle events use `onForeground()` / `onBackground()` instead of `visibilitychange`.
+In React Native, History API is not available. Use [`setScreen(name)`](#react-native) to report navigation manually. The SDK follows the app's `AppState` by itself, so there is nothing to wire for the lifecycle (see [React Native](#react-native)).
 :::
 
 ### Language detection
@@ -75,22 +79,27 @@ The resolved language is also what popup **language targeting** (`segments.lang`
 
 ## Sessions
 
-A session is one continuous visit. The backend owns the session id and stitches batches together by `user_id`, so a visit reads as a single timeline instead of one record per flush.
+A session is one continuous visit. The SDK generates a session id when the session opens and sends it with every batch, and the backend groups the batches by that id, so a visit reads as a single timeline instead of one record per flush. A session becomes one feedback in Deepdots.
 
-Since **1.2.0** both ends of a session are signalled explicitly:
+Both ends of a session are signalled explicitly:
 
-- **`deepdots_session_start`** — on every session open. That means `init()`, returning to the foreground, granting consent with `setTrackingEnabled(true)`, and after a user change. If you init with `trackingEnabled: false`, the first session opens when consent is granted.
-- **`deepdots_session_end`** — on close, with a `reason`. The closing batch is sent with `completed: true`, which is what tells the backend the record is finished.
+- **`deepdots_session_start`** — on every session open, with a `reason` parameter that says why it opened: `cold_start` (`init()`, a page load or app launch), `foreground` (the app came back after the session was closed), `tracking_enabled` (consent granted), `user_change` (a login or logout) and `idle_timeout` (a tab seen again after more than 30 minutes hidden). `bfcache_restore` is used when a page comes back from the browser's back/forward cache. If you init with `trackingEnabled: false`, the first session opens when consent is granted.
+- **`deepdots_session_end`** — on close, with a `reason`. The closing batch is sent with `completed: true`, which tells the backend the record is finished.
 
 The closing batch flushes everything still open, in order: the current screen's `deepdots_page_view`, any pending `deepdots_mini_service_exit`, the accumulated `deepdots_user_engagement`, and finally `deepdots_session_end`. Nothing is left behind for a flush that will never come.
 
 | `reason` | When |
 | --- | --- |
-| `page_hide` | The page closes (`pagehide`) and the session cannot be suspended, or the backend closes a suspended one — web (see below) |
-| `background` | The app goes to background (`onBackground()`) — React Native |
+| `page_hide` | The page closes and the session cannot be suspended, or the backend closes a suspended one — web (see below) |
+| `background` | The app goes to background — React Native. A return within 5 minutes resumes the same session |
+| `idle_timeout` | A tab hidden for more than 30 minutes is seen again. The old session is closed and a new one starts |
 | `user_change` | `setUserId()` switched the user |
 | `tracking_disabled` | `setTrackingEnabled(false)` |
 | `manual` | `endSession()` |
+
+### Anonymous visitor who logs in
+
+If the app starts without `userId` and sets it at login, the visitor is treated as the same person. The new session records the anonymous id as `previous_user_id`, and the popup history is kept, so the user does not see the same popup again. Going from one user to another, or logging out, is a plain user change with no link.
 
 ### Reloads keep the session
 
@@ -102,6 +111,27 @@ Since **1.11.0**, `pagehide` no longer closes the session on the web. The browse
 4. If the tab was closed, the backend closes the session a few minutes later and adds the `deepdots_session_end` with `reason: page_hide`.
 
 Another tab, another user or another analytics integration never inherits a suspended session. If the record is not known yet when the page hides (the first batch is still in flight) or `sessionStorage` is not available, the session closes as before.
+
+### Linking your backend to a session
+
+Each analytics session becomes one feedback in Deepdots, and the API stores the session's id on it as `sdkSessionId`. Send that id to your backend and it can find the feedback (`GET /feedbacks?filter={"where":{"sdkSessionId":"<id>"}}`) and add data to it later, such as push deliveries the app never sees.
+
+```ts
+popups.init({
+  apiKey: 'YOUR_PUBLIC_API_KEY',
+  analytics: { publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY', integration: 'YOUR_INTEGRATION_ID' },
+  onFeedbackSession: ({ sessionId, status }) => {
+    // 'open': the first batch was accepted. 'closed': the feedback exists within seconds.
+    myBackend.reportSession(sessionId, status);
+  },
+});
+```
+
+- `open` comes when the API accepts the session's first batch, `closed` when it accepts the closing one. A session whose only batch is the closing one reports just `closed`.
+- `closed` does not come when the page unloads before the closing request returns, when a session is dropped after 30 minutes hidden, or when the closing request fails. In those cases the id already came with `open`, and the API closes the record itself later.
+- Key what you store by `sessionId`, not by arrival order. The next session's `open` can arrive before the previous session's `closed`.
+- `getFeedbackSessionId()` returns the open session's id, or `null` before its first batch is accepted and after it closes.
+- This is not `getSessionId()`, which is the SDK's own session id and cannot be used to look up the feedback.
 
 ### `endSession()`
 
@@ -338,10 +368,10 @@ CTR and conversion rate are ratios over `delivered`. If the stages don't line up
 
 ### Validation
 
-Starting in **1.2.0** the SDK discards calls that break these rules instead of forwarding them, and warns on the console (the warning text ships in Spanish):
+Starting in **1.2.0** the SDK discards calls that break these rules instead of forwarding them, and warns on the console:
 
 ```
-[DeepdotsPopups] trackMessage descartado (channel_conflict): message_id "msg-42" ya se reportó en channel "push"; se descarta "in_app"
+[DeepdotsPopups] trackMessage discarded (channel_conflict): message_id "msg-42" was already reported on channel "push"; discarding "in_app"
 ```
 
 | Rule | What is discarded | `reason` |
@@ -368,7 +398,9 @@ The SDK captures application errors and surfaces them as `deepdots_app_crash` ev
 
 ### Automatic capture
 
-Unhandled errors are captured automatically — on the web via `window.onerror` / `unhandledrejection`, and in React Native via `global.ErrorUtils` (wired by `setupReactNative`). Captured crashes are persisted locally and replayed on the next launch, because the process may die before the next flush — so the crash that ended a session still reaches Deepdots.
+Unhandled errors are captured automatically — on the web via `window.onerror` / `unhandledrejection`, and in React Native via `global.ErrorUtils` and, under Hermes, promises rejected without a `catch` (since **1.20.0**). Captured crashes are persisted locally and replayed on the next launch, because the process may die before the next flush — so the crash that ended a session still reaches Deepdots. Set `autoTrack: { errors: false }` to turn automatic capture off. Handlers installed by other tools keep receiving every error.
+
+Some browser noise is never reported: the "ResizeObserver loop" messages. Network and storage blips, such as a failed authentication request or a closing IndexedDB connection, are reported as non-fatal warnings and do not count against crash-free users (since **1.23.0**).
 
 ### Reporting errors manually
 
@@ -402,6 +434,8 @@ Crash reporting respects the same consent kill-switch as the rest of analytics (
 
 Set `trackingEnabled: false` in `init()` to start with all analytics and contact tracking disabled — useful when you need explicit user consent before collecting data.
 
+To stop the country and city lookup altogether, set `geolocation: false`. The lookup calls third-party services, so turn it off if your consent terms do not cover them.
+
 ```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
@@ -431,23 +465,12 @@ popups.setScreen(route.name);
 
 ### Lifecycle (engagement time)
 
-Connect the SDK to the app's foreground/background lifecycle so engagement time is measured correctly and events are flushed when the app goes to the background:
+The SDK listens to `AppState` by itself (`autoTrack.lifecycle`, on by default since **1.19.0**): `active` opens a session, `inactive` sends what is pending, and `background` closes it. You do not need to call anything. Calling `onForeground()`, `onInactive()` or `onBackground()` yourself is harmless, because nothing is sent twice.
 
-```ts
-import { AppState } from 'react-native';
-
-AppState.addEventListener('change', (state) => {
-  if (state === 'active') popups.onForeground();
-  else popups.onBackground(); // ends the session and flushes
-});
-```
-
-:::caution
-Since **1.2.0** `onBackground()` **ends the session** (`reason: 'background'`) and `onForeground()` opens a new one. Only call it for a real background transition — on iOS, do not wire it to `willResignActive`: the `inactive` state is transient (an incoming call, the app switcher) and would split one visit into two sessions.
-:::
+A return to the app within 5 minutes continues the same session (since **1.21.0**). Later, a new session starts.
 
 :::tip
-The `<DeepdotsProvider>` from `@magicfeedback/popup-sdk/react-native` (and `setupReactNative()` under it) wires the `AppState` lifecycle for you — but **not** `setScreen`: navigation always has to be reported from your navigator. See the [React Native reference](/popup-web/reference/react-native/) for the complete setup.
+The `<DeepdotsProvider>` from `@magicfeedback/popup-sdk/react-native` (and `setupReactNative()` under it) wires the lifecycle for you — but **not** `setScreen`: navigation always has to be reported from your navigator. See the [React Native reference](/popup-web/reference/react-native/) for the complete setup.
 :::
 
 ---
@@ -469,18 +492,19 @@ popups.flushAnalytics();
 
 ## Delivery guarantees
 
-Flushes happen automatically — every 30 s in the foreground, when the buffer reaches 20 events, when the tab is hidden, and when the page or app closes. You rarely need to call `flushAnalytics()` yourself. From **1.1.8** onwards the channel is hardened so that the last batch of a visit — the one carrying the closing `deepdots_page_view` and `deepdots_user_engagement` — is not lost:
+Flushes happen automatically: every 30 seconds while the page or app is visible, when the buffer fills up, when the tab is hidden, and when the page or app closes. You rarely need to call `flushAnalytics()` yourself. The channel is built so that the last batch of a visit, the one carrying the closing `deepdots_page_view` and `deepdots_user_engagement`, is not lost:
 
-- **Survives navigation and close** — the request uses `keepalive`, and the final flush at page close switches to `navigator.sendBeacon`. Browsers no longer cancel it mid-flight.
-- **Retries transient failures** — a network error or a `5xx` / `408` / `429` puts the batch back at the front of the buffer, in chronological order, to be retried on the next flush. Up to 200 events are held; beyond that the oldest are dropped.
-- **Reports permanent failures** — a `4xx` (for example a `406` for an unknown Contact) is logged with its status and response body and the batch is discarded, instead of failing silently.
-- **Keeps one record per visit** — until the backend has returned a session id, batches are serialized rather than sent in parallel, so a visit doesn't get split across two records.
+- **Survives navigation and close** — every batch is sent with `fetch`, and the closing one also with `keepalive`, so the browser does not cancel it mid-flight.
+- **Retries transient failures** — a network error, a timeout or a `5xx` / `408` / `429` keeps the batch as it was built, with its session, and resends it before the next batch.
+- **Reports permanent failures** — a `4xx` is logged with its status and response body, and the batch is discarded, instead of failing silently.
+- **Keeps one record per visit** — each batch carries the session id generated when the session opened, so a late response cannot split the visit.
+- **React Native** — a closing batch that could not be sent is stored and sent on the next launch (pending batches older than 24 hours are dropped).
 
 :::note
 Retrying makes delivery **at-least-once**: if a response is lost after the backend already processed a batch, those events are sent again. An event is uniquely identified by user + event name + timestamp — so if you build reporting on the raw integration data, deduplicate on that triple.
 :::
 
-`flushAnalytics()` accepts a `final` flag, which is what the SDK uses internally at page close. Pass it only if you are implementing your own shutdown path — it prefers `sendBeacon` and does not wait for the response:
+`flushAnalytics()` accepts a `final` flag, which is what the SDK uses internally at page close. Pass it only if you are implementing your own shutdown path. It does not wait for the response:
 
 ```ts
 popups.flushAnalytics({ final: true });

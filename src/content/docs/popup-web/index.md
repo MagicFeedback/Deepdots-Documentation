@@ -15,7 +15,7 @@ You install the SDK, give it your API key, and the popups, triggers, targeting, 
 - Fires them based on time on page, scroll depth, click on an element, route exit, or a custom business event you emit.
 - Targets specific routes of your site.
 - Applies cooldowns so the same user is not interrupted twice.
-- Emits events (`popup_shown`, `popup_clicked`, `survey_completed`) so you can measure the funnel.
+- Emits events (`popup_shown`, `popup_clicked`, `survey_completed`, `survey_error`) so you can measure the funnel.
 
 ## What you don't have to do
 
@@ -51,3 +51,4 @@ You install the SDK, give it your API key, and the popups, triggers, targeting, 
 - [Triggers in detail](/popup-web/guides/triggers/)
 - [API reference](/popup-web/reference/api/)
 - [React](/popup-web/reference/react/) · [Angular](/popup-web/reference/angular/) · [React Native](/popup-web/reference/react-native/)
+- [Changelog](/popup-web/reference/changelog/) — what changed for integrators, by release
