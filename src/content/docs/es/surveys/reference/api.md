@@ -41,6 +41,17 @@ const form = magicfeedback.form("APP_ID", "PUBLIC_KEY");
 
 `profile` y `metadata` opcionales se anteponen a cada envío de este formulario.
 
+## `agentForm(integrationId, publicKey)`
+
+Crea una encuesta dinámica (IA): la IA escribe cada pregunta a partir de las respuestas anteriores. Se pinta con `generate(containerId, options?)`, igual que un `Form`.
+
+```ts
+const survey = magicfeedback.agentForm("INTEGRATION_ID", "PUBLIC_KEY");
+await survey.generate("survey-root", { lang: "es" });
+```
+
+`form()` también detecta por sí solo una encuesta dinámica, a cambio de una petición más. Opciones, eventos y métodos: [Encuestas dinámicas](/es/surveys/guides/dynamic-surveys/).
+
 ## `session(sessionId)`
 
 Reanuda una sesión existente.

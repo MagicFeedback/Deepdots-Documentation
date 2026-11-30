@@ -40,6 +40,17 @@ const form = magicfeedback.form("APP_ID", "PUBLIC_KEY");
 
 Optional `profile` and `metadata` are prepended to every submission of this form.
 
+## `agentForm(integrationId, publicKey)`
+
+Creates a dynamic (AI) survey: the AI writes each question from the previous answers. Render it with `generate(containerId, options?)` like a `Form`.
+
+```ts
+const survey = magicfeedback.agentForm("INTEGRATION_ID", "PUBLIC_KEY");
+await survey.generate("survey-root", { lang: "en" });
+```
+
+`form()` also detects a dynamic survey by itself, at the cost of one more request. Options, events and methods: [Dynamic surveys](/surveys/guides/dynamic-surveys/).
+
 ## `session(sessionId)`
 
 Resumes an existing survey session.
