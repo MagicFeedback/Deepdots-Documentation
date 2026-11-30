@@ -34,6 +34,8 @@ Use it to:
 - Send an analytics event when a survey appears.
 - Reveal/animate your container once the form is in place.
 
+When the link has `?autoadvance=true`, the first page is sent on its own. `autoAdvancing` is `true` in that case, and `loading` stays `true` until `afterSubmitEvent` brings the next page. Keep your loader up until then.
+
 ## `beforeSubmitEvent`
 
 Fires just before a page is submitted. Useful to disable buttons, capture timing, or inject extra metadata client-side before the request goes out.
@@ -69,6 +71,35 @@ Use it to:
 - Close your modal or bottom sheet on `completed`.
 - Show a custom success screen (when `addSuccessScreen: false`).
 - Trigger downstream actions (e.g., grant a coupon when a specific survey finishes).
+
+### End screens
+
+A survey can have more than one end screen. When the respondent reaches one, `endScreen` is `{ id, message }`; on the default end screen it is `null`.
+
+```ts
+afterSubmitEvent: ({ completed, endScreen }) => {
+  if (completed) analytics.track("survey_completed", { endScreen: endScreen?.id ?? "default" });
+};
+```
+
+### Error codes
+
+When a submit fails, `error` is a `SubmitError` with a `code`. Read the code, not the message.
+
+| `code` | Meaning |
+| --- | --- |
+| `REQUIRED` | A required question, matrix row or minimum of options is empty. |
+| `INVALID_EMAIL` | An email field holds text that is not an email address. |
+| `SEND_FAILED` | The answers were not saved (network or server error). |
+| `NO_PAGE` | There is no current page to send. |
+
+```ts
+afterSubmitEvent: ({ error }) => {
+  if (error?.code === "SEND_FAILED") showRetryMessage();
+};
+```
+
+The messages are unchanged (`"No response"`, `"Invalid email"`), so code that matches on the text keeps working, but an invalid email no longer says "No response".
 
 ## `onBackEvent`
 

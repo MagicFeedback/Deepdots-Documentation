@@ -34,6 +34,8 @@ Brug det til:
 - Sende et analytics-event når en undersøgelse vises.
 - Afsløre/animere din container, når formularen er på plads.
 
+Når linket har `?autoadvance=true`, sendes den første side automatisk. `autoAdvancing` er da `true`, og `loading` forbliver `true`, indtil `afterSubmitEvent` leverer næste side. Hold din loader oppe indtil da.
+
 ## `beforeSubmitEvent`
 
 Fyrer lige før en side bliver indsendt. Nyttigt til at deaktivere knapper, måle timing eller injicere ekstra metadata på klient-siden, inden anmodningen sendes.
@@ -69,6 +71,35 @@ Brug det til:
 - Luk din modal eller bottom sheet på `completed`.
 - Vis en brugerdefineret success-skærm (når `addSuccessScreen: false`).
 - Trigge downstream-handlinger (fx give en kupon når en bestemt undersøgelse slutter).
+
+### Slutskærme
+
+En undersøgelse kan have mere end én slutskærm. Når den besvarende når en, er `endScreen` `{ id, message }`; på standardslutskærmen er den `null`.
+
+```ts
+afterSubmitEvent: ({ completed, endScreen }) => {
+  if (completed) analytics.track("survey_completed", { endScreen: endScreen?.id ?? "default" });
+};
+```
+
+### Fejlkoder
+
+Når en indsendelse fejler, er `error` et `SubmitError` med en `code`. Brug koden, ikke beskeden.
+
+| `code` | Betydning |
+| --- | --- |
+| `REQUIRED` | Et påkrævet spørgsmål, en matrixrække eller et minimumsantal valg er tomt. |
+| `INVALID_EMAIL` | Et e-mailfelt indeholder tekst, der ikke er en e-mailadresse. |
+| `SEND_FAILED` | Svarene blev ikke gemt (netværks- eller serverfejl). |
+| `NO_PAGE` | Der er ingen aktuel side at sende. |
+
+```ts
+afterSubmitEvent: ({ error }) => {
+  if (error?.code === "SEND_FAILED") visGenforsøgMeddelelse();
+};
+```
+
+Beskederne er uændrede (`"No response"`, `"Invalid email"`), så kode, der matcher på teksten, virker stadig, men en ugyldig e-mail siger ikke længere "No response".
 
 ## `onBackEvent`
 

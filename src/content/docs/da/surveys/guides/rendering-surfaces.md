@@ -127,7 +127,7 @@ Til rent native bottom sheets i **React Native**, se [React Native](/da/surveys/
 
 ## Inline-sektion i en eksisterende side
 
-Indlejr undersøgelsen som en del af en større side (fx en feedback-sektion i bunden af en checkout-success-side).
+Indlejr undersøgelsen som en del af en større side (fx en feedback-sektion i bunden af en checkout-success-side). Surveyens styles bliver inde i dens container, så resten af siden beholder sit eget udseende.
 
 ```html
 <main>

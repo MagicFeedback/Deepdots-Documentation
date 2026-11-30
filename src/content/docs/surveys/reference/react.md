@@ -143,6 +143,8 @@ export function FeedbackModal({
 }
 ```
 
+If the modal animates open, the survey renders before it is visible. Pass `autofocus: "navigation"` and call `form.focusFirstQuestion()` once the modal is shown.
+
 See [Rendering surfaces](/surveys/guides/rendering-surfaces/) for more patterns (drawer, bottom sheet, dedicated page).
 
 ## Lifecycle events

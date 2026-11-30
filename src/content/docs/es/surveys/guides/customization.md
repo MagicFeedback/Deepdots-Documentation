@@ -26,6 +26,8 @@ El SDK distribuye su look-and-feel completo en una sola hoja de estilos en `@mag
 
 Elige el snippet que se ajuste a tu integración.
 
+Desde la 2.2.43, la hoja de estilos solo da estilo a la encuesta. Sus reglas de `h2`, `p` e `input` se aplican dentro del contenedor de la encuesta, así que tu propia página conserva sus estilos. Si tu marcado dependía de las reglas globales del SDK, añade tus propios estilos.
+
 ### Bundler (Vite / Webpack / Rollup / esbuild)
 
 ```ts
@@ -83,7 +85,7 @@ Si cargas el SDK desde un CDN (p. ej. unpkg o jsDelivr), carga la hoja de estilo
 ```html
 <link
   rel="stylesheet"
-  href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+  href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
 />
 <link rel="stylesheet" href="/styles/magicfeedback-overrides.css" />
 ```
@@ -99,7 +101,7 @@ En React Native el SDK corre **dentro de un `WebView`** que carga una pequeña p
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="stylesheet"
-      href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+      href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
     />
     <style>
       /* Overrides inline — mantén el WebView en un único fichero autocontenido */
@@ -111,7 +113,7 @@ En React Native el SDK corre **dentro de un `WebView`** que carga una pequeña p
   </head>
   <body>
     <div id="survey-root"></div>
-    <script src="https://unpkg.com/@magicfeedback/native/dist/magicfeedback-sdk.browser.js"></script>
+    <script src="https://unpkg.com/@magicfeedback/native@2.2.48/dist/magicfeedback-sdk.browser.js"></script>
     <!-- init + form.generate("survey-root", { ... }) aquí -->
   </body>
 </html>
@@ -143,7 +145,7 @@ async function showFeedback() {
     const link = document.createElement("link");
     link.id = "mf-styles";
     link.rel = "stylesheet";
-    link.href = "https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css";
+    link.href = "https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css";
     document.head.appendChild(link);
     await new Promise((resolve) => (link.onload = resolve));
   }
@@ -181,33 +183,49 @@ La forma más rápida de aplicar tu marca. Sobrescribe las variables que expone 
 
 ### Valores por defecto que trae el SDK
 
-Estos son los valores exactos definidos en `magicfeedback-default.css`. Copia este bloque en tu propia hoja de estilos, cambia solo las variables que te interesen y tendrás una encuesta totalmente con tu marca.
+Estos son los valores por defecto de `magicfeedback-default.css` en la 2.2.48. La mayoría de colores derivan de `--mf-primary`, así que cambiar ese único valor actualiza también los colores de hover, claro y borde. Copia el bloque que necesites en tu propia hoja de estilos y cambia solo las variables que te interesen.
 
 ```css
 :root {
-  /* Colores — pastel mínimo */
-  --mf-primary: #1E293B;
-  --mf-primary-hover: #0F172A;
-  --mf-primary-light: #E2E8F0;
+  /* Color de marca. Todo lo de abajo deriva de él. */
+  --mf-primary: #5d7bad;
+  --mf-primary-hover: color-mix(in srgb, var(--mf-primary) 85%, black);
+  --mf-tint-base: #FFFFFF;
+  --mf-primary-light-mix: 15%;
+  --mf-primary-border-mix: 35%;
+  --mf-primary-light: color-mix(in srgb, var(--mf-primary) var(--mf-primary-light-mix), var(--mf-tint-base));
+  --mf-primary-border: color-mix(in srgb, var(--mf-primary) var(--mf-primary-border-mix), transparent);
+  --mf-on-primary: #FFFFFF;
 
+  /* Texto */
   --mf-text-primary: #1E293B;
   --mf-text-secondary: #475569;
   --mf-text-muted: #94A3B8;
+  --mf-text-strong: #000000;
+  --mf-danger-text: #C70039;
 
+  /* Fondos y bordes */
   --mf-bg-primary: #F8FAFC;
   --mf-bg-secondary: #FFFFFF;
   --mf-bg-hover: #EEF2F6;
-
   --mf-border: #E2E8F0;
-  --mf-border-focus: #1E293B;
+  --mf-border-focus: var(--mf-primary);
 
+  /* Estados */
   --mf-success: #16A34A;
-  --mf-error:   #EF4444;
+  --mf-error: #EF4444;
   --mf-warning: #F59E0B;
 
-  --mf-surface:     #FFFFFF;
+  /* Superficies y acento */
+  --mf-surface: #FFFFFF;
   --mf-surface-alt: #F1F5F9;
-  --mf-accent:      #38BDF8;
+  --mf-accent: #38BDF8;
+
+  /* Estrellas, overlays y modales */
+  --mf-star: #fbbf24;
+  --mf-star-empty: #CCCCCC;
+  --mf-overlay: rgba(0, 0, 0, 0.4);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.2);
 
   /* Espaciado */
   --mf-space-xs: 0.25rem;
@@ -216,56 +234,66 @@ Estos son los valores exactos definidos en `magicfeedback-default.css`. Copia es
   --mf-space-lg: 1rem;
   --mf-space-xl: 1.5rem;
 
-  /* Border radius */
-  --mf-radius-sm:   0.5rem;
-  --mf-radius-md:   0.75rem;
-  --mf-radius-lg:   1.25rem;
+  /* Radio de borde */
+  --mf-radius-sm: 0.5rem;
+  --mf-radius-md: 0.75rem;
+  --mf-radius-lg: 1.25rem;
   --mf-radius-full: 9999px;
 
   /* Sombras */
-  --mf-shadow-sm:    0 1px 2px 0 rgba(15, 23, 42, 0.06);
-  --mf-shadow-md:    0 8px 20px  rgba(15, 23, 42, 0.08);
-  --mf-shadow-lg:    0 16px 30px rgba(15, 23, 42, 0.12);
-  --mf-shadow-focus: 0 0 0 3px   rgba(30, 41, 59, 0.15);
-  --mf-shadow-card:  0 18px 40px rgba(15, 23, 42, 0.08);
+  --mf-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --mf-shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --mf-shadow-lg: 0 16px 30px rgba(15, 23, 42, 0.12);
+  --mf-shadow-focus: 0 0 0 3px rgba(30, 41, 59, 0.15);
+  --mf-shadow-card: 0 18px 40px rgba(15, 23, 42, 0.08);
 
   /* Tipografía */
   --mf-font-sans: "Nunito", "Quicksand", "Avenir Next", "Trebuchet MS", sans-serif;
-  --mf-font-size-sm:   0.875rem;
+  --mf-font-size-sm: 0.875rem;
   --mf-font-size-base: 1rem;
-  --mf-font-size-lg:   1.125rem;
-  --mf-font-size-xl:   1.25rem;
-  --mf-line-height:    1.6;
+  --mf-font-size-lg: 1.125rem;
+  --mf-font-size-xl: 1.25rem;
+  --mf-line-height: 1.6;
 
-  --mf-font-weight-normal:     400;
-  --mf-font-weight-medium:     500;
-  --mf-font-weight-semibold:   600;
-  --mf-font-weight-bold:       700;
-  --mf-font-weight-extrabold:  800;
+  --mf-font-weight-normal: 400;
+  --mf-font-weight-medium: 500;
+  --mf-font-weight-semibold: 600;
+  --mf-font-weight-bold: 700;
+  --mf-font-weight-extrabold: 800;
 
   /* Transiciones */
-  --mf-transition:      all 0.2s ease;
+  --mf-transition: all 0.2s ease;
   --mf-transition-fast: all 0.15s ease;
 }
 ```
 
 :::tip
-La hoja de estilos por defecto importa la fuente **Nunito** de Google Fonts. Si quieres evitar la petición externa (offline, CSP, rendimiento), sobrescribe `--mf-font-sans` con tu propia pila de fuentes del sistema y aloja la tipografía tú mismo si lo necesitas.
+La hoja de estilos por defecto importa la fuente **Nunito** de Google Fonts. Si quieres evitar la petición externa (offline, CSP, rendimiento), sobrescribe `--mf-font-sans` con tu propia pila del sistema y aloja la fuente tú si hace falta.
 :::
 
-Replica tu modo oscuro con un segundo bloque:
+### Tokens de la paleta oscura
+
+En modo oscuro el SDK fija estos tokens en el contenedor del survey (`data-mf-mode="dark"`), así que sobrescríbelos en el contenedor, no en `:root`. Los valores por defecto son:
 
 ```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mf-bg-primary: #0f172a;
-    --mf-bg-secondary: #111827;
-    --mf-text-primary: #f8fafc;
-    --mf-text-secondary: #94a3b8;
-    --mf-border: #334155;
-  }
+.magicfeedback-container[data-mf-mode="dark"] {
+  --mf-text-primary: #F1F5F9;
+  --mf-text-secondary: #CBD5E1;
+  --mf-text-muted: #94A3B8;
+  --mf-text-strong: #FFFFFF;
+  --mf-bg-primary: #0F172A;
+  --mf-bg-secondary: #1E293B;
+  --mf-surface: #1E293B;
+  --mf-success: #4ADE80;
+  --mf-error: #F87171;
+  --mf-warning: #FBBF24;
+  --mf-danger-text: #FF8FA3;
+  --mf-overlay: rgba(0, 0, 0, 0.6);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 ```
+
+El bloque oscuro completo, y cuándo se aplica, está en [Modo claro y oscuro](/es/surveys/guides/dark-mode/).
 
 Sin JavaScript de por medio. El siguiente render recogerá las variables nuevas.
 
@@ -449,6 +477,22 @@ A continuación, el mapa completo de clases públicas que trae `magicfeedback-de
 | `.magicfeedback-modal-row`           | Una fila dentro de la lista del modal.      |
 | `.magicfeedback-modal-close`         | Botón de cierre del modal.                  |
 
+#### Email, escala de rating y preview
+
+| Clase                                               | Qué estiliza                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| `.magicfeedback-email-container`                    | Envoltorio de un campo de email con su botón @.                   |
+| `.magicfeedback-email-row`                          | La fila con el campo y un botón @ por fuera.                      |
+| `.magicfeedback-email-inset`                        | El campo con un botón @ por dentro.                               |
+| `.magicfeedback-email-at`                           | El botón @.                                                       |
+| `.magicfeedback-email-hint`                         | La pista bajo el botón @.                                         |
+| `.magicfeedback-radio--row`                         | Una pregunta de elección única mostrada como una fila de cajas.   |
+| `.magicfeedback-rating-number-option-caption`       | El texto sobre un número en un rating numérico.                   |
+| `.magicfeedback-rating-number-scale-labels--top`    | Etiqueta mín/máx colocada sobre un rating numérico.               |
+| `.magicfeedback-rating-number-scale-labels--bottom` | Etiqueta mín/máx colocada bajo un rating numérico.                |
+| `.magicfeedback-preview`                            | El contenedor de `previewQuestion()`.                             |
+| `.magicfeedback-rtl`                                | Se pone en el contenedor de una encuesta de derecha a izquierda (árabe). |
+
 #### Accesibilidad
 
 | Clase                              | Qué estila                                    |
@@ -534,6 +578,16 @@ En una página con **una sola pregunta**, elegir una opción envía la página s
 
 Las páginas con varias preguntas nunca avanzan solas. En una página de una sola pregunta, Enter en un campo `TEXT` también envía la página al momento: es una acción explícita, no avance automático. Las encuestas conversacionales (AGENT) muestran una pregunta por turno, así que siguen las mismas reglas.
 
+### Enlaces con respuesta precargada
+
+Un enlace puede responder la primera pregunta por el encuestado. Añade `?<ref>=<valor>` para la pregunta y `autoadvance=true` (o `1`), y la primera página se envía en cuanto carga, sin mostrarse:
+
+```text
+https://survey.example/…?experience=4&autoadvance=true
+```
+
+Solo actúa sobre la primera página, una vez por carga, cuando esa página tiene una sola pregunta y el valor coincide con una de sus opciones. Si no, el encuestado pulsa Siguiente como siempre. Con un mensaje de bienvenida, ocurre después de "Start". Usa `onLoadedEvent` con `autoAdvancing` para mantener un loader hasta que llegue la página siguiente (mira [Eventos de ciclo de vida](/es/surveys/guides/events/)).
+
 ### Desactivarlo por pregunta
 
 > **Disponible desde 2.2.31.**
@@ -564,6 +618,24 @@ await form.generate("survey-root", {
 Mira [Eventos de ciclo de vida](/es/surveys/guides/events/) para la superficie completa de callbacks.
 
 ---
+
+## Idiomas
+
+El SDK traduce cada texto que renderiza por sí mismo (placeholders, Sí/No, textos de subida, los botones de acción y los mensajes de éxito, obligatorio, email no válido y límite de peticiones) a 28 idiomas:
+
+`bg` · `ca` · `cs` · `da` · `de` · `el` · `en` · `es` · `et` · `fi` · `fr` · `ga` · `hr` · `hu` · `it` · `lt` · `lv` · `mt` · `nl` · `no` · `pl` · `pt` · `ro` · `sk` · `sl` · `sv` · `ar` · `bn`
+
+Son los 24 idiomas oficiales de la UE, catalán, noruego, árabe y bengalí. El árabe se muestra de derecha a izquierda. Las traducciones de los 13 idiomas añadidos en la 2.2.39 son automáticas y todavía no las ha revisado un hablante nativo.
+
+El idioma se elige en este orden:
+
+1. `generate(selector, { lang })`
+2. `init({ lang })`
+3. el idioma del navegador (también el del dispositivo en un WebView móvil)
+
+Las etiquetas regionales funcionan (`es-ES` pasa a `es`). Un idioma que la encuesta no tiene cae al idioma por defecto de la encuesta. Consulta el idioma en uso con `form.getLang()`.
+
+Las respuestas se guardan siempre en el idioma por defecto de la encuesta, así que los informes y las rutas siguen funcionando. Tu propio texto, como `sendButtonText`, siempre gana a la traducción.
 
 ## Lo que no puedes cambiar desde el SDK
 

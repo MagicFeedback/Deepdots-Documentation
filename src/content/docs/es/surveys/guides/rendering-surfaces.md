@@ -127,7 +127,7 @@ Para bottom sheets puramente nativos en **React Native**, mira [React Native](/e
 
 ## Sección inline de una página existente
 
-Empótrala como parte de una página más grande (p. ej. una sección de feedback al final de la página de éxito de checkout).
+Empótrala como parte de una página más grande (p. ej. una sección de feedback al final de la página de éxito de checkout). Los estilos de la encuesta se quedan dentro de su contenedor, así que el resto de la página conserva su aspecto.
 
 ```html
 <main>

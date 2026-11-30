@@ -35,3 +35,4 @@ description: Render MagicFeedback-undersøgelser og formularer direkte inde i di
 - [Livscyklus-events](/da/surveys/guides/events/)
 - [API-reference](/da/surveys/reference/api/)
 - [React](/da/surveys/reference/react/) · [React Native](/da/surveys/reference/react-native/)
+- [Changelog](/da/surveys/reference/changelog/) (dokumentationen dækker version 2.2.48)

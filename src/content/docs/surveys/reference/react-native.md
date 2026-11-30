@@ -35,11 +35,11 @@ Example self-hosted page (`https://your-cdn.example.com/mf-survey.html`):
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css" />
   </head>
   <body>
     <div id="survey-root"></div>
-    <script src="https://unpkg.com/@magicfeedback/native/dist/magicfeedback-sdk.browser.js"></script>
+    <script src="https://unpkg.com/@magicfeedback/native@2.2.48/dist/magicfeedback-sdk.browser.js"></script>
     <script>
       const params = new URLSearchParams(location.search);
       const appId = params.get("appId");
@@ -151,6 +151,8 @@ form.generate("survey-root", {
     window.ReactNativeWebView?.postMessage(JSON.stringify({ type: "back", ...e })),
 });
 ```
+
+`error` in `afterSubmit` is a `SubmitError`. Its message does not survive `JSON.stringify`, so send `error?.code` from the page and read that on the RN side. See [Error codes](/surveys/guides/events/#error-codes).
 
 On the RN side, dispatch on `msg.type`:
 
