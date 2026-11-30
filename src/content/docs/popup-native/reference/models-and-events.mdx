@@ -24,15 +24,22 @@ description: Core option types, trigger shapes, and lifecycle events defined in 
 | `contactAttributes` | `null` | Attributes persisted on the backend Contact (requires `metadata["userId"]`) |
 | `renderChrome` | `true` | Whether the SDK paints the scrim and the card |
 | `showProgressBar` | `null` | Progress label and bar under the popup header |
+| `appearance` | `null` | Light, dark or system popup. `null` follows the survey Style colours |
 | `metadata` | `null` | Arbitrary host metadata forwarded to the backend |
 
 `renderChrome` (default `true`, from **0.4.0**) controls whether the SDK paints the popup "modal" — the dimmed scrim and the rounded card with elevation drawn by `PopupView`. Set it to `false` to render the popup transparent and full-bleed so it blends into your own screen; the survey stays functional (close button in the header, footer with back/start/complete/send). It mirrors the web/RN `renderChrome` flag. Note the native divergence: the chrome is native Compose (not HTML), and the SDK still auto-mounts a full-screen overlay, so the flag removes the scrim and card but does not hand the container mounting over to your app.
 
-`showProgressBar` (default `null`, from **0.5.0**) shows a `Question X of Y` label with a progress bar under the popup header. `null` follows the `showProgressBar` configured for the survey in the platform; `true` / `false` force it from the host. It respects the survey's `progressUnit` (question count or percentage), `showProgressUnit` and `loadingBarColor`, and stays hidden on the start screen, on the completion screen, and when the survey has a single page. It mirrors the web/RN `showProgressBar` flag.
+`showProgressBar` (default `null`, from **0.5.0**) shows a `Question X of Y` label with a progress bar under the popup header. `null` follows the `showProgressBar` configured for the survey in the platform; `true` / `false` force it from the host. It respects the survey's `progressUnit` (question count or percentage), `showProgressUnit` and `loadingBarColor`, and stays hidden on the start screen, on the completion screen, and when the survey has a single page. It mirrors the web/RN `showProgressBar` flag. The survey style can set `progressMode: "completed"` (from **0.7.14**) so the bar counts answered questions instead of the current one, for example "2 of 5 answered". The bar does not move while an AI follow-up is open and shows 100 % on the thank-you screen.
+
+`appearance` (default `null`, from **0.7.13**) chooses a light, dark or system popup. `null` keeps the colours of the survey Style. It can also be changed later with `setAppearance()`. See [Light and dark mode](/popup-native/guides/dark-mode/).
 
 :::note
 `surveyCss`, available in the Web and React Native SDKs, is **not** supported on native: the popup chrome is Compose rather than HTML, so there is no stylesheet to inject into. Use the popup style configured in the platform (`theme`, `position`, `font`) instead.
 :::
+
+### `Appearance`
+
+`System`, `Light` and `Dark`. `System` follows the device setting. Set it with `InitOptions.appearance` or `setAppearance()`.
 
 ### `PopupOptions`
 
@@ -63,16 +70,19 @@ description: Core option types, trigger shapes, and lifecycle events defined in 
 - `productId`
 - `style`
 - `segments`
+- `surveySdkVersion`: the survey SDK assigned to the survey in the Admin, from **0.7.11**. `null` means the bundled survey SDK. See [Survey version compatibility](/popup-native/reference/survey-compatibility/)
 
 ## Trigger models
 
-Supported trigger types in code:
+Supported trigger types in code. Each one has a `delaySeconds` value, which is the *Delay (seconds)* set in Deepdots:
 
-- `Trigger.TimeOnPage(seconds: Double)`
-- `Trigger.Scroll(percentage: Int)`
+- `Trigger.TimeOnPage(seconds: Double, delaySeconds: Double)`
+- `Trigger.Scroll(percentage: Int, delaySeconds: Double)`
 - `Trigger.Exit(delaySeconds: Double = 0.0)`
-- `Trigger.Event(name: String)`
-- `Trigger.Click(targetId: String)`
+- `Trigger.Event(name: String, delaySeconds: Double)`
+- `Trigger.Click(targetId: String, delaySeconds: Double)`
+
+The constructors with only the main value (for example `Trigger.Event(name)`) keep working and mean no delay. From **0.7.11** the delay is honoured for every trigger type. The delay counts from the moment the trigger fires. Pending delays are kept in memory only, so a popup that is waiting is dropped when the app restarts.
 
 ## Style and segmentation models
 
@@ -89,8 +99,9 @@ Supported trigger types in code:
 
 ### `Segments`
 
-- `lang`
-- `path`
+- `lang`: the popup is shown only to these languages. The match ignores case and uses the prefix (`en-US` matches `en`). From **0.7.4**. A popup without a language list is shown to everyone.
+- `path`: the screens where the popup can be shown. Empty means every screen.
+- `excludedPaths`: the screens where the popup must not be shown. It wins over `path`.
 
 ## Event model
 

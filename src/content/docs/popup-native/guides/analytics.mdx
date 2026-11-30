@@ -94,6 +94,8 @@ sdk.setPath("/products/42")   // closes "/home" with its duration, opens "/produ
 
 The path also feeds popup route triggers and route-exit popups, so keep it current even if you only care about popups.
 
+`deepdots_page_view` carries the real `path` (for example `/orders/42`) next to the normalised `screen` (`/orders/:id`). A move between two items of the same screen is a visit of its own. When the app comes back from the background, the last screen is resumed and counted again, so the next `setPath()` is not taken as the first screen.
+
 ### Sessions and engagement
 
 Connect the SDK to the app lifecycle so a session opens in the foreground and closes in the background.
@@ -129,7 +131,7 @@ NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackground
 
 A session is one continuous visit. The backend owns the session id and stitches batches together by `user_id`. Both ends are signalled explicitly:
 
-- **`deepdots_session_start`** — on every session open: `initialize()`, returning to the foreground, granting consent with `setTrackingEnabled(true)`, and after a user change.
+- **`deepdots_session_start`**: on every session open, with a `reason`: `cold_start` (`initialize()`), `foreground` (returning to the foreground), `tracking_enabled` (consent granted with `setTrackingEnabled(true)`) and `user_change` (`setUserId()`). Analytics can tell a real app launch from a return to the foreground with it.
 - **`deepdots_session_end`** — on close, with a `reason`. The closing batch is sent with `completed: true`, which is what tells the backend the record is finished.
 
 The closing batch flushes everything still open, in order: the current screen's `deepdots_page_view`, any pending `deepdots_mini_service_exit`, the accumulated `deepdots_user_engagement`, and finally `deepdots_session_end`.
@@ -142,7 +144,7 @@ The closing batch flushes everything still open, in order: the current screen's 
 | `manual` | `endSession()` |
 
 :::caution
-Session close is **opportunistic**: a hard kill (swipe away), a crash, or a power-off gives no callback on any platform, so that record never receives its `session_end`. The backend still needs an inactivity window to close those.
+Session close is **opportunistic**: a hard kill (swipe away), a crash, or a power-off before the closing batch is stored gives no callback on any platform, so that record never receives its `session_end`. A closing batch that was already stored is resent by the next `init()`. The backend still needs an inactivity window to close the rest.
 :::
 
 ### `endSession()`
@@ -252,7 +254,7 @@ They follow the same rules as [metrics](#metrics): values are coerced to string,
 
 ### Contact record
 
-`setContactAttributes` sends the attributes to `POST /sdk/popups/contact`, creating or updating the user's contact record. It is a `suspend` function and only fires when a `userId` was provided and tracking is enabled; it returns `true` if a POST was made, `false` if the attributes were unchanged (deduplication).
+`setContactAttributes` sends the attributes to `POST /sdk/popups/contact`, creating or updating the user's contact record. It is a `suspend` function and only fires when a `userId` was provided and tracking is enabled; it returns `true` when the API accepts the POST. It returns `false` when the attributes were unchanged (no POST is made) or the send failed. A failed send is retried on the next call.
 
 ```kotlin
 val sent = sdk.setContactAttributes(mapOf("language" to "en", "age" to 34, "plan" to "premium"))
@@ -393,6 +395,7 @@ Flushes also happen automatically (periodically in the foreground, on buffer siz
 
 - **Retries transient failures** — a network error or a `5xx` / `408` / `429` puts the batch back at the front of the buffer, in chronological order, retried on the next flush.
 - **Reports permanent failures** — a `4xx` (for example a `406` for an unknown Contact) is logged with its status and body, and the batch is discarded rather than failing silently.
+- **Keeps the closing batch**: the batch that closes a session is stored before it is sent. If the app is killed while the request is in flight, or the request fails with a network error or `5xx`, the next `init()` resends it. Delivered or rejected batches are removed. Up to 50 are kept, for at most 24 hours.
 - **Keeps one record per visit** — until the backend returns a session id, batches are serialized instead of sent in parallel.
 
 :::note

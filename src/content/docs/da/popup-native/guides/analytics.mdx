@@ -94,6 +94,8 @@ sdk.setPath("/products/42")   // lukker "/home" med dens varighed, åbner "/prod
 
 Stien fodrer også popup-rute-triggers og rute-exit-popups, så hold den opdateret, selv hvis du kun bruger popups.
 
+`deepdots_page_view` bærer den rigtige `path` (fx `/orders/42`) ved siden af den normaliserede `screen` (`/orders/:id`). Et skift mellem to elementer på samme skærm er et besøg for sig selv. Når appen kommer tilbage fra baggrunden, genoptages den sidste skærm og tælles igen, så næste `setPath()` ikke tages som første skærm.
+
 ### Sessioner og engagement
 
 Forbind SDK'et til app-livscyklussen, så en session åbnes i foreground og lukkes i background.
@@ -129,7 +131,7 @@ NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackground
 
 En session er ét sammenhængende besøg. Backenden ejer session-id'et og syr batches sammen efter `user_id`. Begge ender signaleres eksplicit:
 
-- **`deepdots_session_start`** — ved hver sessionsåbning: `initialize()`, retur til foreground, samtykke via `setTrackingEnabled(true)` og efter et brugerskift.
+- **`deepdots_session_start`**: ved hver sessionsåbning, med en `reason`: `cold_start` (`initialize()`), `foreground` (tilbage i forgrunden), `tracking_enabled` (samtykke givet med `setTrackingEnabled(true)`) og `user_change` (`setUserId()`). Analytics kan dermed skelne en ægte app-start fra en tilbagevenden fra baggrunden.
 - **`deepdots_session_end`** — ved lukning, med en `reason`. Det afsluttende batch sendes med `completed: true`, hvilket fortæller backenden, at posten er færdig.
 
 Det afsluttende batch flusher alt, der stadig er åbent, i rækkefølge: den aktuelle skærms `deepdots_page_view`, ethvert ventende `deepdots_mini_service_exit`, den akkumulerede `deepdots_user_engagement` og til sidst `deepdots_session_end`.
@@ -142,7 +144,7 @@ Det afsluttende batch flusher alt, der stadig er åbent, i rækkefølge: den akt
 | `manual` | `endSession()` |
 
 :::caution
-Sessionslukning er **opportunistisk**: et hårdt kill (swipe væk), et crash eller en strømafbrydelse giver intet callback på nogen platform, så den post modtager aldrig sit `session_end`. Backenden har stadig brug for et inaktivitetsvindue til at lukke dem.
+Sessionslukning er **opportunistisk**: et hårdt kill (swipe væk), et crash eller en strømafbrydelse før lukkebatchen er gemt, giver intet callback på nogen platform, så den post modtager aldrig sit `session_end`. En lukkebatch, der allerede er gemt, sendes igen af næste `init()`. Backenden har stadig brug for et inaktivitetsvindue til at lukke resten.
 :::
 
 ### `endSession()`
@@ -252,7 +254,7 @@ De følger de samme regler som [metrikker](#metrics): værdier konverteres til t
 
 ### Kontaktpost
 
-`setContactAttributes` sender attributterne til `POST /sdk/popups/contact` og opretter eller opdaterer brugerens kontaktpost. Det er en `suspend`-funktion og udløses kun, når et `userId` blev angivet, og tracking er slået til; den returnerer `true`, hvis der blev lavet et POST, `false`, hvis attributterne var uændrede (deduplikering).
+`setContactAttributes` sender attributterne til `POST /sdk/popups/contact` og opretter eller opdaterer brugerens kontaktpost. Det er en `suspend`-funktion og udløses kun, når et `userId` blev angivet, og tracking er slået til. Den returnerer `true`, når API'et accepterer POST'et, og `false`, hvis attributterne var uændrede (ingen POST sendes) eller afsendelsen fejlede. En mislykket afsendelse forsøges igen ved næste kald.
 
 ```kotlin
 val sent = sdk.setContactAttributes(mapOf("language" to "da", "age" to 34, "plan" to "premium"))
@@ -393,6 +395,7 @@ Flushes sker også automatisk (periodisk i foreground, ved buffer-størrelse og 
 
 - **Genforsøger forbigående fejl** — en netværksfejl eller et `5xx` / `408` / `429` lægger batchet forrest i bufferen igen, i kronologisk rækkefølge, til genforsøg ved næste flush.
 - **Rapporterer permanente fejl** — et `4xx` (fx et `406` for en ukendt Contact) logges med sin status og body, og batchet kasseres i stedet for at fejle i stilhed.
+- **Beholder lukkebatchen**: batchen, der lukker en session, gemmes, før den sendes. Hvis appen dræbes, mens anmodningen er i gang, eller anmodningen fejler med en netværksfejl eller en `5xx`, sender næste `init()` den igen. Leverede eller afviste batches fjernes. Op til 50 beholdes i højst 24 timer.
 - **Beholder én post pr. besøg** — indtil backenden returnerer et session-id, serialiseres batches i stedet for at blive sendt parallelt.
 
 :::note

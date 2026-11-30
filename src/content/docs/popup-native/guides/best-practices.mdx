@@ -36,7 +36,7 @@ Swift does not see Kotlin default values, so `InitOptions` and `PopupOptions` ne
 
 ### iOS: add the recommended `Info.plist` key
 
-The popup is rendered with Compose Multiplatform, which uses `CADisableMinimumFrameDurationOnPhone` set to `true` to animate at 120 Hz on ProMotion devices. Without it the popup animates at 60 Hz. On SDK versions before 0.7.2 the key is required: without it the app closes when a popup opens. See [Installation](/popup-native/getting-started/installation/#ios).
+The popup is rendered with Compose Multiplatform, which uses `CADisableMinimumFrameDurationOnPhone` set to `true` to animate at 120 Hz on ProMotion devices. Without it the popup animates at 60 Hz. Since 0.7.2 the key is optional: the app no longer closes when a popup opens without it. See [Installation](/popup-native/getting-started/installation/#ios).
 
 ### Separate development and production
 
@@ -108,11 +108,12 @@ If the user kills the app, no platform gives a callback, so that session is clos
 - **Scroll:** report a percentage from 0 to 100 with `onScroll`, and only when it changes, not on every scroll frame.
 - **Custom events:** `triggerEvent` names must match the event configured in Deepdots exactly. Agree a fixed list (lowercase `snake_case`) and use the same names on Android and iOS.
 - **Prefer triggers over manual display.** `show(...)` displays the popup right away, without path segmentation or cooldown rules. Popups started by triggers can be retimed, retargeted or paused from Deepdots without an app release.
+- **Delays:** the *Delay (seconds)* set in Deepdots applies to every trigger type. Firing the same trigger again does not restart the countdown. Moving to another screen with `setPath` or going to the background cancels a popup that is still waiting.
 - **Keep popups out of critical flows** such as payment or onboarding by listing those paths in the popup's excluded paths.
 
 ## Language
 
-`provideLang` should return the language of your app's interface. If your app has its own language setting, return that one, not the device language. Segmentation by language uses it, and so do the popup buttons until the survey loads; after that, the buttons follow the survey's language.
+`provideLang` should return the language of your app's interface. If your app has its own language setting, return that one, not the device language. Segmentation by language uses it, and so do the popup buttons until the survey loads; after that, the buttons follow the survey's language. A popup with a language list in Deepdots (`segments.lang`) is only shown when the current language matches one of them. The match ignores case and uses the prefix, so `en-US` matches `en`. Without `provideLang` the device language is used. If no language can be resolved, the popup is not filtered by language.
 
 ## Analytics
 
@@ -126,7 +127,7 @@ If the user kills the app, no platform gives a callback, so that session is clos
 
 - [ ] `debug = false` and `Environment.Production`
 - [ ] Production `publicKey` and `analytics` keys
-- [ ] `CADisableMinimumFrameDurationOnPhone` in the iOS `Info.plist` (required before 0.7.2)
+- [ ] `CADisableMinimumFrameDurationOnPhone` in the iOS `Info.plist` (recommended)
 - [ ] `setPath` called from the navigation layer, for every screen
 - [ ] `onForeground` / `onBackground` wired at app level, not on transient states
 - [ ] `setUserId` called on login and logout

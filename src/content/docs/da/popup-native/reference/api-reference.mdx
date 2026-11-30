@@ -1,13 +1,13 @@
 ---
 title: API Reference
-description: Offentlige entry points, som det delte SDK eksponerer.
+description: Offentlige indgangspunkter, som det delte SDK eksponerer.
 ---
 
 # API Reference
 
-Denne side opsummerer de offentlige entry points, der er synlige i den delte Kotlin-kode.
+Denne side opsummerer SDK'ets offentlige indgangspunkter pr. 0.7.14. Det, der er nyt siden 0.7.2, har den version, der tilføjede det.
 
-## Primær SDK-klasse
+## Hovedklassen i SDK'et
 
 ### `DeepdotsPopups`
 
@@ -15,21 +15,34 @@ Hovedansvar:
 
 - initialisere SDK-runtime
 - indlæse popup-definitioner
-- tilføje en platformskontekst
-- evaluere triggers og køsætte popups
-- rendere popup- og survey-oplevelser
-- udsende popup-lifecycle-events
+- knytte en platformskontekst til
+- evaluere triggere og sætte popups i kø
+- tegne popup- og survey-oplevelsen
+- udsende popup-livscykluseventer
 
-## Vigtige metoder
+## Centrale metoder
 
 ### Initialisering
 
 - `init(options: InitOptions)`
-- `initialize(options: InitOptions)`
+- `initialize(options: InitOptions)`: samme som `init`. Virker kun én gang pr. instans.
 - `autoLaunch()`
 - `attachContext(context: PlatformContext)`
 
-### Navigation og triggers
+### Udseende
+
+- `setAppearance(appearance: Appearance?)` (fra **0.7.13**): lys, mørk eller systemstyret popup. `null` går tilbage til surveyens Style-farver. En åben popup skifter farve med det samme. Surveyen tager tilstanden, når den næste popup åbnes.
+- `getAppearance(): Appearance?` (fra **0.7.13**)
+
+`InitOptions.appearance` sætter den samme værdi ved start. Se [Lys og mørk tilstand](/da/popup-native/guides/dark-mode/).
+
+### Livscyklus
+
+- `onForeground()`: åbner en ny analytics-session, når appen kommer i forgrunden.
+- `onBackground()`: lukker sessionen og sender den. Kald den, når **appen** går i baggrunden, ikke fra midlertidige tilstande. Se [Best practices](/da/popup-native/guides/best-practices/#livscyklus).
+- `endSession()`: lukker sessionen eksplicit, fx ved logud.
+
+### Navigation og triggere
 
 - `setPath(path: String?)`
 - `onScroll(percentage: Int)`
@@ -37,11 +50,14 @@ Hovedansvar:
 - `triggerEvent(eventName: String)`
 - `triggerClick(targetId: String)`
 
+Triggere kan have en forsinkelse sat i Deepdots. Se [Trigger-modeller](/da/popup-native/reference/models-and-events/#trigger-modeller).
+
 ### Visning
 
 - `show(options: ShowOptions, context: PlatformContext)`
 - `showByPopupId(popupId: String, context: PlatformContext)`
 - `triggerSurvey(surveyId: String, context: PlatformContext, popupId: String? = null)`
+- `close(context: PlatformContext)`: lukker den viste popup og annullerer en popup, der venter på en værtsdialog.
 
 ### Events
 
@@ -51,32 +67,26 @@ Hovedansvar:
 ### Analytics og identitet
 
 - `track(name: String, params: Map<String, Any?>? = null)`
-- `setUserAttributes(attributes: Map<String, Any?>)` — dimensioner til at opdele
-  rapporter efter. De ligger kun i hukommelsen, så sæt dem igen efter hvert
-  `init()`.
-- `setMetric(key: String, value: Any?)` — målbare værdier, sendt i payloadens
-  dedikerede `feedback.metrics`-felt. Gensendes ved hvert flush og ligger kun
-  i hukommelsen, ligesom attributterne ovenfor.
-- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`
+- `setUserAttributes(attributes: Map<String, Any?>)`: dimensioner, rapporterne kan opdeles efter. Gemmes kun i hukommelsen, så sæt dem igen efter hvert `init()`.
+- `setMetric(key: String, value: Any?)`: målbare værdier, sendt i feltet `feedback.metrics` i payloadet. Sendes igen ved hver flush og gemmes kun i hukommelsen, ligesom attributterne ovenfor.
+- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`: sender attributterne til brugerens kontaktpost. Returnerer `false`, hvis attributterne var uændrede, eller afsendelsen fejlede. En mislykket afsendelse forsøges igen ved næste kald (fra **0.7.3**).
 - `setUserId(userId: String? = null)`
 - `setTrackingEnabled(enabled: Boolean)`
-- `endSession()`
-- `enterMiniService(name: String, entryPointType: String? = null)` /
-  `exitMiniService(name: String)`
+- `getUserId(): String?` og `getSessionId(): String?`
+- `enterMiniService(name: String, entryPointType: String? = null)` / `exitMiniService(name: String)`
+- Analytics-hjælpere: `trackSearch`, `trackFunnelStep`, `trackFindabilityFriction`, `trackMeaningfulInteraction` og `trackMessage`. De hedder det samme på Android og iOS.
 
-Se [Analytics](/da/popup-native/guides/analytics/) for hvad hver enkelt registrerer.
+Se [Analytics](/da/popup-native/guides/analytics/) for, hvad hver enkelt registrerer.
 
 ### Diagnostik
 
-- `environment: Environment` — read-only, afspejler den backend, SDK'et peger på
-  efter `init()` (standard er `Environment.Production`). Nyttig til i runtime at
-  fastslå, hvilken backend en given `publicKey` rammer.
+- `environment: Environment`: skrivebeskyttet. Afspejler den backend, SDK'et peger på efter `init()` (standard `Environment.Production`). Nyttigt til at kontrollere under kørsel, hvilken backend et givet `publicKey` rammer.
 
-## Bekvemmeligheds-helpers
+## Hjælpefunktioner
 
 ### `Deepdots`
 
-`Deepdots`-objektet tilbyder hjælpe-helpers:
+Objektet `Deepdots` har hjælpefunktioner:
 
 - `create()`
 - `createInitialized(options)`
@@ -86,11 +96,19 @@ Se [Analytics](/da/popup-native/guides/analytics/) for hvad hver enkelt registre
 - `getSurveyHtml(surveyId, productId)`
 - `createInitializedSimple(...)`
 
-## Platformsspecifikke helpers
+## SDK-identitet
 
-Repositoriet tilbyder også scroll-binding-helpers på Android:
+### `SdkIdentity`
+
+Hvert svar og hvert analytics-batch bærer SDK'ets navn og version (fra **0.7.11**), så Deepdots kan se, hvilket SDK der sendte det. Versionen læses fra `SdkIdentity.version`.
+
+Wrappere, fx Flutter-pluginet, erklærer sig selv med `SdkIdentity.setWrapper(name, version)` før `init`. Værtsappen behøver ikke kalde det.
+
+## Platformsspecifikke hjælpere
+
+Repositoryet indeholder også scroll-hjælpere til Android:
 
 - `bindRecyclerView(recyclerView: RecyclerView)`
 - `bindScrollView(scrollView: ScrollView)`
 
-De hjælper med at oversætte værtens scroll til `onScroll(...)`-opdateringer til trigger-evaluering.
+De oversætter scrolling i værtsappen til opdateringer af `onScroll(...)`, så triggere kan evalueres.

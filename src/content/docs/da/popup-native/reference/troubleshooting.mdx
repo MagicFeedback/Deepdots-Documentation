@@ -1,62 +1,74 @@
 ---
 title: Troubleshooting
-description: Almindelige årsager til opsætnings- eller runtime-problemer baseret på den nuværende kodebase og eksempelapps.
+description: Almindelige årsager til opsætnings- og kørselsproblemer samt de kendte begrænsninger i den aktuelle version.
 ---
 
 # Troubleshooting
 
-## Popups vises aldrig
+## Popuppen vises ikke
 
 Tjek:
 
-- at `initialize(...)` eller `init(...)` kun blev kaldt én gang på en frisk instans
-- at der er en gyldig `publicKey`
-- at `attachContext(...)` blev kaldt med en gyldig platformskontekst
-- at `setPath(...)` matcher de paths, popup-segmenteringen forventer
-- at `autoLaunch` er slået til, eller at `autoLaunch()` kaldes efter initialisering
+- `initialize(...)` eller `init(...)` er kun kaldt én gang på en ny instans
+- et gyldigt `publicKey` er angivet
+- `attachContext(...)` er kaldt med en gyldig platformskontekst
+- `setPath(...)` matcher de stier, som popup-segmenteringen forventer
+- appens sprog (`provideLang`, eller enhedens sprog) er med i popuppens sprogliste (`segments.lang`)
+- `autoLaunch` er slået til, eller `autoLaunch()` kaldes efter initialiseringen
+- forsinkelsen sat i Deepdots er gået. En popup, der stadig venter, annulleres, når brugeren går til en anden skærm med `setPath`, eller når appen går i baggrunden
+
+## Popuppen vises sent, eller efter en dialog
+
+- En popup, der udløses, mens en værtsdialog er åben, venter og vises, når dialogen lukkes. På Android gælder det dialoger, bottom sheets og vælgere. På iOS gælder det værtens alerts. På iOS holder en sheet eller en skærm i fuld størrelse ikke popuppen tilbage: den vises oven på den.
+- SDK'et viser én popup ad gangen. En trigger, der udløses, mens en popup er åben, viser den ikke igen.
 
 ## Popups indlæses ikke
 
 Tjek:
 
-- at runtime-miljøet peger på den forventede backend-base-URL
-- at backend har popup-definitioner for den givne `publicKey`
-- at appen leverer de forventede sprog- og path-værdier
+- runtime-miljøet peger på den forventede backend-basis-URL
+- backenden har popup-definitioner for det givne `publicKey`
+- appen sender de forventede sprog- og stivværdier
 
-## Scroll- eller event-triggers udløses ikke
-
-Tjek:
-
-- at værtsappen faktisk videresender scroll-procent via `onScroll(...)`
-- at custom events sendes med `triggerEvent(...)`
-- at click-baserede flows bruger `triggerClick(...)`
-
-## Problemer med survey-rendering
-
-Surveyen renderes i et native web view, som henter surveyens script og stylesheet fra jsDelivr-CDN'et (`cdn.jsdelivr.net`) og selve surveyen fra Deepdots-API'et.
+## Scroll- eller event-triggere udløses ikke
 
 Tjek:
 
-- at enheden har netværk, og at ingen proxy, VPN eller firewall blokerer `cdn.jsdelivr.net`
-- at surveyen er publiceret og hører til samme miljø som `publicKey`
-- SDK-logs med `debug = true` (Logcat / Xcode-konsollen) for fejl i web view'et
+- værtsappen sender scroll-procenten videre via `onScroll(...)`
+- egne events sendes med `triggerEvent(...)`
+- klikbaserede flows bruger `triggerClick(...)`
 
-## Appen crasher, når en popup åbner på iOS
+## Problemer med visning af survey
 
-Opdater til 0.7.2 eller nyere. Tidligere versioner lukker appen, hvis `Info.plist` mangler `CADisableMinimumFrameDurationOnPhone` sat til `true`; kan du ikke opdatere endnu, så tilføj nøglen. Popuppen renderes med Compose Multiplatform, som tjekker den. Se [Installation](/da/popup-native/getting-started/installation/#ios).
-
-## Validerings- eller submit-fejl i survey-flows
-
-Koden håndterer både validerings- og submit-fejl og viser dem i UI'et. Hvis surveyen sætter sig fast:
-
-- inspicér Android WebView-logs
-- inspicér iOS-konsoloutput og bridge-beskeder
-- bekræft, at survey-payloaden indeholder de forventede progress- og total-værdier
-
-## Problemer med build eller resolution af den binære iOS-pakke
+Surveyen tegnes i en native webview. På Android ligger survey-scriptet med i SDK'et. På iOS, og når den survey-version, der er tildelt i Deepdots, bruger et andet survey-SDK, henter webviewet det fra jsDelivr (`cdn.jsdelivr.net`) og derefter fra unpkg (`unpkg.com`). Selve surveyen kommer fra Deepdots' API.
 
 Tjek:
 
-- at den lokale eller hostede XCFramework findes
-- at `spm/Package.swift` peger på den korrekte release-ZIP og checksum
-- at iOS-demoen har resolvet pakkeafhængighederne efter regenerering af den lokale binær, hvis nødvendigt
+- enheden har netforbindelse, og `cdn.jsdelivr.net` og `unpkg.com` er ikke blokeret af en proxy, VPN eller firewall
+- surveyen er publiceret og hører til samme miljø som `publicKey`
+- SDK'et logger webview-fejl med `debug = true` (Logcat / Xcode-konsollen)
+
+## Valideringsfejl eller fejl ved indsendelse i surveys
+
+Koden håndterer både valideringsfejl og fejl ved indsendelse og viser dem i UI'et. Hvis surveyen går i stå:
+
+- undersøg Android WebView-loggene
+- undersøg iOS-konsollen og bridge-beskederne
+- bekræft, at survey-payloadet indeholder de forventede værdier for fremskridt og i alt
+
+## Problemer med byggeri eller opløsning af iOS-binærpakken
+
+Tjek:
+
+- XCFramework'et findes, lokalt eller hostet
+- `spm/Package.swift` peger på den rigtige release-ZIP og checksum
+- iOS-demoen har opløst pakkeafhængighederne, efter at den lokale binær er genereret igen, hvis det var nødvendigt
+
+## Kendte begrænsninger i 0.7.14
+
+De er stadig åbne i den aktuelle version. De skyldes ikke din kode.
+
+- **iOS har brug for adgang til et CDN for survey-scriptet.** XCFramework'et indeholder ikke survey-scriptet. Hvis både jsDelivr og unpkg er blokeret, indlæses surveyen ikke på iOS.
+- **Den første popup efter en kold start kan vise en spinner.** Første gang indlæser webviewet sin renderer, og det kan tage længere end popuppens grænse for afsløring (1,2 s). Popuppen åbnes med en spinner, og kortet vokser, når surveyen kommer. Senere popups åbner med det samme.
+- **Activities, der ikke er `ComponentActivity`** (fx `FlutterActivity`), følges ikke af popuppens pause og stop. Popuppen reagerer ikke, når værtens Activity pauses eller stoppes.
+- **Lukning af session i en dræbt app er opportunistisk.** Se [Analytics](/da/popup-native/guides/analytics/#sessioner).

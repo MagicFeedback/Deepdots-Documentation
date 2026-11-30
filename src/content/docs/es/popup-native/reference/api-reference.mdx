@@ -1,11 +1,11 @@
 ---
 title: API Reference
-description: Entry points públicos expuestos por el SDK compartido.
+description: Puntos de entrada públicos que expone el SDK compartido.
 ---
 
 # API Reference
 
-Esta página resume los entry points públicos visibles en el código Kotlin compartido.
+Esta página resume los puntos de entrada públicos del SDK, a fecha de 0.7.14. Lo nuevo desde la 0.7.2 lleva la versión que lo añadió.
 
 ## Clase principal del SDK
 
@@ -15,19 +15,32 @@ Responsabilidades principales:
 
 - inicializar el runtime del SDK
 - cargar las definiciones de popup
-- adjuntar un contexto de plataforma
-- evaluar triggers y encolar popups
-- renderizar las experiencias de popup y encuesta
-- emitir eventos de ciclo de vida del popup
+- asociar un contexto de plataforma
+- evaluar los triggers y poner popups en cola
+- pintar el popup y la experiencia de encuesta
+- emitir los eventos del ciclo de vida del popup
 
-## Métodos clave
+## Métodos principales
 
 ### Inicialización
 
 - `init(options: InitOptions)`
-- `initialize(options: InitOptions)`
+- `initialize(options: InitOptions)`: igual que `init`. Solo funciona una vez por instancia.
 - `autoLaunch()`
 - `attachContext(context: PlatformContext)`
+
+### Apariencia
+
+- `setAppearance(appearance: Appearance?)` (desde **0.7.13**): popup claro, oscuro o del sistema. `null` vuelve a los colores del estilo de la encuesta. Un popup abierto cambia de color al momento. La encuesta toma el modo cuando se abre el siguiente popup.
+- `getAppearance(): Appearance?` (desde **0.7.13**)
+
+`InitOptions.appearance` fija el mismo valor al arrancar. Consulta [Modo claro y oscuro](/es/popup-native/guides/dark-mode/).
+
+### Ciclo de vida
+
+- `onForeground()`: abre una sesión nueva de analytics cuando la app vuelve al primer plano.
+- `onBackground()`: cierra la sesión y la envía. Llámalo cuando pasa a background la **app**, no desde estados transitorios. Consulta [Buenas prácticas](/es/popup-native/guides/best-practices/#ciclo-de-vida).
+- `endSession()`: cierra la sesión de forma explícita, por ejemplo al cerrar sesión el usuario.
 
 ### Navegación y triggers
 
@@ -37,11 +50,14 @@ Responsabilidades principales:
 - `triggerEvent(eventName: String)`
 - `triggerClick(targetId: String)`
 
+Los triggers pueden tener un retraso configurado en Deepdots. Consulta [Modelos de trigger](/es/popup-native/reference/models-and-events/#modelos-de-trigger).
+
 ### Visualización
 
 - `show(options: ShowOptions, context: PlatformContext)`
 - `showByPopupId(popupId: String, context: PlatformContext)`
 - `triggerSurvey(surveyId: String, context: PlatformContext, popupId: String? = null)`
+- `close(context: PlatformContext)`: cierra el popup en pantalla y cancela un popup que espera a un diálogo del host.
 
 ### Eventos
 
@@ -51,32 +67,26 @@ Responsabilidades principales:
 ### Analytics e identidad
 
 - `track(name: String, params: Map<String, Any?>? = null)`
-- `setUserAttributes(attributes: Map<String, Any?>)` — dimensiones por las que
-  desglosar los informes. Viven solo en memoria, así que vuelve a fijarlas
-  después de cada `init()`.
-- `setMetric(key: String, value: Any?)` — valores medibles, enviados en el
-  campo dedicado `feedback.metrics` del payload. Se reenvían en cada flush y
-  viven solo en memoria, igual que los atributos de arriba.
-- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`
+- `setUserAttributes(attributes: Map<String, Any?>)`: dimensiones para desglosar los informes. Solo se guardan en memoria, así que vuelve a definirlas después de cada `init()`.
+- `setMetric(key: String, value: Any?)`: valores medibles, enviados en el campo `feedback.metrics` del payload. Se reenvían en cada flush y solo viven en memoria, como los atributos anteriores.
+- `suspend setContactAttributes(attributes: Map<String, Any?>): Boolean`: envía los atributos al registro de contacto del usuario. Devuelve `false` si los atributos no cambiaron o si el envío falló. Un envío fallido se reintenta en la siguiente llamada (desde **0.7.3**).
 - `setUserId(userId: String? = null)`
 - `setTrackingEnabled(enabled: Boolean)`
-- `endSession()`
-- `enterMiniService(name: String, entryPointType: String? = null)` /
-  `exitMiniService(name: String)`
+- `getUserId(): String?` y `getSessionId(): String?`
+- `enterMiniService(name: String, entryPointType: String? = null)` / `exitMiniService(name: String)`
+- Helpers de analytics: `trackSearch`, `trackFunnelStep`, `trackFindabilityFriction`, `trackMeaningfulInteraction` y `trackMessage`. Tienen los mismos nombres en Android e iOS.
 
-Ver [Analytics](/es/popup-native/guides/analytics/) para saber qué registra cada uno.
+Consulta [Analytics](/es/popup-native/guides/analytics/) para ver qué registra cada uno.
 
 ### Diagnóstico
 
-- `environment: Environment` — de solo lectura, refleja el backend al que apunta el
-  SDK tras `init()` (por defecto `Environment.Production`). Útil para afirmar en
-  tiempo de ejecución qué backend está usando un `publicKey` dado.
+- `environment: Environment`: solo lectura. Refleja el backend al que apunta el SDK tras `init()` (por defecto `Environment.Production`). Sirve para comprobar en tiempo de ejecución a qué backend llega un `publicKey` concreto.
 
-## Helpers de conveniencia
+## Funciones auxiliares
 
 ### `Deepdots`
 
-El objeto `Deepdots` ofrece helpers de utilidad:
+El objeto `Deepdots` ofrece funciones de utilidad:
 
 - `create()`
 - `createInitialized(options)`
@@ -86,11 +96,19 @@ El objeto `Deepdots` ofrece helpers de utilidad:
 - `getSurveyHtml(surveyId, productId)`
 - `createInitializedSimple(...)`
 
+## Identidad del SDK
+
+### `SdkIdentity`
+
+Cada respuesta y cada lote de analytics lleva el nombre y la versión del SDK (desde **0.7.11**), para que Deepdots sepa qué SDK lo envió. La versión se lee de `SdkIdentity.version`.
+
+Los wrappers, como el plugin de Flutter, se declaran con `SdkIdentity.setWrapper(name, version)` antes de `init`. La app no necesita llamarlo.
+
 ## Helpers específicos de plataforma
 
-El repositorio también ofrece helpers de scroll en Android:
+El repositorio también incluye helpers de scroll para Android:
 
 - `bindRecyclerView(recyclerView: RecyclerView)`
 - `bindScrollView(scrollView: ScrollView)`
 
-Ayudan a traducir el scroll del host en actualizaciones de `onScroll(...)` para la evaluación de triggers.
+Traducen el scroll de la app en actualizaciones de `onScroll(...)` para evaluar los triggers.

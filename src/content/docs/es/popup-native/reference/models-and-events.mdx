@@ -24,15 +24,22 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 | `contactAttributes` | `null` | Atributos que se guardan en el Contact del backend (requiere `metadata["userId"]`) |
 | `renderChrome` | `true` | Si el SDK pinta el scrim y la tarjeta |
 | `showProgressBar` | `null` | Texto y barra de progreso bajo la cabecera del popup |
+| `appearance` | `null` | Popup claro, oscuro o del sistema. `null` sigue los colores del estilo de la encuesta |
 | `metadata` | `null` | Metadatos arbitrarios del host que se envían al backend |
 
 `renderChrome` (por defecto `true`, desde **0.4.0**) controla si el SDK pinta el "modal" del popup — el scrim oscurecido y la tarjeta redondeada con elevación que dibuja `PopupView`. Ponlo en `false` para renderizar el popup transparente y a pantalla completa, de modo que se integre en tu propia pantalla; la encuesta sigue funcional (botón de cerrar en el header, footer con back/start/complete/send). Refleja el flag `renderChrome` de web/RN. Ten en cuenta la divergencia nativa: el chrome es Compose nativo (no HTML) y el SDK sigue auto-montando un overlay a pantalla completa, así que el flag quita el scrim y la tarjeta pero no cede a tu app el montaje del contenedor.
 
-`showProgressBar` (por defecto `null`, desde **0.5.0**) muestra un texto `Pregunta X de Y` con una barra de progreso bajo la cabecera del popup. Con `null` se respeta el `showProgressBar` configurado para la encuesta en la plataforma; `true` / `false` lo fuerzan desde el host. Respeta el `progressUnit` de la encuesta (número de preguntas o porcentaje), `showProgressUnit` y `loadingBarColor`, y se oculta en la pantalla de inicio, en la de fin y cuando la encuesta tiene una sola página. Refleja el flag `showProgressBar` de web/RN.
+`showProgressBar` (por defecto `null`, desde **0.5.0**) muestra un texto `Pregunta X de Y` con una barra de progreso bajo la cabecera del popup. Con `null` se respeta el `showProgressBar` configurado para la encuesta en la plataforma; `true` / `false` lo fuerzan desde el host. Respeta el `progressUnit` de la encuesta (número de preguntas o porcentaje), `showProgressUnit` y `loadingBarColor`, y se oculta en la pantalla de inicio, en la de fin y cuando la encuesta tiene una sola página. Refleja el flag `showProgressBar` de web/RN. El estilo de la encuesta puede poner `progressMode: "completed"` (desde **0.7.14**) para que la barra cuente las preguntas respondidas en vez de la actual, por ejemplo «2 de 5 respondidas». La barra no se mueve mientras hay una pregunta de seguimiento de IA abierta y llega al 100 % en la pantalla de agradecimiento.
 
 :::note
 `surveyCss`, disponible en los SDK de Web y React Native, **no** está soportado en nativo: el chrome del popup es Compose, no HTML, así que no hay hoja de estilos donde inyectarlo. Usa en su lugar el estilo del popup configurado en la plataforma (`theme`, `position`, `font`).
 :::
+
+`appearance` (por defecto `null`, desde **0.7.13**) elige un popup claro, oscuro o del sistema. `null` mantiene los colores del estilo de la encuesta. También se puede cambiar después con `setAppearance()`. Consulta [Modo claro y oscuro](/es/popup-native/guides/dark-mode/).
+
+### `Appearance`
+
+`System`, `Light` y `Dark`. `System` sigue la configuración del dispositivo. Se define con `InitOptions.appearance` o `setAppearance()`.
 
 ### `PopupOptions`
 
@@ -63,16 +70,19 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 - `productId`
 - `style`
 - `segments`
+- `surveySdkVersion`: la versión del SDK de encuestas que el Admin asigna a la encuesta, desde **0.7.11**. `null` significa el SDK incluido. Consulta [Compatibilidad de versiones de encuesta](/es/popup-native/reference/survey-compatibility/)
 
 ## Modelos de trigger
 
-Tipos de trigger soportados en el código:
+Tipos de trigger soportados en el código. Cada uno tiene un valor `delaySeconds`, que es el *Delay (seconds)* configurado en Deepdots:
 
-- `Trigger.TimeOnPage(seconds: Double)`
-- `Trigger.Scroll(percentage: Int)`
+- `Trigger.TimeOnPage(seconds: Double, delaySeconds: Double)`
+- `Trigger.Scroll(percentage: Int, delaySeconds: Double)`
 - `Trigger.Exit(delaySeconds: Double = 0.0)`
-- `Trigger.Event(name: String)`
-- `Trigger.Click(targetId: String)`
+- `Trigger.Event(name: String, delaySeconds: Double)`
+- `Trigger.Click(targetId: String, delaySeconds: Double)`
+
+Los constructores con solo el valor principal (por ejemplo `Trigger.Event(name)`) siguen funcionando y significan sin retraso. Desde **0.7.11** el retraso se respeta en todos los tipos de trigger. El retraso cuenta desde el momento en que se dispara el trigger. Los retrasos pendientes solo viven en memoria, así que un popup que espera se descarta al reiniciar la app.
 
 ## Modelos de estilo y segmentación
 
@@ -89,8 +99,9 @@ Tipos de trigger soportados en el código:
 
 ### `Segments`
 
-- `lang`
-- `path`
+- `lang`: el popup solo se muestra en estos idiomas. No distingue mayúsculas y compara por prefijo (`en-US` coincide con `en`). Desde **0.7.4**. Un popup sin lista de idiomas se muestra a todos.
+- `path`: las pantallas donde puede mostrarse el popup. Vacío significa todas.
+- `excludedPaths`: las pantallas donde no debe mostrarse. Tiene prioridad sobre `path`.
 
 ## Modelo de eventos
 
