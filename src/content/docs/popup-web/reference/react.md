@@ -7,7 +7,7 @@ description: How to use the Deepdots Popup SDK inside a React (web) application.
 
 The SDK is a browser library: it relies on `window` and `document` and mounts its own DOM container on `document.body`. It works out of the box in any React app that runs in the browser (Vite, CRA, Next.js, Remix, etc.).
 
-For frameworks with SSR (Next.js App Router, Remix), make sure the SDK is only instantiated on the client — typically inside `useEffect` or a `'use client'` component.
+For frameworks with SSR (Next.js App Router, Remix), make sure the SDK is only instantiated on the client, typically inside `useEffect` or a `'use client'` component.
 
 ## Installation
 
@@ -152,7 +152,7 @@ useEffect(() => {
 ## Common pitfalls
 
 :::caution
-Do not instantiate `DeepdotsPopups` at module scope or inside the render body — it will run during SSR and throw because `window` is undefined. Always put it inside `useEffect` or a `'use client'` component.
+Do not instantiate `DeepdotsPopups` at module scope or inside the render body, it will run during SSR and throw because `window` is undefined. Always put it inside `useEffect` or a `'use client'` component.
 :::
 
 :::caution
@@ -160,5 +160,5 @@ With React StrictMode the `useEffect` runs twice in development. Use a `useRef` 
 :::
 
 :::caution
-The SDK injects a container into `document.body`. Don't try to render it inside a React tree — let the SDK manage its own DOM.
+The SDK injects a container into `document.body`. Don't try to render it inside a React tree, let the SDK manage its own DOM.
 :::

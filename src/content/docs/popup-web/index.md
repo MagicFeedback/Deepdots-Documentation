@@ -5,7 +5,7 @@ description: Show Deepdots surveys as popups inside your product without buildin
 
 # Deepdots Popup SDK
 
-The **Deepdots Popup SDK** lets your product show Deepdots surveys as popups at exactly the right moment — without building a custom popup system every time you want to ask for feedback.
+The **Deepdots Popup SDK** lets your product show Deepdots surveys as popups at exactly the right moment, without building a custom popup system every time you want to ask for feedback.
 
 You install the SDK, give it your API key, and the popups, triggers, targeting, and cooldowns are managed centrally from Deepdots. Your code only needs to mount the SDK once and, optionally, fire host events when something interesting happens in your business flow.
 
@@ -41,8 +41,8 @@ You install the SDK, give it your API key, and the popups, triggers, targeting, 
 
 ### Product, sales, customer success
 
-- [What is a trigger](/popup-web/guides/triggers/) — every way a popup can be launched.
-- [Events the SDK emits](/popup-web/guides/events/) — what your analytics will see.
+- [What is a trigger](/popup-web/guides/triggers/), every way a popup can be launched.
+- [Events the SDK emits](/popup-web/guides/events/), what your analytics will see.
 
 ### Technical integration
 
@@ -51,4 +51,4 @@ You install the SDK, give it your API key, and the popups, triggers, targeting, 
 - [Triggers in detail](/popup-web/guides/triggers/)
 - [API reference](/popup-web/reference/api/)
 - [React](/popup-web/reference/react/) · [Angular](/popup-web/reference/angular/) · [React Native](/popup-web/reference/react-native/)
-- [Changelog](/popup-web/reference/changelog/) — what changed for integrators, by release
+- [Changelog](/popup-web/reference/changelog/), what changed for integrators, by release

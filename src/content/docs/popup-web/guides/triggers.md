@@ -3,7 +3,7 @@ title: Triggers
 description: Every way a popup can be launched, with code examples for each one.
 ---
 
-A **trigger** decides *when* a popup shows. The trigger is configured by your team in Deepdots and delivered to the SDK automatically — you never write trigger definitions in code.
+A **trigger** decides *when* a popup shows. The trigger is configured by your team in Deepdots and delivered to the SDK automatically, you never write trigger definitions in code.
 
 However, depending on the trigger type, your application may need to do something so the trigger can actually fire: render an element with a specific id, emit a custom business event, etc. This page explains each type and shows the **host-side code** required.
 
@@ -11,11 +11,11 @@ However, depending on the trigger type, your application may need to do somethin
 
 | Type            | Fires when…                                            | Value semantics                                  |
 | --------------- | ------------------------------------------------------ | ------------------------------------------------ |
-| `time_on_page`  | The user has been on a page for N seconds.             | `number` — **seconds** on page                   |
-| `scroll`        | The user has scrolled N% of the page height.           | `number` — percentage `0–100`                    |
-| `click`         | The user clicks an element with a specific DOM id.     | `string` — the element's `id` attribute          |
+| `time_on_page`  | The user has been on a page for N seconds.             | `number`, **seconds** on page                   |
+| `scroll`        | The user has scrolled N% of the page height.           | `number`, percentage `0–100`                    |
+| `click`         | The user clicks an element with a specific DOM id.     | `string`, the element's `id` attribute          |
 | `exit`          | The user navigates away from the current route.        | Delay in seconds, set in the Admin (`delaySeconds`) |
-| `event`         | Your application calls `popups.triggerEvent(name)`.    | `string` — the event name                        |
+| `event`         | Your application calls `popups.triggerEvent(name)`.    | `string`, the event name                        |
 
 Every trigger can also have a **Delay** (in seconds) set in Deepdots. See [Delay](#delay).
 
@@ -110,7 +110,7 @@ How it works in practice:
 4. On `/features`, after the delay configured in Deepdots, the popup appears.
 
 :::tip
-This is the recommended pattern for "before you leave the pricing page" surveys — it preserves the user's intent without breaking their navigation.
+This is the recommended pattern for "before you leave the pricing page" surveys, it preserves the user's intent without breaking their navigation.
 :::
 
 ---
@@ -169,7 +169,7 @@ async function submitContactForm(data) {
 ```
 
 :::tip
-Event triggers give you the most control. Use them for any popup that should fire after a specific business outcome — purchase, signup, plan upgrade, repeated failed action, etc.
+Event triggers give you the most control. Use them for any popup that should fire after a specific business outcome, purchase, signup, plan upgrade, repeated failed action, etc.
 :::
 
 :::caution
@@ -205,13 +205,13 @@ The SDK shows one popup at a time. If another popup comes due while one is open,
 
 A popup in Deepdots can have more than one trigger. Any of them firing will show the popup (subject to cooldowns and route targeting). For example: a popup might be configured to fire after 30 seconds **or** when the user emits `cart_abandoned`, whichever happens first.
 
-You don't need to do anything special in code — just make sure your application provides the right host signals (mounting the click target id, calling `triggerEvent`, etc.) for every trigger type the popup uses.
+You don't need to do anything special in code, just make sure your application provides the right host signals (mounting the click target id, calling `triggerEvent`, etc.) for every trigger type the popup uses.
 
 ---
 
 ## Manually firing a popup from code
 
-If you need to fire a popup from code — for example, a "Feedback" button always available in the footer — configure the popup in Deepdots with an `event` trigger, then call `triggerEvent()`:
+If you need to fire a popup from code, for example, a "Feedback" button always available in the footer, configure the popup in Deepdots with an `event` trigger, then call `triggerEvent()`:
 
 ```ts
 popups.triggerEvent('feedback_requested');

@@ -59,7 +59,7 @@ In-app webviews (Android `; wv`, Capacitor, Electron, Facebook in-app) are not t
 
 ### Progress bar
 
-The popup header can show how far along the survey is: a `Question 2 of 3` label — the number in bold, the rest muted — above a thin progress bar.
+The popup header can show how far along the survey is: a `Question 2 of 3` label, the number in bold, the rest muted, above a thin progress bar.
 
 ```ts
 popups.init({
@@ -93,7 +93,7 @@ This is set in the survey Style, not in `init()`.
 
 ### Custom CSS
 
-The question area — wording, options, rating scales — is rendered by the Surveys SDK with a stylesheet shared by every Deepdots customer. `surveyCss` lets you restyle it for your integration alone: the string is injected as the **last** stylesheet in the popup, so it wins the cascade without anyone having to change the shared defaults.
+The question area, wording, options, rating scales, is rendered by the Surveys SDK with a stylesheet shared by every Deepdots customer. `surveyCss` lets you restyle it for your integration alone: the string is injected as the **last** stylesheet in the popup, so it wins the cascade without anyone having to change the shared defaults.
 
 ```ts
 popups.init({
@@ -122,7 +122,7 @@ popups.init({
 It applies to both the web DOM popup and the React Native survey WebView.
 
 :::note
-The string is injected verbatim, with no sanitizing — it is your own code, like any stylesheet you ship. Do not build it from user input or third-party data.
+The string is injected verbatim, with no sanitizing, it is your own code, like any stylesheet you ship. Do not build it from user input or third-party data.
 :::
 
 The class names come from `@magicfeedback/native`, and they are not always the obvious ones. The ones you are most likely to want:
@@ -136,7 +136,7 @@ The class names come from `@magicfeedback/native`, and they are not always the o
 | Free-text input | `.magicfeedback-input` |
 
 :::caution
-The box around an option row is a `box-shadow`, not a `border`. Removing only the border leaves the card visible — reset `box-shadow`, `background`, and `border-radius` together.
+The box around an option row is a `box-shadow`, not a `border`. Removing only the border leaves the card visible, reset `box-shadow`, `background`, and `border-radius` together.
 
 ```css
 .magicfeedback-radio-container {
@@ -172,7 +172,7 @@ Inspect the live DOM before writing rules: open the popup in a browser (or the W
 | Validation banner | `#dd-error` · `.deepdots-error-hint` |
 
 :::caution[Values the SDK applies inline need `!important`]
-The colors that come from the survey's style — `buttonPrimaryColor`, `buttonSecondaryColor`, `loadingBarColor`, `boxBackgroundColor` — are set as inline styles once the survey loads, and an inline style beats an id selector. To override one of those from `surveyCss`, mark the declaration:
+The colors that come from the survey's style, `buttonPrimaryColor`, `buttonSecondaryColor`, `loadingBarColor`, `boxBackgroundColor`, are set as inline styles once the survey loads, and an inline style beats an id selector. To override one of those from `surveyCss`, mark the declaration:
 
 ```css
 #dd-progress-bar { background: #0b5cd5 !important; }
@@ -185,7 +185,7 @@ For colors, prefer the platform settings over CSS: the popup's `theme`, `positio
 
 ### Custom logger
 
-By default the SDK writes its debug output to `console`. Pass a `logger` to route it somewhere else — a log file, a remote logging service, Firebase, your own buffer — which is useful on React Native, where the Metro console is not available in production builds.
+By default the SDK writes its debug output to `console`. Pass a `logger` to route it somewhere else, a log file, a remote logging service, Firebase, your own buffer, which is useful on React Native, where the Metro console is not available in production builds.
 
 ```ts
 popups.init({
@@ -199,7 +199,7 @@ popups.init({
 });
 ```
 
-Only `log` is required — `warn`, `error`, and `info` fall back to `log` when omitted. `console` itself satisfies the shape, so `logger: console` is valid and is the default.
+Only `log` is required, `warn`, `error`, and `info` fall back to `log` when omitted. `console` itself satisfies the shape, so `logger: console` is valid and is the default.
 
 ```ts
 interface DeepdotsLogger {
@@ -297,10 +297,10 @@ Attributes are held in memory by the SDK instance. A page reload (or an app rest
 
 Other behavior worth knowing:
 
-- **Cumulative** — each call merges with what is already set, and repeating a key overwrites its value.
-- **Sent with the next batch** — a flush only leaves when there are pending events, so attributes set without any later activity travel with the first batch that has content.
-- **Cleared on a user change** — `setUserId()` discards them along with the metrics, because they belonged to the previous user.
-- **Respects the kill-switch** — it is a no-op while tracking is disabled.
+- **Cumulative**, each call merges with what is already set, and repeating a key overwrites its value.
+- **Sent with the next batch**, a flush only leaves when there are pending events, so attributes set without any later activity travel with the first batch that has content.
+- **Cleared on a user change**, `setUserId()` discards them along with the metrics, because they belonged to the previous user.
+- **Respects the kill-switch**, it is a no-op while tracking is disabled.
 
 For measurable values (cart total, item count) use [`setMetric`](#setmetrickey-value) instead, which fills the dedicated `metrics` field. See [Analytics → User attributes](/popup-web/guides/analytics/#user-attributes).
 
@@ -315,17 +315,17 @@ popups.setMetric('items_in_cart', 3);
 
 Signature: `setMetric(key: string, value: string | number | boolean): void`.
 
-- **Re-sent on every flush** — once set, the value rides along in every batch until it changes.
-- **Overwrites by key** — calling it again with the same key replaces the previous value.
-- **Coerced to string** — `49.99` is sent as `"49.99"`, and empty keys are ignored.
-- **In memory only** — like user attributes, a page reload clears them, and `setUserId()` discards them along with the previous user's data.
-- **Respects the kill-switch** — it is a no-op while tracking is disabled.
+- **Re-sent on every flush**, once set, the value rides along in every batch until it changes.
+- **Overwrites by key**, calling it again with the same key replaces the previous value.
+- **Coerced to string**, `49.99` is sent as `"49.99"`, and empty keys are ignored.
+- **In memory only**, like user attributes, a page reload clears them, and `setUserId()` discards them along with the previous user's data.
+- **Respects the kill-switch**, it is a no-op while tracking is disabled.
 
 Use [`setUserAttributes`](#setuserattributesattributes) for the dimensions you group by and `setMetric` for the quantities you measure. See [Analytics → Metrics](/popup-web/guides/analytics/#metrics).
 
 ## `setContactAttributes(attributes)`
 
-Sends internal user attributes that only your application knows — language, age, plan, segment, etc. — to the user's **Contact** in Deepdots, so they can be used for popup targeting and segmentation.
+Sends internal user attributes that only your application knows, language, age, plan, segment, etc., to the user's **Contact** in Deepdots, so they can be used for popup targeting and segmentation.
 
 Requires a `userId` in `init()`: the attributes are tied to that identity (the same id from your own system). Attribute values must be `string`, `number`, or `boolean`.
 
@@ -337,10 +337,10 @@ const sent = await popups.setContactAttributes({
 });
 ```
 
-The SDK only sends when the attributes **changed** since the last send — it keeps a diff in persistent storage — so you can call this on every user identification without generating extra requests. The returned promise resolves to:
+The SDK only sends when the attributes **changed** since the last send, it keeps a diff in persistent storage, so you can call this on every user identification without generating extra requests. The returned promise resolves to:
 
-- `true` — the attributes were sent to the backend.
-- `false` — nothing changed since the last send (or tracking is disabled, or there is no `userId`).
+- `true`, the attributes were sent to the backend.
+- `false`, nothing changed since the last send (or tracking is disabled, or there is no `userId`).
 
 Under the hood it performs `POST /sdk/popups/contact` with the body `{ publicKey, userId, userAttributes }`. The Contact is created automatically on the first popup fetch, so no ordering is required.
 

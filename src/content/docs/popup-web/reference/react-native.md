@@ -3,7 +3,7 @@ title: React Native
 description: How to integrate the Deepdots Popup SDK in a React Native application using the dedicated /react-native entry point.
 ---
 
-The SDK ships a **dedicated React Native entry point** — `@magicfeedback/popup-sdk/react-native` — that does the whole integration for you: persistent storage, device info, platform, app lifecycle, crash capture, and rendering surveys in a `Modal` + `WebView`.
+The SDK ships a **dedicated React Native entry point**, `@magicfeedback/popup-sdk/react-native`, that does the whole integration for you: persistent storage, device info, platform, app lifecycle, crash capture, and rendering surveys in a `Modal` + `WebView`.
 
 For most apps the integration is one component: wrap your app in `<DeepdotsProvider>`.
 
@@ -70,7 +70,7 @@ export default function App() {
 }
 ```
 
-`config` accepts the same object as [`init(config)`](/popup-web/reference/api/#initconfig) — the Provider fills in the React Native specific fields (`storage`, `device`, `platform`) for you.
+`config` accepts the same object as [`init(config)`](/popup-web/reference/api/#initconfig), the Provider fills in the React Native specific fields (`storage`, `device`, `platform`) for you.
 
 ### What the Provider wires automatically
 
@@ -88,7 +88,7 @@ Two things are **not** automatic and need a few lines from you: [navigation trac
 
 ## Accessing the SDK
 
-`useDeepdots()` returns the shared `DeepdotsPopups` instance from anywhere under the Provider. The full analytics API is available — see the [Analytics guide](/popup-web/guides/analytics/).
+`useDeepdots()` returns the shared `DeepdotsPopups` instance from anywhere under the Provider. The full analytics API is available, see the [Analytics guide](/popup-web/guides/analytics/).
 
 ```tsx
 import { useDeepdots } from '@magicfeedback/popup-sdk/react-native';
@@ -110,7 +110,7 @@ function ProductScreen() {
 
 ## Showing popups
 
-The Provider initializes the SDK and fetches the popup definitions, but it does **not** start the triggers — call `autoLaunch()` once from a component inside the Provider:
+The Provider initializes the SDK and fetches the popup definitions, but it does **not** start the triggers, call `autoLaunch()` once from a component inside the Provider:
 
 ```tsx
 function DeepdotsBootstrap() {
@@ -124,31 +124,31 @@ function DeepdotsBootstrap() {
 }
 ```
 
-Alternatively, skip `autoLaunch()` and show popups imperatively with `dd.triggerEvent('some_event')` — matching `event` triggers fire immediately.
+Alternatively, skip `autoLaunch()` and show popups imperatively with `dd.triggerEvent('some_event')`, matching `event` triggers fire immediately.
 
 :::note[Which triggers work in React Native]
-`time_on_page` and `event` work as documented, including the Delay set in Deepdots. `scroll`, `click`, and `exit` depend on the DOM (`window.scrollY`, `document.getElementById`, History API) and never fire in React Native — use `event` triggers plus `triggerEvent()` instead. Popup `path` segments are also skipped (there is no `location`), so a path-scoped popup is treated as matching everywhere. `lang` segments **do** work — see below.
+`time_on_page` and `event` work as documented, including the Delay set in Deepdots. `scroll`, `click`, and `exit` depend on the DOM (`window.scrollY`, `document.getElementById`, History API) and never fire in React Native, use `event` triggers plus `triggerEvent()` instead. Popup `path` segments are also skipped (there is no `location`), so a path-scoped popup is treated as matching everywhere. `lang` segments **do** work, see below.
 :::
 
 ### Language segments
 
 A popup restricted to certain languages (`segments.lang`) is evaluated against the language the SDK resolved at `init()`: your explicit `language`, else `navigator.language`, else the `Intl` locale. That last fallback is what makes it work under Hermes, where `navigator.language` does not exist. Matching is by prefix, so a segment of `en` matches `en-US`.
 
-If you want to control targeting explicitly instead of relying on detection — recommended when your app has its own i18n — pass the language in the config:
+If you want to control targeting explicitly instead of relying on detection, recommended when your app has its own i18n, pass the language in the config:
 
 ```tsx
 <DeepdotsProvider config={{ apiKey: 'YOUR_PUBLIC_API_KEY', language: 'es-ES' }}>
 ```
 
 :::caution
-On **1.1.7 and earlier** this path read `navigator.language` directly. In React Native `navigator` exists but has no `language`, so any popup with a language segment threw while the trigger was being evaluated — which aborted the evaluation of **every** popup for that event, not just that one. Fixed in 1.1.8; if you see triggers silently doing nothing in RN, check your installed version first.
+On **1.1.7 and earlier** this path read `navigator.language` directly. In React Native `navigator` exists but has no `language`, so any popup with a language segment threw while the trigger was being evaluated, which aborted the evaluation of **every** popup for that event, not just that one. Fixed in 1.1.8; if you see triggers silently doing nothing in RN, check your installed version first.
 :::
 
 When a popup is shown, the Provider mounts a full-screen `Modal` containing a `WebView` with the survey. The survey HTML is self-contained but loads `@magicfeedback/native` from a CDN, so **rendering a survey requires network access**. Popup status (`SHOWED` / `PARTIAL` / `COMPLETED`) is reported to `POST /sdk/popups` automatically, and the persistent `user_id`, `session_id`, and active `mini_service` are injected into the survey's identity metadata.
 
 ## Navigation tracking
 
-React Native has no History API, so screen views are not detected automatically. Report them with `setScreen(name)` — the SDK emits a `deepdots_page_view` event with the duration of the **previous** screen when you report the next one.
+React Native has no History API, so screen views are not detected automatically. Report them with `setScreen(name)`, the SDK emits a `deepdots_page_view` event with the duration of the **previous** screen when you report the next one.
 
 With React Navigation:
 
@@ -242,7 +242,7 @@ export function DeepdotsHost({ children }: { children: React.ReactNode }) {
 }
 ```
 
-The renderer is a **bridge**, not a stub: `onShow` hands you `{ surveyId, productId, html }` ready for `<WebView source={{ html }}>`, and `handleMessage` translates the WebView messages into SDK events — first interaction → `popup_clicked` (`PARTIAL`), completion → `survey_completed` (`COMPLETED`), a page that could not be sent → `survey_error`.
+The renderer is a **bridge**, not a stub: `onShow` hands you `{ surveyId, productId, html }` ready for `<WebView source={{ html }}>`, and `handleMessage` translates the WebView messages into SDK events, first interaction → `popup_clicked` (`PARTIAL`), completion → `survey_completed` (`COMPLETED`), a page that could not be sent → `survey_error`.
 
 If the survey cannot be loaded, the WebView shows a short notice with a Cancel button and sends an `error:*` message. Treat any `error:*` message as "ready", so the container still opens. The failed load is not reported as a click.
 
@@ -251,11 +251,11 @@ On iOS the WebView ignores focus set from JavaScript unless the keyboard may ope
 :::caution[`survey_completed` no longer closes the popup (1.5.0)]
 Up to 1.4.0 the renderer unmounted the WebView as soon as the survey was completed. That hid the survey's own thank-you screen, which had just been rendered. From 1.5.0 `survey_completed` only reports the `COMPLETED` status; `onHide` fires later, when the user taps the completion button and the WebView sends `popup_close`.
 
-If your app assumed that `survey_completed` was the end of the flow, move that logic to `onHide`. `survey_completed` still fires exactly once per completed survey, so it remains the right place to report the completion — just not to tear down the UI.
+If your app assumed that `survey_completed` was the end of the flow, move that logic to `onHide`. `survey_completed` still fires exactly once per completed survey, so it remains the right place to report the completion, just not to tear down the UI.
 :::
 
 :::caution[Set `baseUrl` on the WebView]
-Always pass `source={{ html, baseUrl: 'https://sdk.deepdots.com/' }}`. Without a `baseUrl` the WebView runs on an opaque origin, and the survey's internal fetch to load `@magicfeedback/native` is blocked in WKWebView (iOS) — the survey never appears. Also give the `WebView` a real size (`style={{ flex: 1 }}`); depending on your layout it can otherwise collapse to zero height.
+Always pass `source={{ html, baseUrl: 'https://sdk.deepdots.com/' }}`. Without a `baseUrl` the WebView runs on an opaque origin, and the survey's internal fetch to load `@magicfeedback/native` is blocked in WKWebView (iOS), the survey never appears. Also give the `WebView` a real size (`style={{ flex: 1 }}`); depending on your layout it can otherwise collapse to zero height.
 :::
 
 ### Rendering the survey without the SDK's card (`renderChrome`)
@@ -270,13 +270,13 @@ setupReactNative(
 );
 ```
 
-Since **1.3.0** the survey HTML draws its own card and backdrop (header with a close button, footer with the navigation buttons, rounded card, dimmed background). If your own container is also decorated, the two stack into a **"double modal"** — a card inside a card. `renderChrome: false` makes the WebView HTML transparent and edge-to-edge so it fills your container, while keeping the survey fully functional (message bridge, form, back/start/complete/send buttons, and the close button). You own the outer frame; the SDK owns the survey.
+Since **1.3.0** the survey HTML draws its own card and backdrop (header with a close button, footer with the navigation buttons, rounded card, dimmed background). If your own container is also decorated, the two stack into a **"double modal"**, a card inside a card. `renderChrome: false` makes the WebView HTML transparent and edge-to-edge so it fills your container, while keeping the survey fully functional (message bridge, form, back/start/complete/send buttons, and the close button). You own the outer frame; the SDK owns the survey.
 
 The flag only affects React Native (the survey WebView HTML). It has no effect on the web DOM popup, and it is ignored by the default `<DeepdotsProvider>`, whose `Modal` is already transparent and full-screen (so the built-in path shows a single card). Use it on the manual path shown above.
 
 ### Restyling the survey itself
 
-`renderChrome` decides who draws the frame. To restyle what is **inside** it — question wording, options, rating scales, and the SDK's own header, progress bar and footer — pass your own stylesheet in [`surveyCss`](/popup-web/reference/api/#custom-css). It is injected as the last stylesheet in the WebView, so it wins the cascade without touching the defaults shared by every Deepdots customer.
+`renderChrome` decides who draws the frame. To restyle what is **inside** it, question wording, options, rating scales, and the SDK's own header, progress bar and footer, pass your own stylesheet in [`surveyCss`](/popup-web/reference/api/#custom-css). It is injected as the last stylesheet in the WebView, so it wins the cascade without touching the defaults shared by every Deepdots customer.
 
 That page also lists the class names to target. From 1.5.0 the SDK exposes the same hooks in both the web popup and this WebView, so one stylesheet covers both platforms.
 
@@ -300,7 +300,7 @@ Mount `<DeepdotsProvider>` **once**, above your navigator. Mounting it inside a 
 :::
 
 :::caution
-Import the Provider from `@magicfeedback/popup-sdk/react-native`. The default entry point is browser-oriented — it works in RN (the survey renderer is loaded lazily), but you would have to wire storage, device info, lifecycle, and the WebView yourself.
+Import the Provider from `@magicfeedback/popup-sdk/react-native`. The default entry point is browser-oriented, it works in RN (the survey renderer is loaded lazily), but you would have to wire storage, device info, lifecycle, and the WebView yourself.
 :::
 
 :::caution
@@ -308,5 +308,5 @@ Without `react-native-mmkv` the `user_id` is not persisted: every launch looks l
 :::
 
 :::caution
-Native iOS/Android crashes are not captured — only unhandled **JS** errors via `global.ErrorUtils`. If you run Crashlytics or Sentry, forward their reports to `reportError()`.
+Native iOS/Android crashes are not captured, only unhandled **JS** errors via `global.ErrorUtils`. If you run Crashlytics or Sentry, forward their reports to `reportError()`.
 :::

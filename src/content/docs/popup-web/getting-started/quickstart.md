@@ -20,7 +20,7 @@ const popups = new DeepdotsPopups();
 
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
-  userId: 'customer-123', // optional — your internal user identifier
+  userId: 'customer-123', // optional, your internal user identifier
 });
 
 popups.autoLaunch();
