@@ -127,7 +127,7 @@ For purely native bottom sheets in **React Native**, see [React Native](/surveys
 
 ## Inline section of an existing page
 
-Embed the survey as part of a larger page (e.g. a feedback section at the bottom of a checkout success page).
+Embed the survey as part of a larger page (e.g. a feedback section at the bottom of a checkout success page). The survey's styles stay inside its container, so the rest of the page keeps its own look.
 
 ```html
 <main>

@@ -143,6 +143,8 @@ export function FeedbackModal({
 }
 ```
 
+Hvis modalen åbnes med en animation, renderes surveyen, før den er synlig. Send `autofocus: "navigation"` med, og kald `form.focusFirstQuestion()`, når modalen vises.
+
 Se [Rendering surfaces](/da/surveys/guides/rendering-surfaces/) for flere mønstre (drawer, bottom sheet, dedikeret side).
 
 ## Livscyklus-events

@@ -3,7 +3,13 @@ title: Installation
 description: Add @magicfeedback/native to your project.
 ---
 
-The MagicFeedback SDK is published on npm as `@magicfeedback/native`.
+The MagicFeedback SDK is published on npm as `@magicfeedback/native`. These docs cover version **2.2.48**, the latest on npm. To install exactly that version, run:
+
+```bash
+npm install @magicfeedback/native@2.2.48
+```
+
+See the [Changelog](/surveys/reference/changelog/) for what changed since 2.2.31.
 
 ## Install
 

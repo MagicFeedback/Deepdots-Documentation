@@ -26,6 +26,8 @@ SDK'et leverer hele sit standardudseende som ét stylesheet på `@magicfeedback/
 
 Vælg snippet'et der matcher din integration.
 
+Siden 2.2.43 styler stylesheettet kun surveyen. Dens generelle `h2`-, `p`- og `input`-regler gælder inde i surveyens container, så din egen side beholder sit udseende. Hvis din markup var afhængig af SDK'ets globale regler, så tilføj dine egne.
+
 ### Bundler (Vite / Webpack / Rollup / esbuild)
 
 ```ts
@@ -83,7 +85,7 @@ Indlæser du SDK'et fra et CDN (fx unpkg eller jsDelivr), så indlæs det matche
 ```html
 <link
   rel="stylesheet"
-  href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+  href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
 />
 <link rel="stylesheet" href="/styles/magicfeedback-overrides.css" />
 ```
@@ -99,7 +101,7 @@ I React Native kører SDK'et **inde i en `WebView`**, som indlæser en lille HTM
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="stylesheet"
-      href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+      href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
     />
     <style>
       /* Inline overrides — hold WebView'et som én selvstændig fil */
@@ -111,7 +113,7 @@ I React Native kører SDK'et **inde i en `WebView`**, som indlæser en lille HTM
   </head>
   <body>
     <div id="survey-root"></div>
-    <script src="https://unpkg.com/@magicfeedback/native/dist/magicfeedback-sdk.browser.js"></script>
+    <script src="https://unpkg.com/@magicfeedback/native@2.2.48/dist/magicfeedback-sdk.browser.js"></script>
     <!-- init + form.generate("survey-root", { ... }) her -->
   </body>
 </html>
@@ -143,7 +145,7 @@ async function showFeedback() {
     const link = document.createElement("link");
     link.id = "mf-styles";
     link.rel = "stylesheet";
-    link.href = "https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css";
+    link.href = "https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css";
     document.head.appendChild(link);
     await new Promise((resolve) => (link.onload = resolve));
   }
@@ -181,91 +183,117 @@ Den hurtigste måde at sætte dit brand på. Tilsidesæt variablerne fra standar
 
 ### Standardværdier leveret med SDK'et
 
-Det er de præcise defaults defineret i `magicfeedback-default.css`. Kopier blokken ind i dit eget stylesheet, ændr kun det du har brug for, og du har en fuldt brandet undersøgelse.
+Dette er standardværdierne i `magicfeedback-default.css` for 2.2.48. De fleste farver er afledt af `--mf-primary`, så hvis du ændrer den ene værdi, opdateres hover-, lyse- og kantfarverne også. Kopiér den blok, du har brug for, ind i dit eget stylesheet, og ændr kun de variabler, du vil have ændret.
 
 ```css
 :root {
-  /* Farver — minimal pastel */
-  --mf-primary: #1E293B;
-  --mf-primary-hover: #0F172A;
-  --mf-primary-light: #E2E8F0;
+  /* Brandfarve. Alt nedenfor er afledt af den. */
+  --mf-primary: #5d7bad;
+  --mf-primary-hover: color-mix(in srgb, var(--mf-primary) 85%, black);
+  --mf-tint-base: #FFFFFF;
+  --mf-primary-light-mix: 15%;
+  --mf-primary-border-mix: 35%;
+  --mf-primary-light: color-mix(in srgb, var(--mf-primary) var(--mf-primary-light-mix), var(--mf-tint-base));
+  --mf-primary-border: color-mix(in srgb, var(--mf-primary) var(--mf-primary-border-mix), transparent);
+  --mf-on-primary: #FFFFFF;
 
+  /* Tekst */
   --mf-text-primary: #1E293B;
   --mf-text-secondary: #475569;
   --mf-text-muted: #94A3B8;
+  --mf-text-strong: #000000;
+  --mf-danger-text: #C70039;
 
+  /* Baggrunde og kanter */
   --mf-bg-primary: #F8FAFC;
   --mf-bg-secondary: #FFFFFF;
   --mf-bg-hover: #EEF2F6;
-
   --mf-border: #E2E8F0;
-  --mf-border-focus: #1E293B;
+  --mf-border-focus: var(--mf-primary);
 
+  /* Status */
   --mf-success: #16A34A;
-  --mf-error:   #EF4444;
+  --mf-error: #EF4444;
   --mf-warning: #F59E0B;
 
-  --mf-surface:     #FFFFFF;
+  /* Overflader og accent */
+  --mf-surface: #FFFFFF;
   --mf-surface-alt: #F1F5F9;
-  --mf-accent:      #38BDF8;
+  --mf-accent: #38BDF8;
 
-  /* Spacing */
+  /* Stjerner, overlays og modaler */
+  --mf-star: #fbbf24;
+  --mf-star-empty: #CCCCCC;
+  --mf-overlay: rgba(0, 0, 0, 0.4);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+  /* Afstand */
   --mf-space-xs: 0.25rem;
   --mf-space-sm: 0.5rem;
   --mf-space-md: 0.75rem;
   --mf-space-lg: 1rem;
   --mf-space-xl: 1.5rem;
 
-  /* Border radius */
-  --mf-radius-sm:   0.5rem;
-  --mf-radius-md:   0.75rem;
-  --mf-radius-lg:   1.25rem;
+  /* Hjørneradius */
+  --mf-radius-sm: 0.5rem;
+  --mf-radius-md: 0.75rem;
+  --mf-radius-lg: 1.25rem;
   --mf-radius-full: 9999px;
 
   /* Skygger */
-  --mf-shadow-sm:    0 1px 2px 0 rgba(15, 23, 42, 0.06);
-  --mf-shadow-md:    0 8px 20px  rgba(15, 23, 42, 0.08);
-  --mf-shadow-lg:    0 16px 30px rgba(15, 23, 42, 0.12);
-  --mf-shadow-focus: 0 0 0 3px   rgba(30, 41, 59, 0.15);
-  --mf-shadow-card:  0 18px 40px rgba(15, 23, 42, 0.08);
+  --mf-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --mf-shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --mf-shadow-lg: 0 16px 30px rgba(15, 23, 42, 0.12);
+  --mf-shadow-focus: 0 0 0 3px rgba(30, 41, 59, 0.15);
+  --mf-shadow-card: 0 18px 40px rgba(15, 23, 42, 0.08);
 
   /* Typografi */
   --mf-font-sans: "Nunito", "Quicksand", "Avenir Next", "Trebuchet MS", sans-serif;
-  --mf-font-size-sm:   0.875rem;
+  --mf-font-size-sm: 0.875rem;
   --mf-font-size-base: 1rem;
-  --mf-font-size-lg:   1.125rem;
-  --mf-font-size-xl:   1.25rem;
-  --mf-line-height:    1.6;
+  --mf-font-size-lg: 1.125rem;
+  --mf-font-size-xl: 1.25rem;
+  --mf-line-height: 1.6;
 
-  --mf-font-weight-normal:     400;
-  --mf-font-weight-medium:     500;
-  --mf-font-weight-semibold:   600;
-  --mf-font-weight-bold:       700;
-  --mf-font-weight-extrabold:  800;
+  --mf-font-weight-normal: 400;
+  --mf-font-weight-medium: 500;
+  --mf-font-weight-semibold: 600;
+  --mf-font-weight-bold: 700;
+  --mf-font-weight-extrabold: 800;
 
-  /* Transitions */
-  --mf-transition:      all 0.2s ease;
+  /* Overgange */
+  --mf-transition: all 0.2s ease;
   --mf-transition-fast: all 0.15s ease;
 }
 ```
 
 :::tip
-Standard-stylesheettet importerer **Nunito**-fonten fra Google Fonts. Vil du undgå den eksterne forespørgsel (offline, CSP, performance), så tilsidesæt `--mf-font-sans` med din egen system-stack og host evt. fonten selv.
+Standard-stylesheettet importerer skrifttypen **Nunito** fra Google Fonts. Hvis du vil undgå den eksterne forespørgsel (offline, CSP, ydeevne), så overskriv `--mf-font-sans` med din egen systemstak, og host skrifttypen selv, hvis det er nødvendigt.
 :::
 
-Match dit dark mode med en anden blok:
+### Tokens til mørk palette
+
+I mørk tilstand sætter SDK'et disse tokens på surveyens container (`data-mf-mode="dark"`), så overskriv dem på containeren, ikke på `:root`. Standardværdierne er:
 
 ```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mf-bg-primary: #0f172a;
-    --mf-bg-secondary: #111827;
-    --mf-text-primary: #f8fafc;
-    --mf-text-secondary: #94a3b8;
-    --mf-border: #334155;
-  }
+.magicfeedback-container[data-mf-mode="dark"] {
+  --mf-text-primary: #F1F5F9;
+  --mf-text-secondary: #CBD5E1;
+  --mf-text-muted: #94A3B8;
+  --mf-text-strong: #FFFFFF;
+  --mf-bg-primary: #0F172A;
+  --mf-bg-secondary: #1E293B;
+  --mf-surface: #1E293B;
+  --mf-success: #4ADE80;
+  --mf-error: #F87171;
+  --mf-warning: #FBBF24;
+  --mf-danger-text: #FF8FA3;
+  --mf-overlay: rgba(0, 0, 0, 0.6);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 ```
+
+Den fulde mørke blok, og hvornår den gælder, står i [Lys og mørk tilstand](/da/surveys/guides/dark-mode/).
 
 Ingen JavaScript involveret. Næste rendering henter de nye variabler.
 
@@ -449,6 +477,22 @@ Herunder det fulde kort over offentlige klasser leveret af `magicfeedback-defaul
 | `.magicfeedback-modal-row`           | En enkelt række inde i modal-listen.        |
 | `.magicfeedback-modal-close`         | Modal close-knap.                           |
 
+#### E-mail, ratingskala og preview
+
+| Klasse                                              | Hvad den style'r                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------ |
+| `.magicfeedback-email-container`                    | Wrapper for et e-mailfelt med sin @-knap.                          |
+| `.magicfeedback-email-row`                          | Rækken med feltet og en @-knap udenfor.                            |
+| `.magicfeedback-email-inset`                        | Feltet med en @-knap indeni.                                       |
+| `.magicfeedback-email-at`                           | @-knappen.                                                         |
+| `.magicfeedback-email-hint`                         | Hintet under @-knappen.                                            |
+| `.magicfeedback-radio--row`                         | Et enkeltvalgsspørgsmål vist som en række bokse.                   |
+| `.magicfeedback-rating-number-option-caption`       | Teksten over et tal i en numerisk rating.                          |
+| `.magicfeedback-rating-number-scale-labels--top`    | Min/maks-tekst placeret over en numerisk rating.                   |
+| `.magicfeedback-rating-number-scale-labels--bottom` | Min/maks-tekst placeret under en numerisk rating.                  |
+| `.magicfeedback-preview`                            | Containeren for `previewQuestion()`.                               |
+| `.magicfeedback-rtl`                                | Sættes på containeren for en survey, der læses fra højre mod venstre (arabisk). |
+
 #### Tilgængelighed
 
 | Klasse                             | Hvad den styler                               |
@@ -534,6 +578,16 @@ På en side med **ét spørgsmål** indsendes siden af sig selv, når en mulighe
 
 Sider med flere spørgsmål går aldrig automatisk videre. På en side med ét spørgsmål indsender Enter i et `TEXT`-felt også siden med det samme: det er en eksplicit handling, ikke automatisk videre. Konversationelle (AGENT) surveys viser ét spørgsmål ad gangen, så de samme regler gælder.
 
+### Forududfyldte links
+
+Et link kan besvare det første spørgsmål for den besvarende. Tilføj `?<ref>=<værdi>` for spørgsmålet og `autoadvance=true` (eller `1`), og første side sendes, så snart den indlæses, uden at blive vist:
+
+```text
+https://survey.example/…?experience=4&autoadvance=true
+```
+
+Det virker kun på første side, én gang pr. indlæsning, når siden har ét spørgsmål, og værdien matcher en af dets valgmuligheder. Ellers trykker den besvarende på Næste som normalt. Med en velkomstbesked sker det efter "Start". Brug `onLoadedEvent` med `autoAdvancing` for at holde en loader kørende, indtil næste side kommer (se [Livscyklus-events](/da/surveys/guides/events/)).
+
 ### Slå det fra pr. spørgsmål
 
 > **Tilgængelig fra 2.2.31.**
@@ -564,6 +618,24 @@ await form.generate("survey-root", {
 Se [Livscyklus-events](/da/surveys/guides/events/) for hele callback-overfladen.
 
 ---
+
+## Sprog
+
+SDK'et oversætter hver tekst, det selv renderer (pladsholdere, Ja/Nej, uploadtekster, handlingsknapperne samt beskederne for success, påkrævet, ugyldig e-mail og grænse for antal forespørgsler), til 28 sprog:
+
+`bg` · `ca` · `cs` · `da` · `de` · `el` · `en` · `es` · `et` · `fi` · `fr` · `ga` · `hr` · `hu` · `it` · `lt` · `lv` · `mt` · `nl` · `no` · `pl` · `pt` · `ro` · `sk` · `sl` · `sv` · `ar` · `bn`
+
+Det er de 24 officielle EU-sprog, katalansk, norsk, arabisk og bengalsk. Arabisk vises fra højre mod venstre. Oversættelserne af de 13 sprog, der kom til i 2.2.39, er maskinoversat og endnu ikke gennemgået af modersmålstalere.
+
+Sproget vælges i denne rækkefølge:
+
+1. `generate(selector, { lang })`
+2. `init({ lang })`
+3. browsersproget (også enhedens sprog i en mobil WebView)
+
+Regionale koder virker (`es-ES` bliver til `es`). Et sprog, surveyen ikke har, falder tilbage til surveyens standardsprog. Læs det sprog, der er i brug, med `form.getLang()`.
+
+Svar gemmes altid på surveyens standardsprog, så rapporter og ruter virker stadig. Din egen tekst, fx `sendButtonText`, vinder altid over oversættelsen.
 
 ## Hvad du ikke kan ændre fra SDK'et
 

@@ -143,6 +143,8 @@ export function FeedbackModal({
 }
 ```
 
+Si el modal se abre con animación, la encuesta se renderiza antes de ser visible. Pasa `autofocus: "navigation"` y llama a `form.focusFirstQuestion()` cuando el modal ya se muestre.
+
 Mira [Rendering surfaces](/es/surveys/guides/rendering-surfaces/) para más patrones (drawer, bottom sheet, página dedicada).
 
 ## Eventos de ciclo de vida

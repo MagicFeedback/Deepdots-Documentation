@@ -26,6 +26,7 @@ magicfeedback.init({
 | `env`    | `"prod" \| "dev"`     | `"prod"` | Vælger produktions- eller dev-API-host.                                      |
 | `debug`  | `boolean`             | `false`  | Slår SDK-log til i konsollen.                                                |
 | `dryRun` | `boolean`             | `false`  | Indlæser og navigerer formularer uden at indsende feedback eller hente followups. |
+| `lang`   | `string`              | browsersprog | Undersøgelsessprog for alle formularer. Se [Sprog](/da/surveys/guides/customization/#sprog). |
 
 `dryRun` er den sikreste måde at QA'e en undersøgelse på, før du giver den til en klient.
 
@@ -135,6 +136,8 @@ await form.generate("survey-root", {
 | `beforeSubmitEvent` | `undefined`                            | Kaldes før en side indsendes.                                          |
 | `afterSubmitEvent`  | `undefined`                            | Kaldes efter side-indsendelse, followup-render eller endelig færdiggørelse. |
 | `onBackEvent`       | `undefined`                            | Kaldes efter tilbage-navigation.                                       |
+| `lang`              | `init({lang})`, derefter browsersprog | Undersøgelsessprog for dette formular. Se [Sprog](/da/surveys/guides/customization/#sprog). |
+| `mode`              | `"auto"`                               | `"light"`, `"dark"` eller `"auto"`. `"auto"` følger undersøgelsens Style. Se [Lys og mørk tilstand](/da/surveys/guides/dark-mode/). |
 | `autofocus`         | `false`                                | `"always"` eller `"navigation"`. Sætter fokus i sidens første spørgsmål, når det er et tekstfelt. Se [Fokus på tekstspørgsmål](#fokus-på-tekstspørgsmål). |
 
 Når `getMetaData: true` tilføjer SDK'et: nuværende URL, origin, pathname, query string, user agent, browsersprog, platform, app-metadata, skærmstørrelse og session-id ved render fra `session()`. Query params udvides som `query-<param>`.
@@ -196,6 +199,8 @@ await form.send(
 
 Livscyklus-hooks (`beforeSubmitEvent`, `afterSubmitEvent`) udløses stadig på den programmatiske vej, så analytics og UX-kobling fortsætter med at virke som med de renderede widgets.
 
+Når en indsendelse fejler, modtager `afterSubmitEvent` et `SubmitError`, hvis `code` er `REQUIRED`, `INVALID_EMAIL`, `SEND_FAILED` eller `NO_PAGE`. Se [Fejlkoder](/da/surveys/guides/events/).
+
 :::caution
 Programmatisk `form.send()` indsender altid med `completed: false` (delvis gem). Hvis du har brug for at markere en engangsindsendelse som fuldt færdig, brug top-level [`magicfeedback.send(...)`](#sendappid-publickey-feedback-completed-id-privatekey), der accepterer et eksplicit `completed`-flag.
 :::
@@ -203,6 +208,10 @@ Programmatisk `form.send()` indsender altid med `completed: false` (delvis gem).
 :::tip
 Det er det rigtige kald, når dit produkt allerede har et stærkt design system, og du ikke vil have nogen SDK-renderet widget på skærmen. For blandede flows — SDK-widgets plus din egen action-bar — kald `form.send()` uden det fjerde argument og lad SDK'et scanne sine egne widgets.
 :::
+
+### `form.getLang()`
+
+Returnerer det sprog, undersøgelsen vises på, fx `"da"`.
 
 ### `form.back()`
 
@@ -253,8 +262,11 @@ form.previewQuestion("preview-root", {
   product: { customIcons: false },
   clearContainer: true,
   wrap: true,
+  mode: "auto",
 });
 ```
+
+`mode` tager `"light"`, `"dark"` eller `"auto"`, ligesom i `generate()`.
 
 ---
 

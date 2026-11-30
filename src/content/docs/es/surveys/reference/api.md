@@ -27,6 +27,8 @@ magicfeedback.init({
 | `debug`  | `boolean`             | `false`     | Activa los logs del SDK en consola.                                          |
 | `dryRun` | `boolean`             | `false`     | Carga y navega los formularios sin enviar feedback ni pedir follow-ups.      |
 
+| `lang`   | `string`              | idioma del navegador | Idioma de la encuesta para todos los formularios. Mira [Idiomas](/es/surveys/guides/customization/#idiomas). |
+
 `dryRun` es la forma más segura de hacer QA de una encuesta antes de entregarla a un cliente.
 
 ## `form(appId, publicKey, profile?, metadata?)`
@@ -136,6 +138,8 @@ await form.generate("survey-root", {
 | `afterSubmitEvent`  | `undefined`                            | Se llama tras enviar una página, renderizar follow-up o completar.         |
 | `onBackEvent`       | `undefined`                            | Se llama tras navegar atrás.                                               |
 | `autofocus`         | `false`                                | `"always"` o `"navigation"`. Pone el foco en la primera pregunta de la página cuando es un campo de texto. Mira [Foco en preguntas de texto](#foco-en-preguntas-de-texto). |
+| `lang`              | `init({lang})`, luego idioma del navegador | Idioma de la encuesta para este formulario. Mira [Idiomas](/es/surveys/guides/customization/#idiomas). |
+| `mode`              | `"auto"`                               | `"light"`, `"dark"` o `"auto"`. `"auto"` sigue el Style de la encuesta. Mira [Modo claro y oscuro](/es/surveys/guides/dark-mode/). |
 
 Con `getMetaData: true`, el SDK añade: URL actual, origin, pathname, query string, user agent, idioma del navegador, plataforma, app metadata, tamaño de pantalla y el session id si renderizas desde `session()`. Los query params se expanden como `query-<param>`.
 
@@ -196,6 +200,8 @@ await form.send(
 
 Los hooks de ciclo de vida (`beforeSubmitEvent`, `afterSubmitEvent`) siguen disparándose en la vía programática, así que analítica y UX continúan funcionando igual que con los widgets renderizados.
 
+Cuando un envío falla, `afterSubmitEvent` recibe un `SubmitError` cuyo `code` es `REQUIRED`, `INVALID_EMAIL`, `SEND_FAILED` o `NO_PAGE`. Mira [Códigos de error](/es/surveys/guides/events/).
+
 :::caution
 La llamada programática de `form.send()` siempre envía con `completed: false` (guardado parcial). Si necesitas marcar un envío de un solo paso como completado, usa el método de alto nivel [`magicfeedback.send(...)`](#sendappid-publickey-feedback-completed-id-privatekey) que acepta el flag `completed` de forma explícita.
 :::
@@ -203,6 +209,10 @@ La llamada programática de `form.send()` siempre envía con `completed: false` 
 :::tip
 Es la llamada adecuada cuando tu producto ya tiene un design system fuerte y no quieres ningún widget renderizado por el SDK en pantalla. Para flujos mixtos — widgets del SDK más tu propia barra de acciones — llama a `form.send()` sin el cuarto argumento y deja que el SDK escanee sus propios widgets.
 :::
+
+### `form.getLang()`
+
+Devuelve el idioma en el que se muestra la encuesta, por ejemplo `"es"`.
 
 ### `form.back()`
 
@@ -253,8 +263,11 @@ form.previewQuestion("preview-root", {
   product: { customIcons: false },
   clearContainer: true,
   wrap: true,
+  mode: "auto",
 });
 ```
+
+`mode` acepta `"light"`, `"dark"` o `"auto"`, igual que en `generate()`.
 
 ---
 

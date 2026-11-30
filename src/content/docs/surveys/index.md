@@ -35,3 +35,4 @@ The **MagicFeedback SDK** (`@magicfeedback/native`) is a browser SDK that render
 - [Lifecycle events](/surveys/guides/events/)
 - [API reference](/surveys/reference/api/)
 - [React](/surveys/reference/react/) · [React Native](/surveys/reference/react-native/)
+- [Changelog](/surveys/reference/changelog/) (docs cover version 2.2.48)

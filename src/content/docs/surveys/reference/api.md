@@ -26,6 +26,7 @@ magicfeedback.init({
 | `env`    | `"prod" \| "dev"`    | `"prod"` | Selects the production or development API host.                          |
 | `debug`  | `boolean`             | `false`  | Enables console logging from the SDK.                                    |
 | `dryRun` | `boolean`             | `false`  | Loads and navigates forms without submitting feedback or fetching followups. |
+| `lang`   | `string`              | browser language | Survey language for every form. See [Languages](/surveys/guides/customization/#languages). |
 
 `dryRun` is the safest way to QA a survey before giving it to a client.
 
@@ -136,6 +137,8 @@ await form.generate("survey-root", {
 | `afterSubmitEvent`  | `undefined`                            | Called after a page submit, follow-up render, or final completion.     |
 | `onBackEvent`       | `undefined`                            | Called after navigating back.                                          |
 | `autofocus`         | `false`                                | `"always"` or `"navigation"`. Focuses the first question of a page when it is a text field. See [Focus on text questions](#focus-on-text-questions). |
+| `lang`              | `init({lang})`, then browser language  | Survey language for this form. See [Languages](/surveys/guides/customization/#languages). |
+| `mode`              | `"auto"`                               | `"light"`, `"dark"` or `"auto"`. `"auto"` follows the survey Style. See [Light and dark mode](/surveys/guides/dark-mode/). |
 
 When `getMetaData: true`, the SDK adds: current URL, origin, pathname, query string, user agent, browser language, platform, app metadata, screen size, and the session id when rendering from `session()`. Query params are expanded as `query-<param>`.
 
@@ -196,6 +199,8 @@ await form.send(
 
 Lifecycle hooks (`beforeSubmitEvent`, `afterSubmitEvent`) still fire on the programmatic path, so analytics and UX wiring keep working the same way as with the rendered widgets.
 
+When a submit fails, `afterSubmitEvent` receives a `SubmitError` whose `code` is `REQUIRED`, `INVALID_EMAIL`, `SEND_FAILED` or `NO_PAGE`. See [Error codes](/surveys/guides/events/#error-codes).
+
 :::caution
 Programmatic `form.send()` always submits as `completed: false` (partial save). If you need to mark a one-shot submission as fully completed, use the top-level [`magicfeedback.send(...)`](#sendappid-publickey-feedback-completed-id-privatekey) which accepts an explicit `completed` flag.
 :::
@@ -203,6 +208,10 @@ Programmatic `form.send()` always submits as `completed: false` (partial save). 
 :::tip
 This is the right call when your product already has a strong design system and you do not want any SDK-rendered widget on screen. For mixed flows — SDK widgets plus your own action bar — call `form.send()` without the fourth argument and let the SDK scrape its own widgets.
 :::
+
+### `form.getLang()`
+
+Returns the language the survey is shown in, for example `"es"`.
 
 ### `form.back()`
 
@@ -253,8 +262,11 @@ form.previewQuestion("preview-root", {
   product: { customIcons: false },
   clearContainer: true,
   wrap: true,
+  mode: "auto",
 });
 ```
+
+`mode` takes `"light"`, `"dark"` or `"auto"`, as in `generate()`.
 
 ---
 

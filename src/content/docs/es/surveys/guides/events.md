@@ -34,6 +34,8 @@ onLoadedEvent: ({ formData, progress, total, error }) => {
 - Enviar un evento de analítica cuando aparece una encuesta.
 - Revelar/animar tu contenedor una vez que el formulario está colocado.
 
+Si el enlace tiene `?autoadvance=true`, la primera página se envía sola. En ese caso `autoAdvancing` es `true` y `loading` sigue en `true` hasta que `afterSubmitEvent` trae la página siguiente. Mantén tu loader hasta entonces.
+
 ## `beforeSubmitEvent`
 
 Se dispara justo antes de enviar una página. Útil para deshabilitar botones, capturar timings o inyectar metadata extra en cliente antes de que salga la petición.
@@ -69,6 +71,35 @@ afterSubmitEvent: ({ response, progress, total, completed, followup, error }) =>
 - Cerrar tu modal o bottom sheet cuando `completed`.
 - Mostrar una pantalla de éxito propia (con `addSuccessScreen: false`).
 - Disparar acciones siguientes (p. ej. conceder un cupón al terminar una encuesta concreta).
+
+### Pantallas finales
+
+Una encuesta puede tener más de una pantalla final. Cuando el encuestado llega a una, `endScreen` es `{ id, message }`; en la pantalla final por defecto es `null`.
+
+```ts
+afterSubmitEvent: ({ completed, endScreen }) => {
+  if (completed) analytics.track("survey_completed", { endScreen: endScreen?.id ?? "default" });
+};
+```
+
+### Códigos de error
+
+Cuando un envío falla, `error` es un `SubmitError` con un `code`. Usa el código, no el mensaje.
+
+| `code` | Significado |
+| --- | --- |
+| `REQUIRED` | Una pregunta obligatoria, una fila de matriz o un mínimo de opciones está vacío. |
+| `INVALID_EMAIL` | Un campo de email tiene un texto que no es una dirección de email. |
+| `SEND_FAILED` | Las respuestas no se guardaron (error de red o del servidor). |
+| `NO_PAGE` | No hay página actual que enviar. |
+
+```ts
+afterSubmitEvent: ({ error }) => {
+  if (error?.code === "SEND_FAILED") mostrarMensajeReintentar();
+};
+```
+
+Los mensajes no cambian (`"No response"`, `"Invalid email"`), así que el código que compara el texto sigue funcionando, pero un email no válido ya no dice "No response".
 
 ## `onBackEvent`
 

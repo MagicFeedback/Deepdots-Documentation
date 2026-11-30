@@ -26,6 +26,8 @@ The SDK ships its full default look as a single stylesheet at `@magicfeedback/na
 
 Pick the snippet that matches your integration.
 
+Since 2.2.43, the stylesheet only styles the survey. Its bare `h2`, `p` and `input` rules apply inside the survey container, so your own page keeps its styles. If your markup relied on the SDK's global rules, add your own.
+
 ### Bundler (Vite / Webpack / Rollup / esbuild)
 
 ```ts
@@ -83,7 +85,7 @@ If you load the SDK from a CDN (e.g. unpkg or jsDelivr), load the matching style
 ```html
 <link
   rel="stylesheet"
-  href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+  href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
 />
 <link rel="stylesheet" href="/styles/magicfeedback-overrides.css" />
 ```
@@ -99,7 +101,7 @@ In React Native the SDK runs **inside a `WebView`** that loads a small HTML page
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="stylesheet"
-      href="https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css"
+      href="https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css"
     />
     <style>
       /* Inline overrides — keep the WebView a single self-contained file */
@@ -111,7 +113,7 @@ In React Native the SDK runs **inside a `WebView`** that loads a small HTML page
   </head>
   <body>
     <div id="survey-root"></div>
-    <script src="https://unpkg.com/@magicfeedback/native/dist/magicfeedback-sdk.browser.js"></script>
+    <script src="https://unpkg.com/@magicfeedback/native@2.2.48/dist/magicfeedback-sdk.browser.js"></script>
     <!-- init + form.generate("survey-root", { ... }) here -->
   </body>
 </html>
@@ -143,7 +145,7 @@ async function showFeedback() {
     const link = document.createElement("link");
     link.id = "mf-styles";
     link.rel = "stylesheet";
-    link.href = "https://unpkg.com/@magicfeedback/native/dist/styles/magicfeedback-default.css";
+    link.href = "https://unpkg.com/@magicfeedback/native@2.2.48/dist/styles/magicfeedback-default.css";
     document.head.appendChild(link);
     await new Promise((resolve) => (link.onload = resolve));
   }
@@ -181,33 +183,49 @@ The fastest way to brand the survey. Override the variables exposed by the defau
 
 ### Default values shipped with the SDK
 
-These are the exact defaults defined in `magicfeedback-default.css`. Copy this block into your own stylesheet, change only the variables you care about, and you have a fully branded survey.
+These are the defaults in `magicfeedback-default.css` for 2.2.48. Most colours derive from `--mf-primary`, so changing that one value updates the hover, light and border colours too. Copy the block you need into your own stylesheet and change only the variables you care about.
 
 ```css
 :root {
-  /* Colors — minimal pastel */
-  --mf-primary: #1E293B;
-  --mf-primary-hover: #0F172A;
-  --mf-primary-light: #E2E8F0;
+  /* Brand colour. Everything below derives from it. */
+  --mf-primary: #5d7bad;
+  --mf-primary-hover: color-mix(in srgb, var(--mf-primary) 85%, black);
+  --mf-tint-base: #FFFFFF;
+  --mf-primary-light-mix: 15%;
+  --mf-primary-border-mix: 35%;
+  --mf-primary-light: color-mix(in srgb, var(--mf-primary) var(--mf-primary-light-mix), var(--mf-tint-base));
+  --mf-primary-border: color-mix(in srgb, var(--mf-primary) var(--mf-primary-border-mix), transparent);
+  --mf-on-primary: #FFFFFF;
 
+  /* Text */
   --mf-text-primary: #1E293B;
   --mf-text-secondary: #475569;
   --mf-text-muted: #94A3B8;
+  --mf-text-strong: #000000;
+  --mf-danger-text: #C70039;
 
+  /* Backgrounds and borders */
   --mf-bg-primary: #F8FAFC;
   --mf-bg-secondary: #FFFFFF;
   --mf-bg-hover: #EEF2F6;
-
   --mf-border: #E2E8F0;
-  --mf-border-focus: #1E293B;
+  --mf-border-focus: var(--mf-primary);
 
+  /* Status */
   --mf-success: #16A34A;
-  --mf-error:   #EF4444;
+  --mf-error: #EF4444;
   --mf-warning: #F59E0B;
 
-  --mf-surface:     #FFFFFF;
+  /* Surfaces and accent */
+  --mf-surface: #FFFFFF;
   --mf-surface-alt: #F1F5F9;
-  --mf-accent:      #38BDF8;
+  --mf-accent: #38BDF8;
+
+  /* Stars, overlays and modals */
+  --mf-star: #fbbf24;
+  --mf-star-empty: #CCCCCC;
+  --mf-overlay: rgba(0, 0, 0, 0.4);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.2);
 
   /* Spacing */
   --mf-space-xs: 0.25rem;
@@ -217,34 +235,34 @@ These are the exact defaults defined in `magicfeedback-default.css`. Copy this b
   --mf-space-xl: 1.5rem;
 
   /* Border radius */
-  --mf-radius-sm:   0.5rem;
-  --mf-radius-md:   0.75rem;
-  --mf-radius-lg:   1.25rem;
+  --mf-radius-sm: 0.5rem;
+  --mf-radius-md: 0.75rem;
+  --mf-radius-lg: 1.25rem;
   --mf-radius-full: 9999px;
 
   /* Shadows */
-  --mf-shadow-sm:    0 1px 2px 0 rgba(15, 23, 42, 0.06);
-  --mf-shadow-md:    0 8px 20px  rgba(15, 23, 42, 0.08);
-  --mf-shadow-lg:    0 16px 30px rgba(15, 23, 42, 0.12);
-  --mf-shadow-focus: 0 0 0 3px   rgba(30, 41, 59, 0.15);
-  --mf-shadow-card:  0 18px 40px rgba(15, 23, 42, 0.08);
+  --mf-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --mf-shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --mf-shadow-lg: 0 16px 30px rgba(15, 23, 42, 0.12);
+  --mf-shadow-focus: 0 0 0 3px rgba(30, 41, 59, 0.15);
+  --mf-shadow-card: 0 18px 40px rgba(15, 23, 42, 0.08);
 
   /* Typography */
   --mf-font-sans: "Nunito", "Quicksand", "Avenir Next", "Trebuchet MS", sans-serif;
-  --mf-font-size-sm:   0.875rem;
+  --mf-font-size-sm: 0.875rem;
   --mf-font-size-base: 1rem;
-  --mf-font-size-lg:   1.125rem;
-  --mf-font-size-xl:   1.25rem;
-  --mf-line-height:    1.6;
+  --mf-font-size-lg: 1.125rem;
+  --mf-font-size-xl: 1.25rem;
+  --mf-line-height: 1.6;
 
-  --mf-font-weight-normal:     400;
-  --mf-font-weight-medium:     500;
-  --mf-font-weight-semibold:   600;
-  --mf-font-weight-bold:       700;
-  --mf-font-weight-extrabold:  800;
+  --mf-font-weight-normal: 400;
+  --mf-font-weight-medium: 500;
+  --mf-font-weight-semibold: 600;
+  --mf-font-weight-bold: 700;
+  --mf-font-weight-extrabold: 800;
 
   /* Transitions */
-  --mf-transition:      all 0.2s ease;
+  --mf-transition: all 0.2s ease;
   --mf-transition-fast: all 0.15s ease;
 }
 ```
@@ -253,19 +271,29 @@ These are the exact defaults defined in `magicfeedback-default.css`. Copy this b
 The default stylesheet imports the **Nunito** font from Google Fonts. If you want to avoid the external request (offline, CSP, performance), override `--mf-font-sans` with your own system stack and host the font yourself if needed.
 :::
 
-Match your dark mode by scoping a second block:
+### Dark palette tokens
+
+In dark mode the SDK sets these tokens on the survey container (`data-mf-mode="dark"`), so override them on the container, not on `:root`. The defaults are:
 
 ```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mf-bg-primary: #0f172a;
-    --mf-bg-secondary: #111827;
-    --mf-text-primary: #f8fafc;
-    --mf-text-secondary: #94a3b8;
-    --mf-border: #334155;
-  }
+.magicfeedback-container[data-mf-mode="dark"] {
+  --mf-text-primary: #F1F5F9;
+  --mf-text-secondary: #CBD5E1;
+  --mf-text-muted: #94A3B8;
+  --mf-text-strong: #FFFFFF;
+  --mf-bg-primary: #0F172A;
+  --mf-bg-secondary: #1E293B;
+  --mf-surface: #1E293B;
+  --mf-success: #4ADE80;
+  --mf-error: #F87171;
+  --mf-warning: #FBBF24;
+  --mf-danger-text: #FF8FA3;
+  --mf-overlay: rgba(0, 0, 0, 0.6);
+  --mf-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 ```
+
+The full dark block, and when it applies, is in [Light and dark mode](/surveys/guides/dark-mode/).
 
 No JavaScript involved. The next render of any form will pick up the new variables.
 
@@ -449,6 +477,22 @@ Below is the full map of public classes shipped by `magicfeedback-default.css`, 
 | `.magicfeedback-modal-row`           | A single row inside the modal list.         |
 | `.magicfeedback-modal-close`         | The modal close button.                     |
 
+#### Email, rating scale and preview
+
+| Class                                              | What it styles                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `.magicfeedback-email-container`                   | Wrapper of an email field with its @ button.                    |
+| `.magicfeedback-email-row`                         | The row holding the field and an outside @ button.              |
+| `.magicfeedback-email-inset`                       | The field with an inside @ button.                              |
+| `.magicfeedback-email-at`                          | The @ button.                                                   |
+| `.magicfeedback-email-hint`                        | The hint under the @ button.                                    |
+| `.magicfeedback-radio--row`                        | A single-choice question shown as one row of boxes.             |
+| `.magicfeedback-rating-number-option-caption`      | The text above a number in a numeric rating.                    |
+| `.magicfeedback-rating-number-scale-labels--top`   | Min/max caption placed above a numeric rating.                  |
+| `.magicfeedback-rating-number-scale-labels--bottom`| Min/max caption placed below a numeric rating.                  |
+| `.magicfeedback-preview`                           | The container of `previewQuestion()`.                           |
+| `.magicfeedback-rtl`                               | Set on the container of a right-to-left (Arabic) survey.        |
+
 #### Accessibility
 
 | Class                              | What it styles                                |
@@ -534,6 +578,16 @@ On a page with a **single question**, picking an option sends the page by itself
 
 Pages with several questions never auto-advance. On a single-question page, Enter in a `TEXT` field also sends the page right away: that is an explicit action, not auto-advance. Conversational (AGENT) surveys show one question per turn, so the same rules apply.
 
+### Prefilled links
+
+A link can answer the first question for the respondent. Add `?<ref>=<value>` for the question and `autoadvance=true` (or `1`), and the first page is sent as soon as it loads, without being shown:
+
+```text
+https://survey.example/…?experience=4&autoadvance=true
+```
+
+This acts only on the first page, once per load, when that page has a single question and the value matches one of its options. Otherwise the respondent presses Next as usual. With a welcome message it happens after "Start". Use `onLoadedEvent` with `autoAdvancing` to keep a loader up until the next page arrives (see [Lifecycle events](/surveys/guides/events/)).
+
 ### Turn it off per question
 
 > **Since 2.2.31.**
@@ -564,6 +618,24 @@ await form.generate("survey-root", {
 See [Lifecycle events](/surveys/guides/events/) for the full callback surface.
 
 ---
+
+## Languages
+
+The SDK translates every string it renders itself (placeholders, Yes/No, upload text, the action buttons, and the success, required, invalid-email and rate-limit messages) into 28 languages:
+
+`bg` · `ca` · `cs` · `da` · `de` · `el` · `en` · `es` · `et` · `fi` · `fr` · `ga` · `hr` · `hu` · `it` · `lt` · `lv` · `mt` · `nl` · `no` · `pl` · `pt` · `ro` · `sk` · `sl` · `sv` · `ar` · `bn`
+
+These are the 24 official EU languages, Catalan, Norwegian, Arabic and Bengali. Arabic renders right to left. The 13 languages added in 2.2.39 are machine translated and not yet reviewed by native speakers.
+
+The language is picked in this order:
+
+1. `generate(selector, { lang })`
+2. `init({ lang })`
+3. the browser language (also the device language in a mobile WebView)
+
+Regional tags work (`es-ES` becomes `es`). A language the survey does not have falls back to the default language of the survey. Read the language in use with `form.getLang()`.
+
+Answers are always stored in the survey's default language, so reports and routes keep working. Your own text, such as `sendButtonText`, always wins over the translation.
 
 ## What you cannot change from the SDK
 
