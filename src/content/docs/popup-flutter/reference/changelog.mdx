@@ -7,16 +7,35 @@ sidebar:
 
 Every release, newest first.
 
+## 1.2.0
+
+Install it with `ref: v1.2.0`.
+
+- Native Deepdots SDK `0.7.13` (was `0.7.11`).
+- Light and dark mode: `init(appearance: ...)` and `setAppearance(...)` with `DeepdotsAppearance.system`, `light` or `dark`. `system` follows the phone. Without a value the popup keeps the survey Style colours, as before. See [Light and dark mode](/popup-flutter/guides/dark-mode/).
+- A survey Style with dark colours gets light text by itself, in the popup and the survey, and a readable thank-you screen.
+
+## 1.1.0
+
+Not released as a tag: install 1.2.0, which includes these changes.
+
+- Native Deepdots SDK `0.7.11` (was `0.7.9`).
+- Popups draw the survey with the survey version assigned in Deepdots when the native SDK supports it; otherwise with the survey SDK it bundles (`2.2.39`).
+- The popup's own texts in the 24 official EU languages, and error messages in the survey's language.
+- "Please enter a valid email address." when an email has a typo.
+- If the app closes before the last analytics batch of a session is sent, it is sent on the next `init()`.
+- Responses and analytics say they came from the Flutter plugin and its version.
+
 ## 1.0.0
 
-First release, no longer a beta. Install it with `ref: v1.0.0`. Same Dart API as 0.1.0-beta.2.
+First release, no longer a beta. Install it with `ref: v0.1.0-beta.2`. Same Dart API as 0.1.0-beta.2.
 
 - Native Deepdots SDK `0.7.9` (was `0.7.6`). Fixes that reach Flutter apps: on iOS a popup triggered right after launch is shown; a time-on-screen popup opens once; no Back button on the first screen after a failed Send; the title and the close button stay visible when the survey is taller than the screen; on iOS a popup at the top stays inside the safe area; the keyboard no longer covers Back and Send (iOS, and Android 8 to 10); Send, Back and close work on old Android WebViews.
 - Validated with the same automated test list as the native SDK 0.7.9 release, on iOS 16.4 to 26.5 and Android 8 to 16.
 
 ## 0.1.0-beta.2
 
-Install it with `ref: v1.0.0`. Same Dart API and native SDK (`0.7.6`) as 0.1.0-beta.1.
+Install it with `ref: v0.1.0-beta.2`. Same Dart API and native SDK (`0.7.6`) as 0.1.0-beta.1.
 
 - Supports Flutter 3.24 or later (Dart 3.5); 0.1.0-beta.1 needed Flutter 3.47.
 - Apps on Android Gradle plugin 8 build: the plugin applies the Kotlin plugin itself when needed. Apps created with Flutter 3.24 to 3.32 need a newer Android toolchain; see [Installation](/popup-flutter/getting-started/installation/#apps-created-with-flutter-324-to-332).

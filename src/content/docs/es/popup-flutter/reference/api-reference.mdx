@@ -20,6 +20,7 @@ Todos los métodos son estáticos en `DeepdotsPopups` y devuelven un `Future`.
 | `init({required String publicKey, ...})` | Inicializa el SDK nativo y la gestión del ciclo de vida. Idempotente. Opciones en [Quickstart](/es/popup-flutter/getting-started/quickstart/#opciones-de-init). |
 | `setLanguage(String? language)` | Idioma para la segmentación, la encuesta y los textos del popup, desde el siguiente popup. `null` = idioma del dispositivo. Se puede llamar antes de `init()`. |
 | `setTrackingEnabled(bool enabled)` | Activa o desactiva la analítica y el tracking de contacto. |
+| `setAppearance(DeepdotsAppearance? appearance)` | Modo claro u oscuro desde el siguiente popup. `null` vuelve a los colores del Style. Se puede llamar antes de `init()`. Ver [Modo claro y oscuro](/es/popup-flutter/guides/dark-mode/). |
 
 ### Navegación y triggers
 
@@ -122,6 +123,14 @@ DeepdotsScrollListener(child: ListView(children: items));
 |---|---|---|
 | `sessionId` | `String` | Id del feedback en el que se convierte la sesión. |
 | `closed` | `bool` | `false` cuando se acepta el primer lote de la sesión; `true` cuando se acepta su lote de cierre. |
+
+## `DeepdotsAppearance`
+
+| Valor | Popup |
+|---|---|
+| `system` | Sigue el modo claro u oscuro del móvil. |
+| `light` | Siempre claro. |
+| `dark` | Siempre oscuro, con los colores oscuros del Style. |
 
 ## `DeepdotsEnvironment`
 

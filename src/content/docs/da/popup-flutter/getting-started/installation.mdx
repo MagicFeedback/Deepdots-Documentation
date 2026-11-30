@@ -8,7 +8,7 @@ sidebar:
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 <Aside type="note">
-`deepdots_popups` `1.0.0` installeres fra git, låst til et release-tag. Den er ikke på pub.dev.
+`deepdots_popups` `1.2.0` installeres fra git, låst til et release-tag. Den er ikke på pub.dev.
 </Aside>
 
 ## Krav
@@ -18,7 +18,7 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 | Flutter | 3.24 eller nyere (Dart 3.5). Builds tjekkes på hver stabil udgivelse fra 3.24 til 3.47. |
 | Android | minSdk 24, compileSdk 36. Android Gradle plugin 8.9.1, Gradle 8.11.1 og Kotlin 2.1 eller nyere. |
 | iOS | 13.0 eller nyere. Swift Package Manager kræver Flutter 3.41 eller nyere; CocoaPods virker på alle understøttede versioner. |
-| Native SDK | `0.7.9`, hentes ind af pluginet (Maven Central på Android; Swift Package Manager eller CocoaPods på iOS) |
+| Native SDK | `0.7.13`, hentes ind af pluginet (Maven Central på Android; Swift Package Manager eller CocoaPods på iOS) |
 
 Apps oprettet med en ældre Flutter-skabelon kan have brug for et par ændringer: se [Android](#3-opsæt-android) og [iOS](#4-opsæt-ios) nedenfor. Hvis din app er på en Flutter-version ældre end 3.24, så sig det til din Deepdots-kontakt.
 
@@ -36,7 +36,7 @@ dependencies:
   deepdots_popups:
     git:
       url: https://github.com/MagicFeedback/deepdots-popup-flutter-sdk.git
-      ref: v1.0.0
+      ref: v1.2.0
 ```
 
 ```bash
