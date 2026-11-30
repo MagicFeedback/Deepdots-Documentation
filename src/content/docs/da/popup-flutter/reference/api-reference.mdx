@@ -20,6 +20,7 @@ Alle metoder er statiske på `DeepdotsPopups` og returnerer en `Future`.
 | `init({required String publicKey, ...})` | Initialiserer det native SDK og livscyklushåndteringen. Idempotent. Indstillinger i [Quickstart](/da/popup-flutter/getting-started/quickstart/#init-indstillinger). |
 | `setLanguage(String? language)` | Sprog for targeting, surveyen og popuppens tekster, fra næste popup. `null` = enhedens sprog. Kan kaldes før `init()`. |
 | `setTrackingEnabled(bool enabled)` | Slår analytics- og kontakt-tracking til eller fra. |
+| `setAppearance(DeepdotsAppearance? appearance)` | Lys eller mørk tilstand fra næste popup. `null` går tilbage til Style-farverne. Kan kaldes før `init()`. Se [Lys og mørk tilstand](/da/popup-flutter/guides/dark-mode/). |
 
 ### Navigation og triggers
 
@@ -122,6 +123,14 @@ DeepdotsScrollListener(child: ListView(children: items));
 |---|---|---|
 | `sessionId` | `String` | Id'et på den feedback, sessionen bliver til. |
 | `closed` | `bool` | `false`, når sessionens første batch accepteres; `true`, når dens afsluttende batch accepteres. |
+
+## `DeepdotsAppearance`
+
+| Værdi | Popup |
+|---|---|
+| `system` | Følger telefonens lyse eller mørke tilstand. |
+| `light` | Altid lys. |
+| `dark` | Altid mørk, med Style'ens mørke farver. |
 
 ## `DeepdotsEnvironment`
 
