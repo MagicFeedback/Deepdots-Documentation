@@ -20,8 +20,19 @@ popups.init({
 | -------- | -------- | ------------------------------------------------------------ |
 | `apiKey` | ja       | Din offentlige Deepdots-API-nøgle.                           |
 | `userId` | nej      | Identifikator sendt med hver popup-event.                    |
-| `language` | nej    | BCP-47-sprogtag (f.eks. `es-ES`). Styrer både analytics-konteksten og popup-[sprogmålretningen](/da/popup-web/reference/popup-definition/#felter-der-påvirker-adfærd) (`segments.lang`). Registreres automatisk fra browseren (eller `Intl` på React Native), hvis den udelades. Se [Analytics → Sprogregistrering](/da/popup-web/guides/analytics/#sprogregistrering). |
+| `language` | nej    | BCP-47-sprogtag (f.eks. `es-ES`). Styrer både analytics-konteksten og popup-[sprogmålretningen](/da/popup-web/reference/popup-definition/#felter-der-påvirker-adfærd) (`segments.lang`). Registreres automatisk fra browseren (eller `Intl` på React Native), hvis den udelades. Se [Analytics → Sprogregistrering](/da/popup-web/guides/analytics/#sprogdetektion). |
 | `contactAttributes` | nej | Interne brugerattributter der skal sendes til Contact (kræver `userId`). Se [`setContactAttributes`](#setcontactattributesattributes). |
+| `nodeEnv` | nej | `'production'` (standard) eller `'development'`. Vælger API-værten. Se [Installation](/da/popup-web/getting-started/installation/#miljøer). |
+| `trackingEnabled` | nej | Analytics til (standard) eller fra. Brug `false`, indtil brugeren giver samtykke, og kald derefter `setTrackingEnabled(true)`. |
+| `appVersion` | nej | Din apps version, som vises i analytics' enhedskontekst. |
+| `analytics` | nej | `{ publicKey, integration }` for analytics-integrationen. Uden den er analytics i dry-run: der sendes intet. Se [Analytics](/da/popup-web/guides/analytics/). |
+| `trackLocalhost` | nej | Standard `false`. På en lokal udviklingsvært (`localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0`, `::1`) er analytics i dry-run, så lokalt arbejde ikke når dit produktionsprojekt. `true` sender alligevel fra localhost. Popups påvirkes ikke. |
+| `allowAutomatedBrowsers` | nej | Standard `false`. Se advarslen nedenfor. Kun web. |
+| `appearance` | nej | `'system'`, `'light'` eller `'dark'`. Se [Lys og mørk tilstand](/da/popup-web/guides/dark-mode/). |
+| `geolocation` | nej | Standard `true`. `false` stopper opslaget af land og by. |
+| `onFeedbackSession` | nej | Kaldes med `{ sessionId, status }`, når en analytics-session åbnes eller lukkes. Se [Forbind din backend til en session](/da/popup-web/guides/analytics/#forbind-din-backend-til-en-session). |
+| `autoTrack` | nej | Det SDK registrerer selv: `{ lifecycle?, errors? }`, begge slået til som standard. Se [React Native](/da/popup-web/reference/react-native/). |
+| `backgroundTask` | nej | React Native på iOS. Erstatter den indbyggede baggrundsopgave for analytics-kald. Normalt ikke nødvendig. |
 | `debug`  | nej      | Slår SDK'ets debug-output til. Slået fra som standard.        |
 | `logger` | nej      | Tilpasset destination for dette debug-output. Se [Tilpasset logger](#tilpasset-logger). |
 | `renderChrome` | nej | **Kun React Native** (fra 1.4.0). Standard `true`. Sæt `false`, når du monterer din egen dekorerede container, så survey-WebView'en renderes uden SDK'ets eget kort og backdrop. Se [React Native → renderChrome](/da/popup-web/reference/react-native/#render-surveyen-uden-sdkets-kort-renderchrome). |
@@ -29,9 +40,26 @@ popups.init({
 | `surveyCss` | nej | Fra 1.5.0. Din egen CSS, indsat som det sidste stylesheet, så den vinder i kaskaden. Måden at omstyle spørgsmålsområdet på pr. integration. Se [Tilpasset CSS](#tilpasset-css). |
 | `cspNonce` | nej | Fra 1.15.0. Noncen fra din sides Content-Security-Policy, til strikse CSP'er (`style-src 'nonce-…'` uden `'unsafe-inline'`). Popuppen sætter den på hvert `<style>`, den indsætter; uden den vises surveyen uden styling. Kun web. Se [Angular → Content Security Policy](/da/popup-web/reference/angular/#content-security-policy). |
 
+:::caution[Automatiserede browsere får ingen popups]
+Fra **1.23.1** laver SDK'et ingen API-kald i en crawler eller i en browser styret af automatisering (`navigator.webdriver`: Playwright, Selenium, Puppeteer) på andre værter end dev- og testværter. Det betyder ingen popups, ingen kontakt og ingen analytics, og ingen fejl. Det forhindrer bots i at blive til kontakter og i at bruge et popups daglige visningskvote.
+
+Dev- og testværter påvirkes ikke: `localhost`, `127.x`, `::1`, `*.localhost`, `*.test`, `*.local`, `*.internal`, `*.example`, `app.deepdots.com` og `app-dev.deepdots.com` modtager fortsat popups fra automatiserede browsere.
+
+På andre værter har end-to-end-tests, der styrer en rigtig browser, brug for `allowAutomatedBrowsers: true`, ellers får de ingen popups og ingen fejl:
+
+```ts
+popups.init({
+  apiKey: 'YOUR_PUBLIC_API_KEY',
+  allowAutomatedBrowsers: true, // kun i dine egne end-to-end-testbuilds
+});
+```
+
+Webviews i apps (Android `; wv`, Capacitor, Electron, Facebook in-app) behandles ikke som automatiserede browsere.
+:::
+
 ### Fremdriftslinje
 
-Popup-headeren kan vise, hvor langt surveyen er nået: en `Question 2 of 3`-etiket — tallet i fed, resten dæmpet — over en tynd fremdriftslinje.
+Popup-headeren kan vise, hvor langt surveyen er nået: en `Question 2 of 3`-etiket, tallet i fed, resten dæmpet, over en tynd fremdriftslinje.
 
 ```ts
 popups.init({
@@ -54,11 +82,18 @@ Linjen vises kun, når der er mere end én side, efter startskærmen og før afs
 Dynamiske opfølgende spørgsmål er ikke en del af sidegrafen: de rykker linjen et halvt trin frem, men ændrer ikke totalen. Etiketten runder ned, så en opfølgning under spørgsmål 2 står stadig som `Question 2`, mens linjen rykker frem.
 :::
 
-Etikettens tekst findes indtil videre kun på engelsk. Hvis du har brug for den lokaliseret, slå enheden fra med `showProgressUnit` i platformen og render din egen header.
+Etikettens tekst oversættes til de samme sprog som popuppets øvrige tekster. Hvis du vil have din egen formulering, slå enheden fra med `showProgressUnit` i platformen og render din egen header.
+
+Surveyens Style i Deepdots bestemmer også, hvad linjen tæller, med `progressMode`:
+
+- `current` (standard): linjen viser det aktuelle spørgsmål.
+- `completed`: linjen starter på 0 %, viser `2 of 5 answered` ved spørgsmål 3, bevæger sig ikke, mens et opfølgningsspørgsmål er åbent, og viser 100 % på takkeskærmen.
+
+Dette sættes i surveyens Style, ikke i `init()`.
 
 ### Tilpasset CSS
 
-Spørgsmålsområdet — formuleringer, svarmuligheder, vurderingsskalaer — renderes af Surveys-SDK'et med et stylesheet, som alle Deepdots-kunder deler. `surveyCss` lader dig omstyle det for din integration alene: strengen indsættes som det **sidste** stylesheet i popuppen, så den vinder i kaskaden, uden at nogen skal ændre de fælles standardværdier.
+Spørgsmålsområdet, formuleringer, svarmuligheder, vurderingsskalaer, renderes af Surveys-SDK'et med et stylesheet, som alle Deepdots-kunder deler. `surveyCss` lader dig omstyle det for din integration alene: strengen indsættes som det **sidste** stylesheet i popuppen, så den vinder i kaskaden, uden at nogen skal ændre de fælles standardværdier.
 
 ```ts
 popups.init({
@@ -87,7 +122,7 @@ popups.init({
 Den gælder både web-DOM-popuppen og survey-WebView'en i React Native.
 
 :::note
-Strengen indsættes ordret, uden sanering — det er din egen kode, som ethvert andet stylesheet du udgiver. Byg den ikke ud fra brugerinput eller tredjepartsdata.
+Strengen indsættes ordret, uden sanering, det er din egen kode, som ethvert andet stylesheet du udgiver. Byg den ikke ud fra brugerinput eller tredjepartsdata.
 :::
 
 Klassenavnene kommer fra `@magicfeedback/native`, og de er ikke altid de oplagte. Dem du oftest får brug for:
@@ -101,7 +136,7 @@ Klassenavnene kommer fra `@magicfeedback/native`, og de er ikke altid de oplagte
 | Fritekstfelt | `.magicfeedback-input` |
 
 :::caution
-Rammen om en svarmulighed er en `box-shadow`, ikke en `border`. Fjerner du kun kanten, bliver kortet stående — nulstil `box-shadow`, `background` og `border-radius` samlet.
+Rammen om en svarmulighed er en `box-shadow`, ikke en `border`. Fjerner du kun kanten, bliver kortet stående, nulstil `box-shadow`, `background` og `border-radius` samlet.
 
 ```css
 .magicfeedback-radio-container {
@@ -137,7 +172,7 @@ Inspicér den levende DOM, før du skriver regler: åbn popuppen i en browser (e
 | Valideringsbanner | `#dd-error` · `.deepdots-error-hint` |
 
 :::caution[Værdier SDK'et sætter inline kræver `!important`]
-Farverne, der kommer fra surveyens stil — `buttonPrimaryColor`, `buttonSecondaryColor`, `loadingBarColor`, `boxBackgroundColor` — sættes som inline styles, så snart surveyen indlæses, og en inline style slår en id-selektor. Vil du overskrive en af dem fra `surveyCss`, så markér deklarationen:
+Farverne, der kommer fra surveyens stil, `buttonPrimaryColor`, `buttonSecondaryColor`, `loadingBarColor`, `boxBackgroundColor`, sættes som inline styles, så snart surveyen indlæses, og en inline style slår en id-selektor. Vil du overskrive en af dem fra `surveyCss`, så markér deklarationen:
 
 ```css
 #dd-progress-bar { background: #0b5cd5 !important; }
@@ -150,7 +185,7 @@ Til farver er platformens indstillinger et bedre valg end CSS: popuppens `theme`
 
 ### Tilpasset logger
 
-Som standard skriver SDK'et sit debug-output til `console`. Send en `logger` for at dirigere det et andet sted hen — en logfil, en fjern-logtjeneste, Firebase, din egen buffer — hvilket er nyttigt på React Native, hvor Metro-konsollen ikke er tilgængelig i produktionsbuilds.
+Som standard skriver SDK'et sit debug-output til `console`. Send en `logger` for at dirigere det et andet sted hen, en logfil, en fjern-logtjeneste, Firebase, din egen buffer, hvilket er nyttigt på React Native, hvor Metro-konsollen ikke er tilgængelig i produktionsbuilds.
 
 ```ts
 popups.init({
@@ -164,7 +199,7 @@ popups.init({
 });
 ```
 
-Kun `log` er påkrævet — `warn`, `error` og `info` falder tilbage til `log`, når de udelades. `console` opfylder selv formen, så `logger: console` er gyldig og er standardværdien.
+Kun `log` er påkrævet, `warn`, `error` og `info` falder tilbage til `log`, når de udelades. `console` opfylder selv formen, så `logger: console` er gyldig og er standardværdien.
 
 ```ts
 interface DeepdotsLogger {
@@ -197,9 +232,41 @@ popups.triggerEvent('checkout_completed');
 
 Se [Triggers → event](/da/popup-web/guides/triggers/#event) for detaljer.
 
+## `triggerSurvey(surveyId, popupId?, options?)`
+
+Åbner en survey direkte og springer triggerevalueringen over. `options.delaySeconds` venter, før den vises. Segmenter, cooldowns og reglen om ét popup ad gangen gælder stadig.
+
+```ts
+popups.triggerSurvey('survey-home-001');
+popups.triggerSurvey('survey-home-001', 'popup-42', { delaySeconds: 10 });
+```
+
+## `setAppearance(appearance?)` / `getAppearance()`
+
+Skifter lys eller mørk tilstand fra din app. Det gælder for det næste popup, der åbnes. Se [Lys og mørk tilstand](/da/popup-web/guides/dark-mode/).
+
+```ts
+popups.setAppearance('dark');
+popups.getAppearance(); // 'dark'
+```
+
+## `setUserId(userId?)` og `endSession()`
+
+`setUserId()` registrerer et login, et logout eller et skift af konto. Det lukker den forrige brugers analytics-session og åbner en ny. Kald den uden argument ved logout. `endSession()` lukker den aktuelle analytics-session, for eksempel ved afslutningen af et selvstændigt flow. Se [Analytics → Sessioner](/da/popup-web/guides/analytics/#sessioner).
+
+```ts
+popups.setUserId('customer-123'); // efter login
+popups.setUserId();               // efter logout
+popups.endSession();
+```
+
+## `getFeedbackSessionId()`
+
+Returnerer det id, den åbne analytics-session får på sit feedback i Deepdots, eller `null`. Brug `onFeedbackSession`, hvis du skal have besked, når den ændrer sig. Se [Forbind din backend til en session](/da/popup-web/guides/analytics/#forbind-din-backend-til-en-session).
+
 ## `on(event, listener)` / `off(event, listener)`
 
-Abonnér på SDK-events: `popup_shown`, `popup_clicked`, `survey_completed`.
+Abonnér på SDK-events: `popup_shown`, `popup_clicked`, `survey_completed` og `survey_error`.
 
 ```ts
 const onShown = (event) => analytics.track('popup_shown', event);
@@ -230,10 +297,10 @@ Attributterne ligger i hukommelsen i SDK-instansen. En genindlæsning af siden (
 
 Anden adfærd, der er værd at kende:
 
-- **Kumulative** — hvert kald flettes med det, der allerede er sat, og gentagelse af en nøgle overskriver værdien.
-- **Sendes med næste batch** — et flush afsendes kun, når der er ventende events, så attributter, der sættes uden efterfølgende aktivitet, følger med det første batch med indhold.
-- **Ryddes ved brugerskift** — `setUserId()` kasserer dem sammen med metrikkerne, fordi de tilhørte den forrige bruger.
-- **Respekterer kill-switch** — kaldet er en no-op, mens tracking er deaktiveret.
+- **Kumulative**, hvert kald flettes med det, der allerede er sat, og gentagelse af en nøgle overskriver værdien.
+- **Sendes med næste batch**, et flush afsendes kun, når der er ventende events, så attributter, der sættes uden efterfølgende aktivitet, følger med det første batch med indhold.
+- **Ryddes ved brugerskift**, `setUserId()` kasserer dem sammen med metrikkerne, fordi de tilhørte den forrige bruger.
+- **Respekterer kill-switch**, kaldet er en no-op, mens tracking er deaktiveret.
 
 Til målbare værdier (kurvens total, antal varer) skal du bruge [`setMetric`](#setmetrickey-value), som udfylder det dedikerede `metrics`-felt. Se [Analytics → Brugerattributter](/da/popup-web/guides/analytics/#brugerattributter).
 
@@ -248,17 +315,17 @@ popups.setMetric('items_in_cart', 3);
 
 Signatur: `setMetric(key: string, value: string | number | boolean): void`.
 
-- **Sendes igen ved hvert flush** — når værdien først er sat, følger den med i hvert batch, indtil den ændres.
-- **Overskriver pr. nøgle** — et nyt kald med samme nøgle erstatter den tidligere værdi.
-- **Konverteres til tekst** — `49.99` sendes som `"49.99"`, og tomme nøgler ignoreres.
-- **Kun i hukommelsen** — ligesom brugerattributter rydder en genindlæsning af siden dem, og `setUserId()` kasserer dem sammen med den forrige brugers data.
-- **Respekterer kill-switch** — kaldet er en no-op, mens tracking er deaktiveret.
+- **Sendes igen ved hvert flush**, når værdien først er sat, følger den med i hvert batch, indtil den ændres.
+- **Overskriver pr. nøgle**, et nyt kald med samme nøgle erstatter den tidligere værdi.
+- **Konverteres til tekst**, `49.99` sendes som `"49.99"`, og tomme nøgler ignoreres.
+- **Kun i hukommelsen**, ligesom brugerattributter rydder en genindlæsning af siden dem, og `setUserId()` kasserer dem sammen med den forrige brugers data.
+- **Respekterer kill-switch**, kaldet er en no-op, mens tracking er deaktiveret.
 
-Brug [`setUserAttributes`](#setuserattributesattributes) til de dimensioner, du grupperer efter, og `setMetric` til de mængder, du måler. Se [Analytics → Metrikker](/da/popup-web/guides/analytics/#metrikker).
+Brug [`setUserAttributes`](#setuserattributesattributes) til de dimensioner, du grupperer efter, og `setMetric` til de mængder, du måler. Se [Analytics → Metrikker](/da/popup-web/guides/analytics/#målinger).
 
 ## `setContactAttributes(attributes)`
 
-Sender interne brugerattributter, som kun din applikation kender — sprog, alder, plan, segment osv. — til brugerens **Contact** i Deepdots, så de kan bruges til targeting og segmentering af popups.
+Sender interne brugerattributter, som kun din applikation kender, sprog, alder, plan, segment osv., til brugerens **Contact** i Deepdots, så de kan bruges til targeting og segmentering af popups.
 
 Kræver et `userId` i `init()`: attributterne knyttes til den identitet (det samme id fra dit eget system). Attributværdier skal være `string`, `number` eller `boolean`.
 
@@ -270,10 +337,10 @@ const sent = await popups.setContactAttributes({
 });
 ```
 
-SDK'et sender kun, når attributterne er **ændret** siden sidste afsendelse — det gemmer en diff i vedvarende lagring — så du kan kalde dette ved hver brugeridentifikation uden at generere ekstra requests. Den returnerede promise resolver til:
+SDK'et sender kun, når attributterne er **ændret** siden sidste afsendelse, det gemmer en diff i vedvarende lagring, så du kan kalde dette ved hver brugeridentifikation uden at generere ekstra requests. Den returnerede promise resolver til:
 
-- `true` — attributterne blev sendt til backenden.
-- `false` — intet ændret siden sidste afsendelse (eller tracking er deaktiveret, eller der er intet `userId`).
+- `true`, attributterne blev sendt til backenden.
+- `false`, intet ændret siden sidste afsendelse (eller tracking er deaktiveret, eller der er intet `userId`).
 
 Under motorhjelmen udfører det `POST /sdk/popups/contact` med body'en `{ publicKey, userId, userAttributes }`. Contacten oprettes automatisk ved den første popup-hentning, så ingen rækkefølge er påkrævet.
 

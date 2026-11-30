@@ -1,29 +1,33 @@
 ---
-title: Analytics
-description: Análisis de comportamiento automático y seguimiento de eventos personalizados con el SDK de Popups de Deepdots.
+title: Analítica
+description: Analítica de comportamiento automática y tracking de eventos propios con el SDK de popups web de Deepdots.
 ---
 
-El SDK de Popups de Deepdots incluye una capa de analytics integrada que recopila datos de comportamiento de tus usuarios y los envía a una integración dedicada en tu workspace de Deepdots. Esto te permite medir engagement, patrones de navegación y eventos clave de negocio sin añadir una herramienta de analytics separada.
+El SDK de popups web de Deepdots incluye una capa de analítica integrada que recoge datos de comportamiento de tus usuarios y los envía a una integración dedicada en tu espacio de Deepdots. Así puedes medir el engagement, los patrones de navegación y los eventos críticos de negocio sin añadir otra herramienta de analítica.
 
 ## Configuración
 
-Añade un objeto `analytics` en `init()` con el `publicKey` y el ID de `integration` de la integración creada en tu workspace de Deepdots. Sin él, el SDK funciona en **modo dry-run** — no se envía nada y, con `debug: true`, cada payload de eventos se imprime en la consola.
+Añade un objeto `analytics` a `init()` con el `publicKey` y el ID de `integration` de la integración creada en tu espacio de Deepdots. Sin él, el SDK funciona en **modo dry-run**: no se envía nada, y con `debug: true` cada payload de evento se imprime en consola.
 
 ```ts
 import { DeepdotsPopups } from '@magicfeedback/popup-sdk';
 
 const popups = new DeepdotsPopups();
 popups.init({
-  apiKey: 'TU_API_KEY_PÚBLICA',
+  apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: {
-    publicKey: 'TU_PUBLIC_KEY_DE_ANALYTICS',
-    integration: 'TU_ID_DE_INTEGRACIÓN',
+    publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
+    integration: 'YOUR_INTEGRATION_ID',
   },
 });
 ```
 
 :::tip
-Omitir `analytics` es seguro durante el desarrollo — con `debug: true`, el modo dry-run imprime en consola cada payload exactamente como se enviaría, para que puedas verificar los datos antes de activarlo en producción.
+Omitir `analytics` es seguro durante el desarrollo: con `debug: true`, el modo dry-run imprime en consola cada payload exactamente como se enviaría, para que puedas verificar los datos antes de activarlo en producción.
+:::
+
+:::note[La analítica no se envía desde localhost por defecto]
+En `localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0` y `::1` la analítica se queda en modo dry-run aunque tengas `analytics` configurado (desde la **1.23.0**). Tus pruebas en local no llegan a tu proyecto de producción. Los popups, las encuestas y las respuestas funcionan igual. Para enviar analítica desde localhost, por ejemplo para comprobar la integración contra DEV, pasa `trackLocalhost: true`.
 :::
 
 ---
@@ -45,99 +49,125 @@ Los siguientes datos se recopilan **sin ningún código adicional** mientras el 
 Cada flush (pestaña oculta, página cerrada o `flushAnalytics()` manual) envía los eventos acumulados como un lote. El backend agrupa los lotes por sesión para que veas una única línea de tiempo por visita de usuario, no un registro por flush.
 
 :::note[React Native]
-En React Native la History API no está disponible. Usa [`setScreen(name)`](#react-native) para reportar la navegación manualmente. Los eventos de ciclo de vida usan `onForeground()` / `onBackground()` en lugar de `visibilitychange`.
+En React Native la History API no está disponible. Usa [`setScreen(name)`](#react-native) para reportar la navegación manualmente. El SDK sigue el `AppState` de la app por sí mismo, así que no hay nada que conectar para el ciclo de vida (ver [React Native](#react-native)).
 :::
 
 ### Detección de idioma
 
-El idioma que se reporta en el contexto de analytics — enviado como `deepdots_language` en el metadata del Feedback — se resuelve **automáticamente**, en este orden:
+El idioma que se reporta en el contexto de analítica, enviado como `deepdots_language` en el metadata del Feedback, se resuelve **automáticamente**, en este orden:
 
-1. El `language` pasado a `init()` — una etiqueta [BCP-47](https://www.rfc-editor.org/info/bcp47) explícita como `'es-ES'`. Úsalo cuando tu app tiene su propio i18n y quieres forzar el idioma reportado.
-2. `navigator.language` — el idioma del navegador (web).
-3. El locale de `Intl` (`Intl.DateTimeFormat().resolvedOptions().locale`) — el fallback usado cuando `navigator.language` no está disponible. Es lo que hace que la detección funcione en **React Native con Hermes**, donde `navigator.language` no existe.
+1. El `language` pasado a `init()`: una etiqueta [BCP-47](https://www.rfc-editor.org/info/bcp47) explícita, como `'es-ES'`. Úsalo cuando tu app tiene su propio i18n y quieres forzar el idioma reportado.
+2. `navigator.language`: el idioma del navegador (web).
+3. El locale de `Intl` (`Intl.DateTimeFormat().resolvedOptions().locale`): el recurso de respaldo cuando `navigator.language` no está disponible. Es lo que hace que la detección funcione en **React Native con Hermes**, donde `navigator.language` no existe.
 4. Si nada de lo anterior resuelve, el campo se omite.
 
 ```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: { publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY', integration: 'YOUR_INTEGRATION_ID' },
-  language: 'es-ES', // opcional — fuerza el idioma de analytics; se detecta automáticamente si se omite
+  language: 'es-ES', // opcional: fuerza el idioma de analítica; se detecta si se omite
 });
 ```
 
 :::note
-Este es el idioma del metadata de la **integración de analytics**, no el metadata de identidad del survey. A diferencia de la navegación y el ciclo de vida, la detección de idioma no requiere ninguna integración en el host en React Native — el fallback de `Intl` se encarga. `country` / `city` se resuelven aparte por geo-IP.
+Es el idioma de los metadatos de la **integración de analítica**, no el de los metadatos de identidad de la encuesta. A diferencia de la navegación y el ciclo de vida, la detección de idioma no necesita código del host en React Native: el recurso `Intl` se encarga.
 :::
 
-El idioma resuelto es también aquello contra lo que se compara la **segmentación por idioma** de los popups (`segments.lang`), así que fijar `language` explícitamente fija ambas cosas a la vez. En React Native esto requiere **1.1.8 o superior** — ver [React Native → Segmentación por idioma](/es/popup-web/reference/react-native/#segmentación-por-idioma).
+El idioma resuelto es también el que se compara con la segmentación de popups por idioma (`segments.lang`), así que fijar `language` explícitamente fija ambos a la vez. En React Native esto requiere **1.1.8 o posterior**: ver [React Native → Segmentos de idioma](/es/popup-web/reference/react-native/#segmentación-por-idioma).
 
 ---
 
 ## Sesiones
 
-Una sesión es una visita continua. El id de sesión es propiedad del backend, que cose los lotes por `user_id`, así que una visita se lee como una única línea temporal en lugar de un registro por flush.
+Una sesión es una visita continua. El SDK genera un id de sesión al abrirla y lo envía con cada lote; el backend agrupa los lotes por ese id, así que una visita se lee como una sola línea de tiempo en lugar de un registro por flush. Cada sesión se convierte en un feedback en Deepdots.
 
-Desde la **1.2.0** los dos extremos de la sesión se señalizan explícitamente:
+Ambos extremos de una sesión se señalizan de forma explícita:
 
-- **`deepdots_session_start`** — en cada apertura de sesión. Es decir: `init()`, la vuelta a primer plano, dar consentimiento con `setTrackingEnabled(true)` y después de un cambio de usuario. Si inicializas con `trackingEnabled: false`, la primera sesión se abre al dar el consentimiento.
-- **`deepdots_session_end`** — al cerrar, con un `reason`. El lote de cierre se envía con `completed: true`, que es lo que le indica al backend que el registro está terminado.
+- **`deepdots_session_start`**: al abrir cada sesión, con un parámetro `reason` que indica por qué se abrió: `cold_start` (`init()`, carga de la página o arranque de la app), `foreground` (la app vuelve después de cerrarse la sesión), `tracking_enabled` (consentimiento concedido), `user_change` (un login o logout) e `idle_timeout` (una pestaña que vuelve a verse tras más de 30 minutos oculta). Se usa `bfcache_restore` cuando una página vuelve de la caché de adelante/atrás del navegador. Si haces `init` con `trackingEnabled: false`, la primera sesión se abre cuando se concede el consentimiento.
+- **`deepdots_session_end`**: al cerrar, con un `reason`. El lote de cierre se envía con `completed: true`, lo que indica al backend que el registro está terminado.
 
-El lote de cierre hace flush de todo lo que quedaba abierto, en orden: el `deepdots_page_view` de la pantalla actual, cualquier `deepdots_mini_service_exit` pendiente, el `deepdots_user_engagement` acumulado y, por último, `deepdots_session_end`. Nada queda esperando un flush que no llegará.
+El lote de cierre vacía todo lo que quede pendiente, en orden: la `deepdots_page_view` de la pantalla actual, cualquier `deepdots_mini_service_exit` pendiente, el `deepdots_user_engagement` acumulado y, por último, `deepdots_session_end`. No queda nada sin enviar por un flush que nunca llegará.
 
 | `reason` | Cuándo |
 | --- | --- |
-| `page_hide` | Se cierra la página (`pagehide`) y la sesión no se puede suspender, o el backend cierra una suspendida — web (ver abajo) |
-| `background` | La app pasa a segundo plano (`onBackground()`) — React Native |
+| `page_hide` | La página se cierra y la sesión no puede suspenderse, o el backend cierra una suspendida. Web (ver más abajo) |
+| `background` | La app pasa a segundo plano. React Native. Si vuelve en menos de 5 minutos, la misma sesión continúa |
+| `idle_timeout` | Se vuelve a ver una pestaña que llevaba más de 30 minutos oculta. La sesión anterior se cierra y empieza una nueva |
 | `user_change` | `setUserId()` cambió de usuario |
 | `tracking_disabled` | `setTrackingEnabled(false)` |
 | `manual` | `endSession()` |
 
-### Recargar no parte la sesión
+### Visitante anónimo que inicia sesión
 
-Desde la **1.11.0**, `pagehide` ya no cierra la sesión en web. El navegador lo lanza igual al recargar (Cmd+R / F5) o al navegar con carga completa que al cerrar la pestaña, así que cerrar ahí partía cada recarga en dos registros. Ahora la sesión se **suspende**:
+Si la app arranca sin `userId` y lo fija al iniciar sesión, el visitante se trata como la misma persona. La nueva sesión registra el id anónimo como `previous_user_id` y se conserva el historial de popups, así que el usuario no ve el mismo popup otra vez. Pasar de un usuario a otro, o cerrar sesión, es un cambio de usuario normal sin vínculo.
 
-1. El último lote de la página manda lo pendiente (el `deepdots_page_view` actual, las salidas de mini-service y el engagement) con un evento `deepdots_session_suspend` y **sin** `completed`.
-2. El id del registro se guarda en `sessionStorage`, que sobrevive a una recarga y desaparece al cerrar la pestaña.
-3. Si la página vuelve a cargar en la misma pestaña en menos de **1 minuto**, el SDK sigue en el mismo registro. Su primer lote lleva un evento `deepdots_session_resume` (con `suspended_ms`) en lugar de `deepdots_session_start`, así que no cuenta como sesión nueva.
-4. Si la pestaña se cerró, el backend cierra la sesión a los pocos minutos y añade el `deepdots_session_end` con `reason: page_hide`.
+### Recargar mantiene la sesión
 
-Otra pestaña, otro usuario u otra integración de analytics nunca heredan una sesión suspendida. Si al ocultarse la página todavía no se conoce el registro (el primer lote sigue en vuelo) o no hay `sessionStorage`, la sesión se cierra como antes.
+Desde la **1.11.0**, `pagehide` ya no cierra la sesión en web. El navegador dispara `pagehide` igual al recargar (Cmd+R / F5) o al navegar a otra página completa que al cerrar la pestaña, así que cerrar ahí partía cada recarga en dos registros. Ahora la sesión se **suspende**:
+
+1. El último lote de la página envía lo pendiente (la `deepdots_page_view` actual, las salidas de mini-servicios y el engagement) con un evento `deepdots_session_suspend` y **sin** `completed`.
+2. El id del registro se guarda en `sessionStorage`, que sobrevive a una recarga y desaparece con la pestaña.
+3. Si la página vuelve a cargarse en la misma pestaña en menos de **1 minuto**, el SDK continúa en el mismo registro. Su primer lote lleva un evento `deepdots_session_resume` (con `suspended_ms`) en lugar de `deepdots_session_start`, así que no cuenta como sesión nueva.
+4. Si la pestaña se cerró, el backend cierra la sesión unos minutos después y añade el `deepdots_session_end` con `reason: page_hide`.
+
+Otra pestaña, otro usuario u otra integración de analítica nunca heredan una sesión suspendida. Si el registro todavía no se conoce cuando la página se oculta (el primer lote sigue en vuelo) o si `sessionStorage` no está disponible, la sesión se cierra como antes.
+
+### Vincular tu backend a una sesión
+
+Cada sesión de analítica se convierte en un feedback en Deepdots, y la API guarda el id de la sesión en él como `sdkSessionId`. Envía ese id a tu backend y podrá encontrar el feedback (`GET /feedbacks?filter={"where":{"sdkSessionId":"<id>"}}`) y añadirle datos más tarde, como las entregas de notificaciones push que la app no ve.
+
+```ts
+popups.init({
+  apiKey: 'YOUR_PUBLIC_API_KEY',
+  analytics: { publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY', integration: 'YOUR_INTEGRATION_ID' },
+  onFeedbackSession: ({ sessionId, status }) => {
+    // 'open': la API aceptó el primer lote. 'closed': el feedback existe en segundos.
+    myBackend.reportSession(sessionId, status);
+  },
+});
+```
+
+- `open` llega cuando la API acepta el primer lote de la sesión, y `closed` cuando acepta el de cierre. Una sesión cuyo único lote es el de cierre solo informa de `closed`.
+- `closed` no llega si la página se descarga antes de que vuelva la petición de cierre, si una sesión se descarta tras estar más de 30 minutos oculta, o si la petición de cierre falla. En esos casos el id ya llegó con `open`, y la API cierra el registro por su cuenta más tarde.
+- Guarda lo que recibes por `sessionId`, no por orden de llegada. El `open` de la sesión siguiente puede llegar antes que el `closed` de la anterior.
+- `getFeedbackSessionId()` devuelve el id de la sesión abierta, o `null` antes de que se acepte su primer lote y después de cerrarse.
+- No es lo mismo que `getSessionId()`, que es el id interno de sesión del SDK y no sirve para buscar el feedback.
 
 ### `endSession()`
 
-Cierra la sesión explícitamente. Úsalo al hacer logout o al terminar un flujo autocontenido, cuando la visita ha acabado pero la página o la app no:
+Cierra la sesión explícitamente. Úsalo al cerrar sesión o al terminar un flujo independiente, cuando la visita ha terminado pero la página o la app no:
 
 ```ts
 popups.endSession();
 ```
 
-El siguiente evento trackeado abre una sesión nueva.
+La siguiente acción registrada abre una nueva sesión.
 
 ### `setUserId(userId?)`
 
-Reporta un cambio de usuario — login, logout o cambio de cuenta. Cierra la sesión del usuario anterior con `reason: 'user_change'`, intercambia la identidad y abre una sesión nueva, de forma que los dos usuarios nunca comparten línea temporal:
+Registra un cambio de usuario: login, logout o cambio de cuenta. Cierra la sesión del usuario anterior con `reason: 'user_change'`, cambia la identidad y abre una nueva sesión, así que los dos usuarios nunca comparten línea de tiempo:
 
 ```ts
-// Login: atribuye lo que viene a tu propio id de usuario
+// Login: atribuye lo que sigue a tu propio id de usuario
 popups.setUserId('customer-123');
 
-// Logout: vuelta al id anónimo del SDK
+// Logout: vuelve al id anónimo del SDK
 popups.setUserId();
 ```
 
 :::caution
-Los atributos de usuario y las métricas definidos con [`setUserAttributes`](#atributos-de-usuario) y [`setMetric`](#métricas) se **descartan** al cambiar de usuario — pertenecían al anterior. Vuelve a definirlos después del cambio.
+Los atributos y métricas de usuario definidos con [`setUserAttributes`](#atributos-de-usuario) y [`setMetric`](#métricas) se **descartan** al cambiar de usuario, porque pertenecían al usuario anterior. Vuelve a definirlos después de cambiar.
 :::
 
 :::note
-`setUserId()` es para un cambio *durante* la sesión. Para identificar al usuario que ya conoces al arrancar, pasa `userId` a `init()`.
+`setUserId()` sirve para un cambio durante la sesión. Para identificar al usuario que ya conoces al arrancar, pasa `userId` a `init()`.
 :::
 
 ---
 
-## Eventos personalizados
+## Eventos propios
 
-Usa `track(name, params?)` para registrar cualquier evento de negocio. Los nombres de evento son cadenas libres — usa snake_case en minúsculas para mantener consistencia con los eventos automáticos.
+Usa `track(name, params?)` para registrar cualquier evento de negocio. Los nombres de evento son cadenas libres; usa snake_case en minúsculas para mantener la coherencia con los eventos automáticos.
 
 ```ts
 popups.track('add_to_cart', { product_id: 'p-123', value: 49.9, currency: 'EUR' });
@@ -145,80 +175,80 @@ popups.track('checkout_started');
 popups.track('plan_upgraded', { plan: 'pro', billing: 'annual' });
 ```
 
-### Búsquedas
+### Búsqueda
 
-`trackSearch` registra una consulta de búsqueda junto con el número de resultados. El SDK añade automáticamente `has_results: boolean` a partir del recuento.
+`trackSearch` registra una búsqueda junto con el número de resultados. El SDK añade automáticamente `has_results: boolean` a partir del recuento.
 
 ```ts
-popups.trackSearch('zapatillas running', 0);   // sin resultados — has_results: false
-popups.trackSearch('camiseta', 142);           // has_results: true
+popups.trackSearch('running shoes', 0);   // sin resultados: has_results: false
+popups.trackSearch('t-shirt', 142);       // has_results: true
 ```
 
-### Fricción en findability
+### Fricción al encontrar
 
-Registra los momentos en que los usuarios tienen dificultades para encontrar lo que buscan:
+Registra los momentos en los que los usuarios tienen dificultades para encontrar lo que necesitan:
 
 ```ts
 popups.trackFindabilityFriction('checkout_address');
-popups.trackFindabilityFriction('comparacion_planes');
+popups.trackFindabilityFriction('plan_comparison');
 ```
 
-### Pasos de funnel
+### Pasos de un embudo
 
-Rastrea los pasos dentro de un funnel con nombre. Agrupa los pasos relacionados bajo el mismo `funnel` y `taskId` para que el backend pueda calcular tasas de conversión:
+Registra pasos dentro de un embudo con nombre. Agrupa los pasos relacionados con el mismo `funnel` y `taskId` para que el backend pueda calcular las tasas de conversión:
 
 ```ts
-popups.trackFunnelStep('onboarding', 'cuenta_creada', 'task-42');
-popups.trackFunnelStep('onboarding', 'perfil_completado', 'task-42');
-popups.trackFunnelStep('onboarding', 'primer_popup_visto', 'task-42');
+popups.trackFunnelStep('onboarding', 'account_created', 'task-42');
+popups.trackFunnelStep('onboarding', 'profile_completed', 'task-42');
+popups.trackFunnelStep('onboarding', 'first_popup_seen', 'task-42');
 ```
 
 ### Interacciones significativas
 
-Registra una interacción significativa: un momento que indica que el usuario obtuvo valor real de tu app. `interactionType` es la dimensión de agrupación, así que mantén un conjunto de nombres pequeño y estable (`get_help`, `homepage`, `contact_support`):
+Registra una interacción significativa: un momento que indica que el usuario obtuvo valor real de tu app. `interactionType` es la dimensión de agrupación, así que mantén un conjunto pequeño y estable de nombres (`get_help`, `homepage`, `contact_support`):
 
 ```ts
 popups.trackMeaningfulInteraction('get_help');
 popups.trackMeaningfulInteraction('homepage', { screen: '/home' });
 ```
 
-Cada llamada emite un evento `deepdots_meaningful_interaction` que alimenta el panel de **Effectiveness**.
+Cada llamada emite un evento `deepdots_meaningful_interaction` que alimenta el dashboard de **Efectividad**.
 
 :::caution
-Usa este helper en lugar de `track('meaningful_interaction')`. Un evento custom sale con el namespace `deepdots_event_meaningful_interaction`, que los informes de Effectiveness no leen, así que el dato llegaría a la integración pero nunca aparecería en esa página. Una llamada con `interactionType` vacío se descarta con un warning en consola.
+Usa este helper en lugar de `track('meaningful_interaction')`. Un evento propio sale con el espacio de nombres `deepdots_event_meaningful_interaction`, que los informes de Efectividad no leen, así que los datos llegarían a la integración pero nunca aparecerían en esa página. Una llamada con `interactionType` vacío se descarta con una advertencia en consola.
 :::
 
 ---
 
-## Seguimiento de mini-servicios
+## Tracking de mini-servicios
 
-Un mini-servicio es cualquier flujo acotado dentro de tu app (proceso de pago, asistente de onboarding, chat de soporte). El SDK rastrea la entrada, la salida y la duración automáticamente una vez que señalizas los límites:
+Un mini-servicio es cualquier flujo acotado dentro de tu app (un proceso de compra, un asistente de alta, un chat de soporte). El SDK registra automáticamente la entrada, la salida y la duración cuando indicas los límites:
 
 ```ts
-// El usuario entra en el flujo de pago
-popups.enterMiniService('checkout', 'banner_home');
+// El usuario entra en el flujo de compra
+popups.enterMiniService('checkout', 'home_banner');
 
 // … el usuario completa o abandona el flujo …
 
-// El usuario sale — pasa el mismo nombre; la duración se calcula automáticamente
+// El usuario sale: pasa el mismo nombre; la duración se calcula sola
 popups.exitMiniService('checkout');
 ```
 
-Puede haber varios mini-servicios activos a la vez (p. ej. un chat de soporte abierto durante el pago). Cierra siempre cada uno por **nombre** para que el flujo correcto reciba su `deepdots_mini_service_exit` y su duración:
+Varios mini-servicios pueden estar activos a la vez (por ejemplo, un chat de soporte abierto durante la compra). Cierra siempre cada uno por **nombre**, para que el flujo correcto reciba su `deepdots_mini_service_exit` y su duración:
 
 ```ts
-popups.enterMiniService('checkout', 'banner_home');
+popups.enterMiniService('checkout', 'home_banner');
 popups.enterMiniService('support_chat', 'fab');   // ambos activos ahora
 popups.exitMiniService('checkout');               // cierra checkout; support_chat sigue abierto
 ```
 
-Cualquier encuesta mostrada mientras un mini-servicio está activo recibe automáticamente una etiqueta de metadata `mini_service` (el más reciente), lo que te permite filtrar resultados de CSAT por contexto de flujo en Deepdots.
+Cualquier encuesta que se muestre mientras hay un mini-servicio activo recibe automáticamente una etiqueta de metadata `mini_service` (el último que se abrió), lo que te permite filtrar los resultados de CSAT por el contexto del flujo en Deepdots.
 
 ---
 
 ## Atributos de usuario
 
-Llama a `setUserAttributes` para adjuntar atributos de negocio al contexto de analytics del usuario. Se incluyen en cada flush posterior.
+Llama a `setUserAttributes` para añadir atributos de negocio al contexto de analítica del usuario. Se incluyen en cada flush posterior.
 
 ```ts
 popups.setUserAttributes({
@@ -228,30 +258,30 @@ popups.setUserAttributes({
 });
 ```
 
-Los atributos son acumulativos — cada llamada se fusiona con los anteriores.
+Los atributos son acumulativos: cada llamada se combina con los anteriores.
 
 :::caution[No sobreviven a una recarga]
-Los atributos viven en memoria, en la instancia del SDK: una recarga de página (o reiniciar la app en React Native) los borra. Vuelve a fijarlos después de cada `init()`. [`setContactAttributes`](#registro-de-contacto), más abajo, es la contraparte persistente.
+Los atributos se guardan en memoria en la instancia del SDK: una recarga de la página (o un reinicio de la app en React Native) los borra. Vuelve a definirlos después de cada `init()`. [`setContactAttributes`](#registro-de-contacto) de más abajo es su equivalente persistente.
 :::
 
-Siguen las mismas reglas que las [métricas](#métricas): los valores se convierten a texto, las claves vacías se ignoran y la llamada no hace nada mientras el tracking está desactivado. Un lote solo sale si hay eventos pendientes, así que unos atributos fijados sin actividad posterior viajan en el primer lote con contenido.
+Siguen las mismas reglas que las [métricas](#métricas): los valores se convierten a cadena, las claves vacías se ignoran y la llamada no hace nada mientras el tracking está desactivado. Un lote solo sale cuando hay eventos pendientes, así que los atributos definidos sin actividad posterior viajan con el primer lote que tenga contenido.
 
 ### Registro de contacto
 
-`setContactAttributes` envía los atributos a `POST /sdk/popups/contact`, creando o actualizando el registro de contacto del usuario en Deepdots. Este endpoint solo se llama cuando se proporcionó un `userId` en `init()` y el tracking está activado.
+`setContactAttributes` envía los atributos a `POST /sdk/popups/contact`, creando o actualizando el registro de contacto del usuario en Deepdots. Este endpoint solo se llama cuando se pasó un `userId` en `init()` y el tracking está activado.
 
 ```ts
-const sent = await popups.setContactAttributes({ language: 'es', age: 34, plan: 'premium' });
+const sent = await popups.setContactAttributes({ language: 'en', age: 34, plan: 'premium' });
 // sent: true si se hizo un POST, false si los atributos no han cambiado (deduplicación)
 ```
 
-También puedes pasar `contactAttributes` directamente en `init()` para disparar la actualización de contacto al arranque:
+También puedes pasar `contactAttributes` directamente a `init()` para enviar la actualización del contacto al arrancar:
 
 ```ts
 popups.init({
-  apiKey: 'TU_API_KEY_PÚBLICA',
+  apiKey: 'YOUR_PUBLIC_API_KEY',
   userId: 'user-123',
-  contactAttributes: { plan: 'premium', language: 'es' },
+  contactAttributes: { plan: 'premium', language: 'en' },
 });
 ```
 
@@ -259,7 +289,7 @@ popups.init({
 
 ## Métricas
 
-Llama a `setMetric(key, value)` para registrar un **valor medible** — una cantidad que quieres reportar junto al contexto de analytics del usuario, como el valor del carrito o el número de artículos en él.
+Llama a `setMetric(key, value)` para registrar un **valor medible**: una cantidad que quieres reportar junto al contexto de analítica del usuario, como el valor del carrito o el número de artículos en él.
 
 ```ts
 popups.setMetric('cart_value', 49.99);
@@ -272,107 +302,109 @@ La firma es:
 setMetric(key: string, value: string | number | boolean): void
 ```
 
-Las métricas aterrizan en un **campo dedicado `metrics`** del payload de analytics (`POST /sdk/feedback`), separado de `metadata` y de los [atributos de usuario](#atributos-de-usuario).
+Las métricas van a un **campo `metrics` propio** del payload de analítica (`POST /sdk/feedback`), separado de `metadata` y de los [atributos de usuario](#atributos-de-usuario).
 
 ### Comportamiento
 
-- **Persistente** — una vez fijado, el valor se reenvía en cada flush hasta que cambie.
-- **Sobrescribe por key** — volver a llamar a `setMetric` con la misma key reemplaza el valor anterior.
-- **Se coerciona a string** — el valor se almacena como string en el envío (`49.99` → `"49.99"`).
-- **Las keys vacías se ignoran** — una llamada con `key` vacía es un no-op.
-- **Respeta el kill-switch** — es un no-op mientras el tracking está desactivado (ver [Privacidad y consentimiento](#privacidad-y-consentimiento)).
+- **Persistente**: una vez definido, el valor se reenvía en cada flush hasta que cambia.
+- **Se sobrescribe por clave**: llamar de nuevo a `setMetric` con la misma clave reemplaza el valor anterior.
+- **Se convierte a cadena**: el valor viaja como cadena (`49.99` → `"49.99"`).
+- **Las claves vacías se ignoran**: una llamada con `key` vacía no hace nada.
+- **Respeta el interruptor de consentimiento**: no hace nada mientras el tracking está desactivado (ver [Privacidad y consentimiento](#privacidad-y-consentimiento)).
 
-### Métricas vs. atributos de usuario
+### Métricas frente a atributos de usuario
 
-Ambos adjuntan contexto al usuario, pero responden a preguntas distintas:
+Ambos añaden contexto al usuario, pero responden a preguntas distintas:
 
 | | [`setUserAttributes`](#atributos-de-usuario) | `setMetric` |
 | --- | --- | --- |
-| Representa | Dimensiones para **desglosar** | **Valores** medibles a reportar |
+| Representa | Dimensiones por las que **desglosar** | Valores medibles que **reportar** |
 | Ejemplo | `plan: 'pro'`, `sector: 'retail'` | `cart_value: 49.99`, `items_in_cart: 3` |
 | Campo del payload | `metadata` | `metrics` |
 
-Usa los atributos para el *quién* — las categorías por las que filtras y agrupas — y las métricas para el *cuánto* — las cantidades que mides.
+Usa atributos para el *quién* (las categorías por las que filtras y agrupas) y métricas para el *cuánto* (las cantidades que mides).
 
 ---
 
-## Messaging
+## Mensajería
 
-Rastrea el ciclo de vida de las notificaciones de tu app (push e in-app) para que Deepdots pueda medir entrega, click-through y conversión por mensaje. Usa un único método, `trackMessage(stage, options)`, en cada etapa del funnel del mensaje:
+Registra el ciclo de vida de las notificaciones de tu app (push e in-app) para que Deepdots pueda medir la entrega, el clic y la conversión de cada mensaje. Usa un solo método, `trackMessage(stage, options)`, en cada etapa del embudo de mensajes:
 
 ```ts
-// La notificación se entregó (push recibida, o mensaje in-app mostrado)
-popups.trackMessage('delivered', { id: 'msg-42', title: 'Rebajas de verano', channel: 'push', campaign: 'summer_sale' });
+// La notificación se entregó (push recibido, o mensaje in-app mostrado)
+popups.trackMessage('delivered', { id: 'msg-42', title: 'Summer Sale', channel: 'push', campaign: 'summer_sale' });
 
-// El usuario la pulsó / hizo click
-popups.trackMessage('clicked', { id: 'msg-42', title: 'Rebajas de verano', channel: 'push' });
+// El usuario la tocó o hizo clic
+popups.trackMessage('clicked', { id: 'msg-42', title: 'Summer Sale', channel: 'push' });
 
-// El usuario completó la acción prevista (p. ej. compró)
-popups.trackMessage('converted', { id: 'msg-42', title: 'Rebajas de verano', channel: 'push', value: 49.9, currency: 'EUR' });
+// El usuario completó la acción prevista (por ejemplo, compró)
+popups.trackMessage('converted', { id: 'msg-42', title: 'Summer Sale', channel: 'push', value: 49.9, currency: 'EUR' });
 ```
 
 | Campo | Tipo | Descripción |
 | --- | --- | --- |
-| `stage` (1er arg) | `'delivered'` / `'clicked'` / `'converted'` | Etapa del funnel del mensaje |
+| `stage` (1.er argumento) | `'delivered'` / `'clicked'` / `'converted'` | Etapa del embudo de mensajes |
 | `id` | string | Correlaciona las etapas del mismo mensaje |
-| `title` | string | Dimensión de agrupación de las métricas de Messaging |
+| `title` | string | Dimensión de agrupación para las métricas de mensajería |
 | `channel` | `'push'` / `'in_app'` | Canal de entrega |
 | `campaign` | string? | Nombre de la campaña (opcional) |
-| `value` / `currency` | number / string | Valor de conversión (típico en `converted`) |
+| `value` / `currency` | number / string | Valor de la conversión (típico en `converted`) |
 | `params` | object? | Pares clave/valor adicionales |
 
-Cada llamada emite un evento `deepdots_message`; el backend agrupa por `title` (y desglosa por estado de registro / canal) para calcular entregas, CTR, usuarios únicos con click, tasa de conversión y usuarios que realizaron una acción.
+Cada llamada emite un evento `deepdots_message`; el backend agrupa por `title` (y desglosa por estado de registro o canal) para calcular entregas, CTR, usuarios únicos que hacen clic, tasa de conversión y usuarios que actúan.
 
 :::note
-Messaging es host-instrumentado — el SDK no puede observar tu sistema de notificaciones automáticamente, así que llamas a `trackMessage` desde tus propios handlers de push/in-app.
+La mensajería la instrumenta el host: el SDK no puede observar tu sistema de notificaciones de forma automática, así que llamas a `trackMessage` desde tus propios manejadores de push o in-app.
 :::
 
-### Reglas para un funnel correcto
+### Reglas para un embudo correcto
 
-El CTR y la tasa de conversión son ratios sobre `delivered`. Si las etapas no encajan, esas métricas salen mal — y si falta `delivered` salen valores imposibles, porque el denominador es cero.
+El CTR y la tasa de conversión son ratios sobre `delivered`. Si las etapas no cuadran, esas métricas salen mal, y un `delivered` que falta produce valores imposibles porque el denominador es cero.
 
-1. **Envía las tres etapas.** `delivered` se manda cuando el mensaje llega al dispositivo, *antes* de que el usuario lo abra — en mensajes in-app, cuando se renderiza. Sin él no hay denominador.
-2. **Usa el mismo `id` en las tres etapas.** Es lo que correlaciona el funnel, y debe ser único por envío, no por campaña.
-3. **Un `id`, un canal.** Si una campaña sale como push *y* como mensaje in-app, usa dos `id` distintos que compartan el mismo `campaign`.
-4. **Una llamada por etapa.** Si tu handler de click puede ejecutarse por dos rutas — abrir la notificación más un deep link — asegúrate de que solo una emite `clicked`.
+1. **Envía las tres etapas.** `delivered` se envía cuando el mensaje llega al dispositivo, *antes* de que el usuario lo abra; en los mensajes in-app, cuando se renderiza. Sin él no hay denominador.
+2. **Usa el mismo `id` en las tres etapas.** Es lo que correlaciona el embudo, y debe ser único por envío, no por campaña.
+3. **Un `id`, un canal.** Si una campaña sale como push y como mensaje in-app, usa dos valores de `id` distintos que compartan la misma `campaign`.
+4. **Una llamada por etapa.** Si tu manejador de clic puede seguir dos caminos (abrir la notificación y un deep link), asegúrate de que solo uno emita `clicked`.
 
 ### Validación
 
-Desde la **1.2.0** el SDK descarta las llamadas que rompen estas reglas en lugar de reenviarlas, y avisa por consola:
+Desde la **1.2.0**, el SDK descarta las llamadas que incumplen estas reglas en lugar de reenviarlas, y avisa en consola:
 
 ```
-[DeepdotsPopups] trackMessage descartado (channel_conflict): message_id "msg-42" ya se reportó en channel "push"; se descarta "in_app"
+[DeepdotsPopups] trackMessage discarded (channel_conflict): message_id "msg-42" was already reported on channel "push"; discarding "in_app"
 ```
 
 | Regla | Qué se descarta | `reason` |
 | --- | --- | --- |
-| `channel` solo puede ser `push` o `in_app` | Cualquier otro valor | `invalid_channel` |
-| Cada par `(id, stage)` se envía una vez | La 2ª llamada a la misma etapa del mismo mensaje | `duplicate_stage` |
-| Un `id` conserva su canal | Eventos de un canal distinto al primero visto | `channel_conflict` |
+| `channel` debe ser `push` o `in_app` | Cualquier otro valor | `invalid_channel` |
+| Cada par `(id, stage)` se envía una vez | La 2.ª llamada a la misma etapa del mismo mensaje | `duplicate_stage` |
+| Un `id` mantiene su canal | Eventos de un canal distinto al primero visto | `channel_conflict` |
 
-Las comprobaciones tienen vigencia de sesión y son por dispositivo, y vigilan hasta 500 ids de mensaje (se descartan primero los más antiguos). Una llamada rechazada no consume estado: tras un `channel_conflict` en `in_app`, la misma etapa en el canal correcto sí se envía.
+Las comprobaciones duran toda la sesión, son por dispositivo y registran hasta 500 ids de mensaje (se descarta primero el más antiguo). Una llamada rechazada no consume estado: tras un `channel_conflict` en `in_app`, la misma etapa en el canal correcto sí se envía.
 
-Si ves estos avisos mientras integras, están señalando un doble conteo real — corrige el punto de llamada en vez de ignorarlos.
+Si estos avisos aparecen mientras integras, señalan un doble conteo real: corrige el punto de llamada en lugar de ignorarlos.
 
-:::caution[El `delivered` en push tiene un límite estructural]
-En el dispositivo la entrega solo es observable si el proceso de tu app recibe la notificación: un push de tipo *data* en Android, una `UNNotificationServiceExtension` con `mutable-content` en iOS. Las notificaciones que llegan con la app terminada, o con permisos restringidos, nunca lo disparan — así que un `delivered` medido en la app queda por debajo del real, y el CTR sale alto.
+:::caution[`delivered` en push tiene un límite estructural]
+En el dispositivo, la entrega solo es observable si el proceso de tu app recibe la notificación: un push de *datos* en Android, o una `UNNotificationServiceExtension` con `mutable-content` en iOS. Las notificaciones que llegan con la app cerrada, o con permisos restringidos, nunca lo disparan, así que un recuento de `delivered` medido en la app queda por debajo del real y el CTR sale alto.
 
-Para tener un denominador fiable, toma el `delivered` de tu proveedor de envío (FCM/APNs o tu plataforma de campañas), y usa el `delivered` del SDK como señal secundaria y como fuente de verdad para `in_app`.
+Para un denominador fiable, toma `delivered` de tu proveedor de envíos (FCM/APNs o tu plataforma de campañas), y trata el `delivered` del SDK como señal secundaria y como fuente de verdad para `in_app`.
 :::
 
 ---
 
-## Crashes y reporte de errores
+## Registro de fallos y errores
 
-El SDK captura errores de la aplicación y los envía como eventos `deepdots_app_crash`, que alimentan las métricas de Stability (usuarios sin crashes, crashes por versión y dispositivo). En cada [apertura de sesión](#sesiones) se emite un evento `deepdots_session_start` para que el backend pueda calcular la tasa de sesiones sin crash.
+El SDK captura errores de la aplicación y los publica como eventos `deepdots_app_crash`, que alimentan las métricas de estabilidad (usuarios sin fallos, fallos por versión y dispositivo). Se emite un evento `deepdots_session_start` al [abrir cada sesión](#sesiones) para que el backend pueda calcular las tasas de usuarios sin fallos.
 
 ### Captura automática
 
-Los errores no manejados se capturan automáticamente — en web vía `window.onerror` / `unhandledrejection`, y en React Native vía `global.ErrorUtils` (cableado por `setupReactNative`). Los crashes capturados se persisten localmente y se reenvían en el siguiente arranque, porque el proceso puede morir antes del siguiente flush — así el crash que terminó una sesión igualmente llega a Deepdots.
+Los errores no controlados se capturan automáticamente: en web mediante `window.onerror` / `unhandledrejection`, y en React Native mediante `global.ErrorUtils` y, con Hermes, las promesas rechazadas sin `catch` (desde la **1.20.0**). Los fallos capturados se guardan localmente y se reenvían en el siguiente arranque, porque el proceso puede morir antes del siguiente flush; así, el fallo que terminó una sesión también llega a Deepdots. Pon `autoTrack: { errors: false }` para desactivar la captura automática. Los manejadores instalados por otras herramientas siguen recibiendo todos los errores.
+
+Algunos ruidos del navegador nunca se reportan: los mensajes de "ResizeObserver loop". Los fallos de red y de almacenamiento, como una petición de autenticación fallida o una conexión de IndexedDB que se cierra, se reportan como advertencias no fatales y no cuentan contra los usuarios sin fallos (desde la **1.23.0**).
 
 ### Reportar errores manualmente
 
-Usa `reportError` para errores manejados, con severidad opcional y contexto libre:
+Usa `reportError` para errores controlados, con una severidad y un contexto libre opcionales:
 
 ```ts
 try {
@@ -386,33 +418,35 @@ try {
 | --- | --- | --- |
 | `severity` | `'fatal'` / `'error'` / `'warning'` | `'error'` |
 | `handled` | `boolean` | `true` |
-| `context` | mapa libre clave/valor (prefijado `ctx_` en el payload) | — |
+| `context` | mapa libre clave/valor (con prefijo `ctx_` en el payload) |, |
 
-El contexto del crash (versión de la app, OS, dispositivo) se captura en el momento del crash, así que un crash en una versión antigua sigue reportando la versión en la que ocurrió.
+El contexto del fallo (versión de la app, SO, dispositivo) se captura en el momento del fallo, así que un fallo en una versión antigua sigue indicando la versión en la que ocurrió.
 
 :::caution
-La cobertura es para **errores JS gestionados**: errores no manejados en web (`window.onerror` / `unhandledrejection`) y en React Native (`global.ErrorUtils`), además de lo que envíes con `reportError`. Los crashes **nativos** bajo React Native (iOS / Android) **no** se capturan — si ya usas un crash reporter nativo (Crashlytics, Sentry), reenvía sus reportes a `reportError`.
+La cobertura abarca los errores de JS **gestionados**: los errores no controlados en web (`window.onerror` / `unhandledrejection`) y en React Native (`global.ErrorUtils`), más cualquier cosa que envíes con `reportError`. Los fallos **nativos** de React Native (iOS / Android) **no** se capturan: si ya usas un reporte de fallos nativo (Crashlytics, Sentry), reenvía sus informes a `reportError`.
 :::
 
-El reporte de crashes respeta el mismo kill-switch de consentimiento que el resto de la analítica (`trackingEnabled` / `setTrackingEnabled`).
+El registro de fallos respeta el mismo interruptor de consentimiento que el resto de la analítica (`trackingEnabled` / `setTrackingEnabled`).
 
 ---
 
 ## Privacidad y consentimiento
 
-Establece `trackingEnabled: false` en `init()` para arrancar con toda la analítica y el tracking de contacto desactivados — útil cuando necesitas consentimiento explícito del usuario antes de recopilar datos.
+Pon `trackingEnabled: false` en `init()` para empezar con toda la analítica y el tracking de contactos desactivados. Es útil cuando necesitas el consentimiento explícito del usuario antes de recoger datos.
 
 ```ts
 popups.init({
-  apiKey: 'TU_API_KEY_PÚBLICA',
+  apiKey: 'YOUR_PUBLIC_API_KEY',
   trackingEnabled: false,
 });
 
-// Más tarde, cuando el usuario da su consentimiento:
+// Más tarde, cuando el usuario dé su consentimiento:
 popups.setTrackingEnabled(true);
 ```
 
-`setTrackingEnabled(false)` cierra la [sesión](#sesiones) actual con `reason: 'tracking_disabled'` y suspende todas las llamadas salientes (analytics, contacto) — los datos recogidos antes del opt-out se entregan, no se descartan. `setTrackingEnabled(true)` las reanuda, asigna un `user_id` persistente si aún no había uno almacenado y abre una sesión nueva.
+`setTrackingEnabled(false)` cierra la [sesión](#sesiones) actual con `reason: 'tracking_disabled'` y suspende todas las salidas (analítica y contacto). Los datos recogidos antes de la baja siguen enviándose, en lugar de descartarse. `setTrackingEnabled(true)` los reanuda, asigna un `user_id` persistente si no había uno guardado y abre una nueva sesión.
+
+Para desactivar por completo la búsqueda de país y ciudad, pon `geolocation: false`. La búsqueda llama a servicios de terceros, así que desactívala si tus condiciones de consentimiento no la cubren.
 
 ---
 
@@ -420,9 +454,9 @@ popups.setTrackingEnabled(true);
 
 En React Native, dos comportamientos automáticos requieren integración explícita del host:
 
-### Seguimiento de navegación
+### Tracking de navegación
 
-Como la History API no está disponible, reporta los cambios de pantalla manualmente después de cada evento de navegación:
+Como la History API no está disponible, reporta los cambios de pantalla manualmente tras cada evento de navegación:
 
 ```ts
 // En el callback onStateChange de React Navigation:
@@ -431,37 +465,26 @@ popups.setScreen(route.name);
 
 ### Ciclo de vida (tiempo de engagement)
 
-Conecta el SDK al ciclo de vida de primer plano/fondo de la app para que el tiempo de engagement se mida correctamente y los eventos se envíen cuando la app pasa a segundo plano:
+El SDK escucha `AppState` por sí mismo (`autoTrack.lifecycle`, activado por defecto desde la **1.19.0**): `active` abre una sesión, `inactive` envía lo pendiente y `background` la cierra. No necesitas llamar a nada. Llamar tú a `onForeground()`, `onInactive()` o `onBackground()` no hace daño, porque nada se envía dos veces.
 
-```ts
-import { AppState } from 'react-native';
-
-AppState.addEventListener('change', (state) => {
-  if (state === 'active') popups.onForeground();
-  else popups.onBackground(); // cierra la sesión y hace flush
-});
-```
-
-:::caution
-Desde la **1.2.0** `onBackground()` **cierra la sesión** (`reason: 'background'`) y `onForeground()` abre una nueva. Llámalo solo en una transición real a segundo plano — en iOS, no lo conectes a `willResignActive`: el estado `inactive` es transitorio (una llamada entrante, el conmutador de apps) y partiría una visita en dos sesiones.
-:::
+Volver a la app en menos de 5 minutos continúa la misma sesión (desde la **1.21.0**). Pasado ese tiempo, empieza una sesión nueva.
 
 :::tip
-El `<DeepdotsProvider>` de `@magicfeedback/popup-sdk/react-native` (y `setupReactNative()` por debajo) cablea por ti el ciclo de vida de `AppState` — pero **no** `setScreen`: la navegación siempre hay que reportarla desde tu navegador. Consulta la [referencia de React Native](/es/popup-web/reference/react-native/) para la configuración completa.
+El `<DeepdotsProvider>` de `@magicfeedback/popup-sdk/react-native` (y `setupReactNative()` por debajo) conecta el ciclo de vida por ti, pero **no** `setScreen`: la navegación siempre debe reportarse desde tu navegador. Consulta la [referencia de React Native](/es/popup-web/reference/react-native/) para la configuración completa.
 :::
 
 ---
 
-## Previsualizar eventos antes de enviar
+## Previsualizar eventos antes de enviarlos
 
-Durante el desarrollo, inspecciona el buffer de eventos actual sin hacer flush:
+Durante el desarrollo, puedes inspeccionar el buffer de eventos sin hacer flush:
 
 ```ts
 const preview = popups.previewAnalytics();
 console.log(preview.events);   // todos los eventos en cola desde el último flush
 ```
 
-Para forzar un flush manualmente (útil para testing):
+Para forzar un envío manual (útil en pruebas):
 
 ```ts
 popups.flushAnalytics();
@@ -469,18 +492,19 @@ popups.flushAnalytics();
 
 ## Garantías de entrega
 
-Los flushes ocurren automáticamente — cada 30 s en primer plano, cuando el buffer llega a 20 eventos, cuando se oculta la pestaña y cuando se cierra la página o la app. Rara vez necesitas llamar a `flushAnalytics()` tú. A partir de **1.1.8** el canal está endurecido para que no se pierda el último lote de una visita — el que lleva el `deepdots_page_view` y el `deepdots_user_engagement` de cierre:
+Los envíos se hacen automáticamente: cada 30 segundos mientras la página o la app está visible, cuando el buffer se llena, cuando la pestaña se oculta y cuando la página o la app se cierra. Casi nunca necesitas llamar tú a `flushAnalytics()`. El canal está diseñado para que el último lote de una visita, el que lleva el `deepdots_page_view` y el `deepdots_user_engagement` de cierre, no se pierda:
 
-- **Sobrevive a la navegación y al cierre** — la petición usa `keepalive`, y el flush final al cerrar la página pasa a `navigator.sendBeacon`. Los navegadores ya no la cancelan a medias.
-- **Reintenta los fallos transitorios** — un error de red o un `5xx` / `408` / `429` devuelve el lote al principio del buffer, en orden cronológico, para reintentarlo en el flush siguiente. Se retienen hasta 200 eventos; por encima se descartan los más antiguos.
-- **Reporta los fallos permanentes** — un `4xx` (por ejemplo un `406` por un Contact desconocido) se loguea con su status y el cuerpo de la respuesta, y el lote se descarta, en lugar de fallar en silencio.
-- **Mantiene un registro por visita** — hasta que el backend devuelve un id de sesión, los lotes se serializan en vez de enviarse en paralelo, así una visita no se parte en dos registros.
+- **Sobrevive a la navegación y al cierre**: cada lote se envía con `fetch`, y el de cierre también con `keepalive`, así el navegador no lo cancela a mitad de camino.
+- **Reintenta los fallos transitorios**: un error de red, un timeout o un `5xx` / `408` / `429` conserva el lote tal como se construyó, con su sesión, y lo reenvía antes del siguiente lote.
+- **Reporta los fallos permanentes**: un `4xx` se registra con su estado y el cuerpo de la respuesta, y el lote se descarta, en lugar de fallar en silencio.
+- **Mantiene un registro por visita**: cada lote lleva el id de sesión generado al abrirse la sesión, así que una respuesta tardía no puede dividir la visita.
+- **React Native**: un lote de cierre que no se pudo enviar se guarda y se envía en el siguiente arranque (los lotes pendientes de más de 24 horas se descartan).
 
 :::note
-Reintentar hace que la entrega sea **at-least-once**: si se pierde una respuesta después de que el backend ya procesara un lote, esos eventos se vuelven a enviar. Un evento se identifica de forma única por usuario + nombre de evento + timestamp — así que si montas reporting sobre los datos crudos de la integración, deduplica por esa terna.
+Reintentar hace que la entrega sea **al menos una vez**: si una respuesta se pierde después de que el backend procesó un lote, esos eventos se envían de nuevo. Un evento se identifica de forma única por usuario + nombre del evento + timestamp, así que si construyes informes sobre los datos crudos de la integración, deduplica por esa terna.
 :::
 
-`flushAnalytics()` acepta un flag `final`, que es el que usa el SDK internamente al cerrar la página. Pásalo solo si estás implementando tu propio camino de cierre — prefiere `sendBeacon` y no espera la respuesta:
+`flushAnalytics()` acepta un flag `final`, que el SDK usa internamente al cerrar la página. Pásalo solo si implementas tu propio camino de cierre. No espera la respuesta:
 
 ```ts
 popups.flushAnalytics({ final: true });

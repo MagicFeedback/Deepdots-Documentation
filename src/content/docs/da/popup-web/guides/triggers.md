@@ -3,7 +3,7 @@ title: Triggers
 description: Alle de måder en popup kan udløses på, med kodeeksempler til hver.
 ---
 
-En **trigger** afgør *hvornår* en popup vises. Triggeren konfigureres af dit team i Deepdots og leveres automatisk til SDK'et — du skriver aldrig trigger-definitioner i kode.
+En **trigger** afgør *hvornår* en popup vises. Triggeren konfigureres af dit team i Deepdots og leveres automatisk til SDK'et, du skriver aldrig trigger-definitioner i kode.
 
 Afhængigt af trigger-typen kan din applikation dog have brug for at gøre noget, for at triggeren faktisk kan udløses: rendere et element med et bestemt id, udsende en forretnings-event osv. Denne side forklarer hver type og viser den **host-side-kode**, der kræves.
 
@@ -11,11 +11,13 @@ Afhængigt af trigger-typen kan din applikation dog have brug for at gøre noget
 
 | Type            | Udløses når…                                                | Semantik for `value`                                |
 | --------------- | ----------------------------------------------------------- | --------------------------------------------------- |
-| `time_on_page`  | Brugeren har været på en side i N sekunder.                 | `number` — **sekunder** på siden                    |
-| `scroll`        | Brugeren har scrollet N% af sidens højde.                   | `number` — procent `0–100`                          |
-| `click`         | Brugeren klikker på et element med et bestemt DOM-id.       | `string` — elementets `id`-attribut                 |
-| `exit`          | Brugeren navigerer væk fra den nuværende rute.              | `number` — **sekunder** forsinkelse på næste rute   |
-| `event`         | Din applikation kalder `popups.triggerEvent(name)`.         | `string` — event-navnet                             |
+| `time_on_page`  | Brugeren har været på en side i N sekunder.                 | `number`, **sekunder** på siden                    |
+| `scroll`        | Brugeren har scrollet N% af sidens højde.                   | `number`, procent `0–100`                          |
+| `click`         | Brugeren klikker på et element med et bestemt DOM-id.       | `string`, elementets `id`-attribut                 |
+| `exit`          | Brugeren navigerer væk fra den nuværende rute.              | Forsinkelse i sekunder, sat i Admin (`delaySeconds`) |
+| `event`         | Din applikation kalder `popups.triggerEvent(name)`.         | `string`, event-navnet                             |
+
+Enhver trigger kan også have en **Delay** (i sekunder), der er sat i Deepdots. Se [Forsinkelse](#forsinkelse).
 
 ---
 
@@ -108,7 +110,7 @@ Sådan fungerer det i praksis:
 4. På `/funktioner` vises popup'en efter den forsinkelse, der er konfigureret i Deepdots.
 
 :::tip
-Dette er det anbefalede mønster til "før du forlader pris-siden"-undersøgelser — det respekterer brugerens hensigt uden at bryde navigationen.
+Dette er det anbefalede mønster til "før du forlader pris-siden"-undersøgelser, det respekterer brugerens hensigt uden at bryde navigationen.
 :::
 
 ---
@@ -167,7 +169,7 @@ async function submitContactForm(data) {
 ```
 
 :::tip
-Event-triggers giver dig mest kontrol. Brug dem til enhver popup, der skal udløses efter et specifikt forretningsresultat — køb, signup, plan-opgradering, gentagen fejlhandling osv.
+Event-triggers giver dig mest kontrol. Brug dem til enhver popup, der skal udløses efter et specifikt forretningsresultat, køb, signup, plan-opgradering, gentagen fejlhandling osv.
 :::
 
 :::caution
@@ -176,17 +178,40 @@ Event-navne matches bogstaveligt. `'CheckoutCompleted'` er **ikke** det samme so
 
 ---
 
+## Forsinkelse
+
+Et popup kan vente, efter dets trigger er udløst. Ventetiden sættes som **Delay (sekunder)** i Deepdots og virker for alle trigger-typer:
+
+- Forsinkelsen tæller fra det øjeblik, triggeren udløses (for `time_on_page` efter tiden på siden).
+- For `exit` er forsinkelsen ventetiden på den næste rute.
+- Hvis den samme trigger udløses igen, mens popuppet venter, startes det ikke forfra og duplikeres ikke.
+- Et ruteskift, eller at appen går til baggrunden i React Native, annullerer et ventende popup.
+- Når forsinkelsen er gået, tjekkes alt igen (segmenter, sprog, cooldowns). Hvis det samme popup er vist i mellemtiden, droppes det.
+- En forsinkelse på 0, eller ingen forsinkelse, viser popuppet med det samme.
+
+Ventende forsinkelser gemmes kun i hukommelsen. Exit-popups, der allerede er i kø, gemmes i `sessionStorage`.
+
+## Kald før popuppene er indlæst
+
+`init()` henter popup-definitionerne asynkront. Et `triggerEvent()`-kald, der sker, før de er kommet, gemmes (op til 20 kald) og evalueres i rækkefølge, når de er indlæst. Hvis indlæsningen mislykkes, kasseres kaldene.
+
+## Kun ét popup ad gangen
+
+SDK'et viser ét popup ad gangen. Hvis et andet popup kommer til sit tidspunkt, mens et er åbent, springes det over uden bivirkninger: det tælles ikke som vist, og dets cooldown starter ikke.
+
+---
+
 ## Flere triggers på samme popup
 
 En popup i Deepdots kan have mere end én trigger. En hvilken som helst af dem udløser popup'en (med forbehold for cooldowns og rute-targeting). For eksempel: en popup kan konfigureres til at udløses efter 30 sekunder **eller** når brugeren udsender `cart_abandoned`, alt efter hvad der sker først.
 
-Du behøver ikke gøre noget særligt i kode — sørg bare for, at din applikation leverer de rette host-signaler (montering af klik-mål-id, kald af `triggerEvent` osv.) for hver trigger-type popup'en bruger.
+Du behøver ikke gøre noget særligt i kode, sørg bare for, at din applikation leverer de rette host-signaler (montering af klik-mål-id, kald af `triggerEvent` osv.) for hver trigger-type popup'en bruger.
 
 ---
 
 ## Udløs en popup fra kode
 
-Hvis du har brug for at udløse en popup fra kode — for eksempel en "Feedback"-knap altid tilgængelig i footeren — konfigurér popup'en i Deepdots med en `event`-trigger og kald `triggerEvent()`:
+Hvis du har brug for at udløse en popup fra kode, for eksempel en "Feedback"-knap altid tilgængelig i footeren, konfigurér popup'en i Deepdots med en `event`-trigger og kald `triggerEvent()`:
 
 ```ts
 popups.triggerEvent('feedback_requested');

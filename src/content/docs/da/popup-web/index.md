@@ -5,9 +5,9 @@ description: Vis Deepdots-undersøgelser som popups i dit produkt uden at bygge 
 
 # Deepdots Popup SDK
 
-**Deepdots Popup SDK** lader dit produkt vise Deepdots-undersøgelser som popups på præcis det rigtige tidspunkt — uden at bygge et særskilt popup-system hver gang du vil bede om feedback.
+**Deepdots Popup SDK** lader dit produkt vise Deepdots-undersøgelser som popups på præcis det rigtige tidspunkt, uden at bygge et særskilt popup-system hver gang du vil bede om feedback.
 
-Du installerer SDK'et, giver det din API-nøgle, og popups, triggers, targeting og cooldowns styres centralt fra Deepdots. Din kode skal kun montere SDK'et én gang og — valgfrit — udsende host-events når noget interessant sker i din forretningslogik.
+Du installerer SDK'et, giver det din API-nøgle, og popups, triggers, targeting og cooldowns styres centralt fra Deepdots. Din kode skal kun montere SDK'et én gang og, valgfrit, udsende host-events når noget interessant sker i din forretningslogik.
 
 ## Hvad det gør
 
@@ -15,7 +15,7 @@ Du installerer SDK'et, giver det din API-nøgle, og popups, triggers, targeting 
 - Udløser dem ud fra tid på siden, scroll-dybde, klik på et element, rute-exit eller en brugerdefineret forretnings-event, som du udsender.
 - Targeter specifikke ruter på dit website.
 - Anvender cooldowns, så den samme bruger ikke afbrydes to gange.
-- Udsender events (`popup_shown`, `popup_clicked`, `survey_completed`), så du kan måle tragten.
+- Udsender events (`popup_shown`, `popup_clicked`, `survey_completed`, `survey_error`), så du kan måle tragten.
 
 ## Hvad du ikke behøver gøre
 
@@ -41,8 +41,8 @@ Du installerer SDK'et, giver det din API-nøgle, og popups, triggers, targeting 
 
 ### Produkt, salg, customer success
 
-- [Hvad er en trigger](/da/popup-web/guides/triggers/) — alle de måder en popup kan udløses på.
-- [Events SDK'et udsender](/da/popup-web/guides/events/) — hvad din analytics vil se.
+- [Hvad er en trigger](/da/popup-web/guides/triggers/), alle de måder en popup kan udløses på.
+- [Events SDK'et udsender](/da/popup-web/guides/events/), hvad din analytics vil se.
 
 ### Teknisk integration
 
@@ -51,3 +51,4 @@ Du installerer SDK'et, giver det din API-nøgle, og popups, triggers, targeting 
 - [Triggers i detaljer](/da/popup-web/guides/triggers/)
 - [API-reference](/da/popup-web/reference/api/)
 - [React](/da/popup-web/reference/react/) · [Angular](/da/popup-web/reference/angular/) · [React Native](/da/popup-web/reference/react-native/)
+- [Changelog](/da/popup-web/reference/changelog/): hvad der er ændret for integratorer, pr. version

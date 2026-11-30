@@ -190,6 +190,8 @@ The SDK also needs these sources in your CSP:
 | Directive | Sources |
 | --- | --- |
 | `connect-src` | `https://api.deepdots.com` (or `https://api-dev.deepdots.com` with `nodeEnv: 'development'`). With `analytics` configured and `geolocation` not disabled, also `https://ipapi.co`, `https://ipwho.is` and `https://ipinfo.io`. |
+| `script-src` | `https://cdn.jsdelivr.net` and `https://unpkg.com`. The survey's JavaScript is loaded from there when a popup uses a survey version that is not bundled. Without them the popup falls back to the bundled survey SDK. |
+| `style-src` | `https://cdn.jsdelivr.net` and `https://unpkg.com` for the same reason, plus your nonce (see above). |
 | `img-src` | The hosts your survey images and logos are served from (`https:` is the simplest). |
 | `font-src` | The host of the custom font, if your popup style sets a font `url`. |
 
@@ -205,6 +207,10 @@ Do not import `DeepdotsPopups` statically and call `init()` from a component con
 
 :::caution
 Create the SDK once, through the service. Calling `init()` from several components would start several instances, each with its own triggers and analytics session.
+:::
+
+:::caution[End-to-end tests]
+Since **1.23.1** the SDK makes no API call from automated browsers (Playwright, Selenium, Puppeteer) on hosts other than dev and test hosts, so your e2e suite gets no popups and no error. Pass `allowAutomatedBrowsers: true` in `provideDeepdots()` for your test builds only. See [API](/popup-web/reference/api/#initconfig).
 :::
 
 :::caution

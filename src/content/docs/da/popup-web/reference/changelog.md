@@ -1,0 +1,137 @@
+---
+title: Changelog
+description: Hvad der er ændret for integratorer i hver udgivelse af Popup Web SDK'et, nyeste først, fra 1.8.2.
+---
+
+De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.23.1**. Udgivelser før 1.8.2 er ikke angivet her.
+
+Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, der ikke kræver handling, er stadig med, så du ved, at adfærden findes.
+
+## 1.23.1 (30. november 2026)
+
+- **Ingen API-kald fra crawlere og automatiserede browsere.** I bots (Googlebot, Bingbot og andre) og i browsere styret af automatisering (`navigator.webdriver`) laver `init()` ingen API-kald på andre værter end dev- og testværter. **Tjek dine end-to-end-tests:** send `allowAutomatedBrowsers: true` i testbuilds. Se [API](/da/popup-web/reference/api/#initconfig).
+
+## 1.23.0 (26. november 2026)
+
+- **Ingen analytics fra localhost som standard.** På `localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0` og `::1` forbliver analytics i dry-run, medmindre du sender `trackLocalhost: true`. Popups påvirkes ikke.
+- **Popupstørrelse og sideblokering.** `style.size` (`small` eller `regular`) og `style.blockPage` (standard `false`). Se [Popup-definition](/da/popup-web/reference/popup-definition/).
+- **Fremdriftsbjælken kan tælle besvarede spørgsmål.** Sæt `progressMode: 'completed'` i surveyens Style. Se [API](/da/popup-web/reference/api/#fremdriftslinje).
+- **Survey-SDK 2.2.47.** En sides hoppregler tjekkes i den rækkefølge, der er sat i Admin, med "Otherwise" sidst.
+- Fejlrapporter springer kendt browserstøj over (meddelelser om `ResizeObserver loop`). Netværks- og lagerfejl rapporteres som ikke-fatale advarsler.
+- Rettet: popup-udelukkelser på e-mail, domæne eller attribut på en brugers første side. Når kontaktattributter er nye eller ændrede, venter popup-anmodningen op til 1,5 sekunder på, at kontakten gemmes.
+
+## 1.22.1 (19. november 2026)
+
+- Standardteksten "Thank you" er læselig på et mørkt surveykort.
+
+## 1.22.0 (18. november 2026)
+
+- **Lys og mørk tilstand fra din app.** `init({ appearance: 'system' | 'light' | 'dark' })`, `setAppearance()` og `getAppearance()`. Uden det ændres intet. Se [Lys og mørk tilstand](/da/popup-web/guides/dark-mode/).
+- En mørk survey-Style gør popup-teksten lys, uden kodeændring.
+- Survey-SDK 2.2.44, med surveyens mørke palet.
+
+## 1.21.1 (18. november 2026)
+
+- **React Native:** import af SDK'et går ikke længere ned i appen på nyere Hermes (Expo SDK 58, React Native 0.88).
+
+## 1.21.0 (13. november 2026)
+
+- **React Native:** hvis appen åbnes igen inden for 5 minutter, fortsætter samme session. At forlade appen for at logge ind et andet sted tæller derfor ikke som to sessioner. Forvent færre og længere sessioner efter opgraderingen.
+- **Web:** at lukke en fane, der har været skjult længe, genåbner ikke længere en session, som backenden allerede har lukket.
+
+## 1.20.0 (11. november 2026)
+
+- **React Native:** promise-afvisninger uden `catch` indsamles under Hermes. Slå automatisk fejlindsamling fra med `autoTrack: { errors: false }`.
+- **Login kobler den anonyme besøgende til brugeren.** Et login efter en anonym start tæller som én person, ikke to, og popup-historikken bevares.
+- Katalanske popup-tekster.
+
+## 1.19.0 (6. november 2026)
+
+- **Popups følger surveyversionen, der er tildelt i Admin**, med det tilhørende survey-SDK, når dette popup-SDK understøtter det. Se [Survey version compatibility](/da/popup-web/reference/survey-compatibility/).
+- Popuppens egne tekster er oversat til de 24 officielle EU-sprog, ud over de tidligere.
+- Hvert popup-svar og hvert analytics-batch identificerer SDK'et og dets version.
+- En survey med en skrivefejl i e-mailen viser en besked om ugyldig e-mailadresse.
+- **Forsinkelsen respekteres for alle triggers.** Delay, der er sat i Deepdots, gælder for `event`, `click`, `scroll`, `time_on_page` og `exit`. Før blev den ignoreret for de fleste.
+- **React Native:** livscyklussen er automatisk (`autoTrack.lifecycle`, slået til som standard). På iOS holder et lille native modul det afsluttende analytics-kald i live, når appen går til baggrunden. Kør `pod install` efter opdatering.
+- Indstillingen `backgroundTask` erstatter dette modul.
+
+## 1.18.0 (30. oktober 2026)
+
+- **Ny hændelse `survey_error`**, der udsendes, når en side i surveyen ikke kan sendes. Den sendes også til analytics som `deepdots_survey_error`. Se [Events](/da/popup-web/guides/events/#survey_error).
+- En side, som API'et ikke gemte, viser fejlteksten for gemning i stedet for teksten for et påkrævet spørgsmål.
+
+## 1.17.2 (29. oktober 2026)
+
+- Et popup, der ikke tegnes, tælles ikke længere som vist, og dets cooldown starter ikke.
+- Et popup i et hjørne blokerer ikke længere siden under det.
+- SDK'et kommer sig, hvis popup-rendereren ikke kan hentes, og prøver igen ved næste trigger.
+
+## 1.17.0 (26. oktober 2026)
+
+- Analytics-session-id'et oprettes af SDK'et, når sessionen åbnes, så et tabt svar ikke længere deler et besøg i to.
+- Et batch, der fejler, forsøges igen i sin egen session.
+- **React Native:** et afsluttende batch, der ikke kunne sendes, gendannes ved næste start.
+- Fangst af fejl starter, når samtykke gives efter `init()`, og i apps, der kalder `init()` direkte.
+
+## 1.16.1 og 1.16.0 (23. oktober 2026)
+
+- `setContactAttributes()` forsøger igen efter et mislykket kald og giver `false`, når afsendelsen fejler.
+- Kontaktattributter sendes for hver bruger på en delt enhed.
+- En survey, der ikke kan indlæses, viser beskeden om, at surveyen ikke kunne indlæses, med en knap til at annullere, i stedet for en tom formular med en send-knap.
+
+## 1.15.0 (21. oktober 2026)
+
+- **Indstillingen `cspNonce`** til sider med en streng Content-Security-Policy. Se [Angular](/da/popup-web/reference/angular/#content-security-policy).
+- Der oprettes kun én popup-container på siden.
+
+## 1.14.0 (20. oktober 2026)
+
+- Survey-SDK 2.2.33: opfølgningsspørgsmål bruger surveyens tidligere svar. Din integration ændres ikke.
+
+## 1.13.0 (16. oktober 2026)
+
+- Heartbeat-hændelser bærer den skærm, brugeren er på, så den sidste skærm i et besøg ikke går tabt.
+
+## 1.12.0 (15. oktober 2026)
+
+- `deepdots_session_start` har en parameter `reason`. Se [Analytics → Sessioner](/da/popup-web/guides/analytics/#sessioner).
+
+## 1.11.0 (13. oktober 2026)
+
+- **`popup_clicked` registrerer kun brugerinteraktion.** SDK'et udsender det ikke længere ved indlæsning af surveyen, ved start af afsendelse, ved valideringsfejl eller ved afsendelsesfejl. Ét tryk på Back udsender ét `back`. Opdater lyttere, der afhang af de gamle `loaded`- eller fejlhandlinger.
+- **Genindlæsning afbryder ikke analytics-sessionen.** Ved genindlæsning eller fuld sidenavigation suspenderes sessionen, og samme besøg fortsætter, hvis du er tilbage inden for ét minut.
+- Hændelser, der udløses før popups er indlæst, gemmes og evalueres, når de er kommet.
+- Fokus flyttes til et tekstfelt, når det er det første spørgsmål på en side.
+- **React Native:** indlæsning af en survey tæller ikke længere som interaktion.
+
+## 1.10.0 (8. oktober 2026)
+
+- **Surveys på flere sprog.** Sproget, der er resolved i `init()`, sendes til surveyen, og popuppens tekster følger det sprog, surveyen melder tilbage.
+
+## 1.9.0 (6. oktober 2026)
+
+- `getFeedbackSessionId()` og `init({ onFeedbackSession })` kobler din backend til det feedback, en session bliver til. Se [Analytics](/da/popup-web/guides/analytics/#forbind-din-backend-til-en-session).
+- Svar, der kommer efter at en session er lukket, genåbner den ikke længere.
+- Surveyens valgmuligheder virker ikke længere valgt på touchskærme, før brugeren har trykket på dem.
+
+## 1.8.5 (30. september 2026)
+
+- `deepdots_page_view` bærer den rigtige `path` ved siden af den normaliserede `screen`.
+- At gå fra ét element til et andet på samme skærm tæller som en ny sidevisning.
+
+## 1.8.4 (30. september 2026)
+
+- Analytics-logningen i dry-run vises kun med `debug: true`.
+
+## 1.8.3 (29. september 2026)
+
+- En synlig fane sender sin aktivitet mindst hvert 5. minut, så sessioner ikke lukkes som opgivet, mens brugeren læser.
+- En fane, der har været skjult i 30 minutter eller mere, starter en ny session, når den kommer tilbage.
+- Ny indstilling `geolocation`. Opslag af land og by kører kun, når resultatet sendes, og højst én gang pr. SDK-instans.
+
+## 1.8.2 (25. september 2026)
+
+- **Analytics-sessioner lukkes pålideligt.** Batches sendes med `fetch`, og det afsluttende batch også med `keepalive`. Før kunne sessioner, der sluttede ved lukning af fanen, gå tabt.
+- At vende tilbage til en side fra browserens tilbage/frem-cache genoptager sporingen.
+- Flere faner overskriver ikke længere hinandens popup-historik.
+- `FeedbackSinkOptions.sendBeaconImpl` ignoreres og beholdes kun for typekompatibilitet.

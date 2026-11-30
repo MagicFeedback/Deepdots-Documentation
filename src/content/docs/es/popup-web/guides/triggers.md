@@ -3,7 +3,7 @@ title: Triggers
 description: Todas las formas en que un popup puede dispararse, con ejemplos de código para cada una.
 ---
 
-Un **trigger** decide *cuándo* aparece un popup. El trigger lo configura tu equipo en Deepdots y se entrega al SDK automáticamente — nunca escribes definiciones de trigger en código.
+Un **trigger** decide *cuándo* aparece un popup. El trigger lo configura tu equipo en Deepdots y se entrega al SDK automáticamente, nunca escribes definiciones de trigger en código.
 
 Sin embargo, según el tipo de trigger, tu aplicación puede tener que hacer algo para que pueda dispararse: renderizar un elemento con un id concreto, emitir un evento de negocio, etc. Esta página explica cada tipo y muestra el **código del lado del host** necesario.
 
@@ -11,11 +11,13 @@ Sin embargo, según el tipo de trigger, tu aplicación puede tener que hacer alg
 
 | Tipo            | Se dispara cuando…                                       | Semántica de `value`                                |
 | --------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `time_on_page`  | El usuario lleva N segundos en la página.                | `number` — **segundos** en página                   |
-| `scroll`        | El usuario ha scrolleado el N% del alto de la página.    | `number` — porcentaje `0–100`                       |
-| `click`         | El usuario hace click en un elemento con un id concreto. | `string` — el atributo `id` del elemento            |
-| `exit`          | El usuario navega fuera de la ruta actual.               | `number` — **segundos** de retraso en la ruta siguiente |
-| `event`         | Tu aplicación llama a `popups.triggerEvent(name)`.       | `string` — el nombre del evento                     |
+| `time_on_page`  | El usuario lleva N segundos en la página.                | `number`, **segundos** en página                   |
+| `scroll`        | El usuario ha scrolleado el N% del alto de la página.    | `number`, porcentaje `0–100`                       |
+| `click`         | El usuario hace click en un elemento con un id concreto. | `string`, el atributo `id` del elemento            |
+| `exit`          | El usuario navega fuera de la ruta actual.               | Retardo en segundos, configurado en el Admin (`delaySeconds`) |
+| `event`         | Tu aplicación llama a `popups.triggerEvent(name)`.       | `string`, el nombre del evento                     |
+
+Cualquier trigger puede tener además un **Delay** (en segundos) configurado en Deepdots. Consulta [Retardo](#retardo).
 
 ---
 
@@ -108,7 +110,7 @@ Cómo funciona en la práctica:
 4. En `/funcionalidades`, tras el retraso configurado en Deepdots, aparece el popup.
 
 :::tip
-Es el patrón recomendado para encuestas "antes de salir de precios" — respeta la intención del usuario sin romper su navegación.
+Es el patrón recomendado para encuestas "antes de salir de precios", respeta la intención del usuario sin romper su navegación.
 :::
 
 ---
@@ -176,17 +178,40 @@ Los nombres de evento se comparan literalmente. `'CheckoutCompleted'` **no** es 
 
 ---
 
+## Retardo
+
+Un popup puede esperar después de que se dispare su trigger. La espera se configura como **Delay (segundos)** en Deepdots y funciona con todos los tipos de trigger:
+
+- El retardo empieza a contar desde el momento en que se dispara el trigger (en `time_on_page`, tras el tiempo en la página).
+- En `exit`, el retardo es la espera en la ruta siguiente.
+- Volver a disparar el mismo trigger mientras el popup espera no lo reinicia ni lo duplica.
+- Un cambio de ruta, o que la app pase a segundo plano en React Native, cancela un popup pendiente.
+- Cuando termina el retardo, el SDK vuelve a comprobarlo todo (segmentación, idioma, cooldowns). Si el mismo popup ya se mostró entretanto, se descarta.
+- Un retardo de 0, o sin retardo, muestra el popup al instante.
+
+Los retardos pendientes solo se guardan en memoria. Los popups de salida ya en cola se guardan en `sessionStorage`.
+
+## Llamadas antes de cargar los popups
+
+`init()` carga las definiciones de popup de forma asíncrona. Una llamada a `triggerEvent()` hecha antes de que lleguen se conserva (hasta 20 llamadas) y se evalúa en orden cuando se cargan. Si la carga falla, esas llamadas se descartan.
+
+## Solo un popup a la vez
+
+El SDK muestra un popup a la vez. Si otro popup llega a su momento mientras hay uno abierto, se omite sin efectos secundarios: no cuenta como mostrado y su cooldown no empieza.
+
+---
+
 ## Varios triggers en el mismo popup
 
 Un popup en Deepdots puede tener más de un trigger. Cualquiera de ellos al dispararse mostrará el popup (sujeto a cooldowns y a segmentación por ruta). Por ejemplo: un popup puede estar configurado para dispararse tras 30 segundos **o** cuando el usuario emita `cart_abandoned`, lo que ocurra antes.
 
-No tienes que hacer nada especial en código — solo asegúrate de que tu aplicación aporta las señales del host (montar el id del elemento clicable, llamar a `triggerEvent`, etc.) para cada tipo de trigger que use el popup.
+No tienes que hacer nada especial en código, solo asegúrate de que tu aplicación aporta las señales del host (montar el id del elemento clicable, llamar a `triggerEvent`, etc.) para cada tipo de trigger que use el popup.
 
 ---
 
 ## Disparar un popup desde código
 
-Si necesitas disparar un popup desde código — por ejemplo, un botón "Feedback" siempre disponible en el footer — configura el popup en Deepdots con un trigger de tipo `event` y llama a `triggerEvent()`:
+Si necesitas disparar un popup desde código, por ejemplo, un botón "Feedback" siempre disponible en el footer, configura el popup en Deepdots con un trigger de tipo `event` y llama a `triggerEvent()`:
 
 ```ts
 popups.triggerEvent('feedback_requested');
