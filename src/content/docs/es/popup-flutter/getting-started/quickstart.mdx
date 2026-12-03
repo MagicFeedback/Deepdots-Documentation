@@ -7,6 +7,10 @@ sidebar:
 
 Los popups se configuran en Deepdots y se descargan en tiempo de ejecución. Para ver uno en tu app solo necesitas un `publicKey` válido, el plugin inicializado y tus pantallas reportadas al SDK.
 
+:::note[Una sola app key llega a Flutter]
+Los SDK web y nativo ya aceptan una única app `key` (la **SDK key** de los ajustes de tu app en Deepdots) para popups, analítica y contactos. El plugin de Flutter recibirá `key` en su próxima versión. Hasta entonces, sigue usando `publicKey` y, para la analítica, `analyticsPublicKey` con `analyticsIntegration`, como se muestra en esta página. Seguirán funcionando después de la versión.
+:::
+
 ## 1. Inicializa el plugin
 
 Llama a `DeepdotsPopups.init()` una sola vez, antes de `runApp()`, y añade `DeepdotsNavigatorObserver` a tu app:
