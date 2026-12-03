@@ -3,9 +3,25 @@ title: Changelog
 description: What changed for integrators in each release of the Popup Web SDK, newest first, from 1.8.2.
 ---
 
-The changes that affect how you integrate or what your team sees. Current release: **1.23.1**. Releases before 1.8.2 are not listed here.
+The changes that affect how you integrate or what your team sees. Current release: **1.25.0**. Releases before 1.8.2 are not listed here.
 
 Each entry names the setting or behavior to check. Entries that need no action are still listed, so you know the behavior is there.
+
+## 1.25.0 (3 December 2026)
+
+- **One app key: `init({ key })`.** The SDK key from your app's settings in Deepdots replaces `apiKey` and `analytics: { publicKey, integration }`: one key for popups, analytics and contacts. The old keys keep working and win when passed, so remove them when you switch. See [Quickstart](/popup-web/getting-started/quickstart/#moving-from-the-old-keys).
+- **React Native: pass `mmkv` and `deviceInfo` to `DeepdotsProvider`.** The Provider no longer loads these modules by itself, which crashed Release builds at startup on Expo 58 / React Native 0.88. **Check your Provider:** without the `mmkv` prop, state is kept in memory only. See [React Native](/popup-web/reference/react-native/#quick-start).
+- A popup answered after `setUserId()` (login after `init()`) now counts its impression and starts the cooldown. `setUserId()` fetches the popups again for the new user.
+
+## 1.24.1 (1 December 2026)
+
+- React Native: a screen's `page_view` carries the mini-service that was active when the screen was entered.
+
+## 1.24.0 (30 November 2026)
+
+- **Survey shown and completed in analytics.** With analytics on, a shown popup sends `deepdots_survey_shown` and a finished survey sends `deepdots_survey_completed`, both with `survey_id` and `popup_id`.
+- React Native with `react-native-mmkv` v4: the crash queue and pending analytics are cleared after they are sent.
+- The `storage` you pass must be synchronous and write to disk at once (MMKV). An AsyncStorage adapter loses fatal crashes.
 
 ## 1.23.1 (30 November 2026)
 

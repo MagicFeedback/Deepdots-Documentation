@@ -23,7 +23,8 @@ Native 0.7.10 was tagged but never published. Update native apps from 0.7.9 stra
 
 | Popup SDK | Bundled survey SDK | Supported survey SDKs | Survey versions it follows |
 |---|---|---|---|
-| Native 0.7.14 (Android, iOS) | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
+| Native 0.7.15 and 0.8.0 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
+| Native 0.7.14 | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
 | Native 0.7.13 | 2.2.44 | 2.2.38 to 2.2.44 | 3.4.1, 3.6.0 |
 | Native 0.7.11 and 0.7.12 | 2.2.39 | 2.2.38, 2.2.39 | 3.4.1, 3.6.0 |
 | Native 0.7.9 and earlier | 2.2.31 (0.7.9) | Fixed | None: always the bundled survey SDK |
