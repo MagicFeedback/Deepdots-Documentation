@@ -9,7 +9,7 @@ Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, de
 
 ## 1.25.0 (3. december 2026)
 
-- **Én app-nøgle: `init({ key })`.** SDK-nøglen fra appens indstillinger i Deepdots erstatter `apiKey` og `analytics: { publicKey, integration }`: én nøgle til popups, analytics og kontakter. De gamle nøgler virker stadig og vinder, når de sendes, så fjern dem, når du skifter. Se [Quickstart](/da/popup-web/getting-started/quickstart/#flyt-fra-de-gamle-nøgler).
+- **Én app-nøgle: `init({ key })`.** **SDK key** fra appens indstillinger i Deepdots erstatter `apiKey` og `analytics: { publicKey, integration }`: én nøgle til popups, analytics og kontakter. De gamle nøgler virker stadig og vinder, når de sendes, så fjern dem, når du skifter. Se [Quickstart](/da/popup-web/getting-started/quickstart/#flyt-fra-de-gamle-nøgler).
 - **React Native: send `mmkv` og `deviceInfo` til `DeepdotsProvider`.** Provideren henter ikke længere disse moduler selv, hvilket fik Release-builds til at gå ned ved opstart på Expo 58 / React Native 0.88. **Tjek din Provider:** uden `mmkv`-proppen holdes tilstanden kun i hukommelsen. Se [React Native](/da/popup-web/reference/react-native/#kom-hurtigt-i-gang).
 - En popup, der besvares efter `setUserId()` (login efter `init()`), tæller nu sit visningsindtryk og starter cooldown. `setUserId()` henter popups igen for den nye bruger.
 
