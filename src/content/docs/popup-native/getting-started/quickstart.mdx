@@ -5,7 +5,13 @@ description: Initialize the SDK, set a path, and let Deepdots start evaluating p
 
 # Quickstart
 
-Popup definitions always come from the backend, so the fastest way to validate the SDK is to initialize it with a valid `publicKey` and let it fetch your popups at runtime. The demo apps already use that flow.
+Popup definitions always come from the backend, so the fastest way to validate the SDK is to initialize it with your app key and let it fetch your popups at runtime.
+
+## Before you start: get your app key
+
+In Deepdots, open **Integrations**, open your app and open its settings. Copy the **SDK key** shown under Install. This one key sends analytics, loads the app's popups and links signed-in users as contacts.
+
+`key` needs SDK **0.8.0** or later (see [Installation](/popup-native/getting-started/installation/)). Older versions only accept the [old keys](#moving-from-the-old-keys).
 
 ## 1. Initialize the SDK
 
@@ -15,9 +21,7 @@ Popup definitions always come from the backend, so the fastest way to validate t
 val options = InitOptions(
     debug = true,                              // SDK logs only — does NOT change the backend
     environment = Environment.Development,     // omit (or use Environment.Production) to hit prod
-    popupOptions = PopupOptions(
-        publicKey = "<your-public-key>"
-    ),
+    key = "<your-app-key>",                    // the SDK key from your app's settings
     autoLaunch = true,
     provideLang = { "en" },
     metadata = mapOf("userId" to "demo-user")
@@ -49,7 +53,7 @@ back to English. Arabic surveys mirror the popup layout right to left. Labels se
 
 ### iOS
 
-Swift does not see Kotlin default values, so every parameter of `InitOptions` and `PopupOptions` has to be passed, in this order. Use `nil` for the ones you do not need:
+Swift does not see Kotlin default values, so every parameter of `InitOptions` and `PopupOptions` has to be passed, in this order. Use `nil` for the ones you do not need. `key` is the last one:
 
 ```swift
 let options = InitOptions(
@@ -58,7 +62,7 @@ let options = InitOptions(
     mode: nil,                                 // ignored: popups always come from Deepdots
     popupOptions: PopupOptions(
         id: nil,
-        publicKey: "<your-public-key>",
+        publicKey: nil,                        // old key: not needed with `key`
         popups: nil,                           // ignored: popups always come from Deepdots
         companyId: nil
     ),
@@ -66,12 +70,15 @@ let options = InitOptions(
     autoLaunch: true,
     storage: nil,                              // nil = persistent default (UserDefaults)
     trackingEnabled: true,                     // false to wait for consent
-    analytics: nil,                            // AnalyticsKeys(...) to send analytics
+    analytics: nil,                            // old keys: not needed with `key`
+    onFeedbackSession: nil,
     geolocation: true,
     contactAttributes: nil,
     renderChrome: true,
     showProgressBar: nil,                      // nil = follow the survey configuration
-    metadata: ["userId": "demo-user"]
+    metadata: ["userId": "demo-user"],
+    appearance: nil,                           // nil = follow the survey Style colours
+    key: "<your-app-key>"                      // the SDK key from your app's settings
 )
 
 let instance = DeepdotsSDK.DeepdotsPopups()
@@ -123,9 +130,55 @@ sdk.show(
 )
 ```
 
+## 6. Tell Deepdots who the user is (optional)
+
+There are three kinds of user information. Use only what you need.
+
+| What | How | What it does |
+| --- | --- | --- |
+| User id | `metadata = mapOf("userId" to "...")` in `InitOptions`, or `setUserId(id)` at login. `setUserId()` with no id at logout. | Links the person's sessions across devices and makes them a contact of the app. Without it the SDK uses an anonymous id per device. |
+| Contact fields | `contactAttributes` in `InitOptions`, or `setContactAttributes(attributes)` (a `suspend` function). Needs a user id. | Fills the user's contact in Deepdots. `name`, `lastname`, `email`, `phone`, `address`, `city`, `state` and `postalCode` go to the contact's own fields; any other key becomes a custom field. Kept on the Deepdots side, so popups can target or exclude by them. |
+| Analytics attributes | `setUserAttributes(attributes)` after `initialize`. | Dimensions to split your analytics by, like plan or sector. Held in memory only: set them again after every start and after `setUserId()`. |
+
+```kotlin
+val sdk = DeepdotsPopups()
+sdk.initialize(InitOptions(
+    key = "<your-app-key>",
+    metadata = mapOf("userId" to "customer-123"),
+    contactAttributes = mapOf("email" to "ana@example.com", "name" to "Ana", "plan" to "premium"),
+))
+sdk.setUserAttributes(mapOf("plan" to "premium", "sector" to "retail"))
+
+// Later, on login and logout
+sdk.setUserId("customer-123")
+sdk.setUserId()
+
+// Contact fields after startup (inside a coroutine)
+lifecycleScope.launch { sdk.setContactAttributes(mapOf("phone" to "+45 12345678")) }
+```
+
+See [Analytics](/popup-native/guides/analytics/#setuseriduserid) for sessions on login and logout, and [Contact record](/popup-native/guides/analytics/#contact-record) for the contact rules. Send personal data only when your privacy policy and the user's consent allow it. `setTrackingEnabled(false)` stops all sending.
+
+## Moving from the old keys
+
+Before 0.8.0 the SDK took two sets of keys: `popupOptions = PopupOptions(publicKey = ...)` for popups and contacts, and `analytics = AnalyticsKeys(publicKey = ..., integration = ...)` for analytics. They keep working, so you don't have to change anything.
+
+When you switch to `key`, **remove `PopupOptions.publicKey` and `AnalyticsKeys`**. If you leave them in, each old key wins over `key` for its part, and the app keeps using its old setup.
+
+```kotlin
+// Before
+InitOptions(
+    popupOptions = PopupOptions(publicKey = "<your-public-key>"),
+    analytics = AnalyticsKeys(publicKey = "<your-analytics-public-key>", integration = "<your-integration-id>"),
+)
+
+// After
+InitOptions(key = "<your-app-key>")
+```
+
 ## What to validate first
 
-- The `publicKey` is valid
+- The app `key` is valid (and no old keys are left in)
 - The host app updates `setPath(...)` as screens change
 - The host app calls `onScroll`, `triggerEvent`, or other trigger helpers when relevant
 - Event listeners are wired so the team can confirm popup lifecycle behavior

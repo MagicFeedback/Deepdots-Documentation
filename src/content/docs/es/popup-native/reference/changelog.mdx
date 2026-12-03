@@ -1,0 +1,14 @@
+---
+title: Registro de cambios
+description: Qué ha cambiado para quien integra el SDK nativo de popups en cada versión, de la más reciente a la más antigua, desde la 0.8.0.
+---
+
+Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **0.8.0**. Las versiones anteriores a la 0.8.0 no aparecen aquí.
+
+## 0.8.0 (3 de diciembre de 2026)
+
+- **Una sola app key: `InitOptions(key = ...)`.** La SDK key de los ajustes de tu app en Deepdots sustituye a `PopupOptions.publicKey` y a `AnalyticsKeys`: una clave para popups, analítica y contactos. Las claves antiguas siguen funcionando y ganan si las pasas, así que elimínalas al cambiar. Las apps en Swift que pasan la lista antigua de parámetros siguen compilando; para usar `key`, pásala como último parámetro. Consulta [Quickstart](/es/popup-native/getting-started/quickstart/#cambiar-desde-las-claves-antiguas).
+- **Encuesta mostrada y completada en la analítica.** Con la analítica activa, un popup mostrado envía `deepdots_survey_shown` y una encuesta terminada envía `deepdots_survey_completed`, ambos con `survey_id` y `popup_id`.
+- Un popup respondido tras `setUserId()` (login después de `initialize`) ahora cuenta su impresión y empieza el cooldown. `setUserId()` vuelve a pedir los popups para el nuevo usuario.
+- El `page_view` de una pantalla incluye el mini-servicio que estaba activo al entrar en ella.
+- SDK de encuestas: incluye la 2.2.48 y sigue las versiones de encuesta 3.4.1, 3.6.0, 3.12.2 y 3.14.2.

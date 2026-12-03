@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
 :::caution[Use 1.21.1 or later]
-Version 1.20.0 crashes the app at import on recent Hermes (Expo SDK 58, React Native 0.88). Use **1.21.1** or later, and install the current release with `npm install @magicfeedback/popup-sdk@^1.23.1`.
+Version 1.20.0 crashes the app at import on recent Hermes (Expo SDK 58, React Native 0.88). Use **1.21.1** or later, and install the current release with `npm install @magicfeedback/popup-sdk@^1.25.0`.
 :::
 
 Supported versions: React Native 0.70 and later, `react-native-webview` 11 and later, `react-native-mmkv` 2 and later, and `react-native-device-info` 10 and later.
@@ -37,7 +37,7 @@ The package also ships a small iOS module that asks iOS for background time whil
 | `react-native-mmkv` | Recommended | Persists the `user_id` across app restarts (returning users) |
 | `react-native-device-info` | Recommended | Device type, OS version, model, app version (Technology metrics) |
 
-All of them are declared as **optional peer dependencies**: the SDK detects what is installed at runtime and degrades gracefully. Without MMKV the `user_id` lives in memory only and a fresh one is generated on every launch; without `react-native-device-info` the device context is omitted.
+All of them are declared as **optional peer dependencies**. Pass MMKV and device info to the Provider as props (see the quick start below). Without MMKV the `user_id` lives in memory only and a fresh one is generated on every launch; without `react-native-device-info` the device context is omitted.
 
 :::tip
 On recent React Native versions (React 19) `npm install` may report peer conflicts for the optional packages. Install them with `--legacy-peer-deps`.
@@ -47,22 +47,21 @@ On recent React Native versions (React 19) `npm install` may report peer conflic
 
 ```tsx
 // App.tsx
+import * as MMKV from 'react-native-mmkv';            // v2, v3 or v4
+import DeviceInfo from 'react-native-device-info';
 import { DeepdotsProvider } from '@magicfeedback/popup-sdk/react-native';
 
 export default function App() {
   return (
     <DeepdotsProvider
       config={{
-        apiKey: 'YOUR_PUBLIC_API_KEY',
+        key: 'YOUR_APP_KEY',          // the SDK key from your app's settings in Deepdots
         nodeEnv: __DEV__ ? 'development' : 'production',
         userId: 'customer-123',
         appVersion: '1.4.0',
-        // Omit `analytics` to stay in dry-run mode (nothing sent; events logged with `debug: true`).
-        analytics: {
-          publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
-          integration: 'YOUR_INTEGRATION_ID',
-        },
       }}
+      mmkv={MMKV}
+      deviceInfo={DeviceInfo}
     >
       <YourNavigation />
     </DeepdotsProvider>
@@ -70,14 +69,22 @@ export default function App() {
 }
 ```
 
+`key` is your app key: in Deepdots, open **Integrations**, open your app, open its settings and copy the **SDK key**. It sends analytics, loads the app's popups and links signed-in users as contacts. It needs **1.25.0** or later. Older versions take `apiKey` plus `analytics: { publicKey, integration }`. Those still work, and if you pass them they win over `key`, so remove them when you switch.
+
+For the user id, contact fields and analytics attributes, see [Quickstart → Tell Deepdots who the user is](/popup-web/getting-started/quickstart/#4-optional-tell-deepdots-who-the-user-is). They work the same in React Native.
+
+:::caution[Pass `mmkv` and `deviceInfo` (1.25.0)]
+Since 1.25.0 the Provider no longer loads `react-native-mmkv` and `react-native-device-info` by itself: Metro cannot resolve a module by name at runtime, and that crashed Release builds at startup. Pass them as props. `mmkv` takes the module (the SDK creates its own `deepdots-sdk` instance) or an instance you created. Without `mmkv` the SDK keeps its state in memory: the user id, pending analytics and fatal crashes are lost when the app closes. Without `deviceInfo` analytics carry no device data.
+:::
+
 `config` accepts the same object as [`init(config)`](/popup-web/reference/api/#initconfig), the Provider fills in the React Native specific fields (`storage`, `device`, `platform`) for you.
 
 ### What the Provider wires automatically
 
 | Concern | How |
 | --- | --- |
-| Persistent identity | MMKV instance (`id: 'deepdots-sdk'`) when `react-native-mmkv` is installed |
-| Device info | `react-native-device-info` when installed |
+| Persistent identity | MMKV from the `mmkv` prop (its own `deepdots-sdk` instance when you pass the module) |
+| Device info | `react-native-device-info` from the `deviceInfo` prop |
 | Platform | `Platform.OS` → `'ios'` / `'android'` in the analytics context |
 | Session and engagement | `AppState`: `active` opens a session, `inactive` sends what is pending, `background` closes it. A return within 5 minutes continues the same session. Set `autoTrack: { lifecycle: false }` to turn this off |
 | Crash capture | `global.ErrorUtils` and promise rejections without `catch` (under Hermes) → unhandled JS errors as `deepdots_app_crash`. Set `autoTrack: { errors: false }` to turn this off |
@@ -137,7 +144,7 @@ A popup restricted to certain languages (`segments.lang`) is evaluated against t
 If you want to control targeting explicitly instead of relying on detection, recommended when your app has its own i18n, pass the language in the config:
 
 ```tsx
-<DeepdotsProvider config={{ apiKey: 'YOUR_PUBLIC_API_KEY', language: 'es-ES' }}>
+<DeepdotsProvider config={{ key: 'YOUR_APP_KEY', language: 'es-ES' }}>
 ```
 
 :::caution
@@ -210,7 +217,7 @@ export function DeepdotsHost({ children }: { children: React.ReactNode }) {
     // and wires AppState → onForeground/onBackground. Returns a cleanup fn.
     return setupReactNative(
       sdk,
-      { apiKey: 'YOUR_PUBLIC_API_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
+      { key: 'YOUR_APP_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
       {
         mmkv: new MMKV({ id: 'deepdots-sdk' }),
         deviceInfo: DeviceInfo,
@@ -265,7 +272,7 @@ From **1.4.0**, when you mount your own decorated container (a `Modal`, bottom s
 ```tsx
 setupReactNative(
   sdk,
-  { apiKey: 'YOUR_PUBLIC_API_KEY', renderChrome: false },
+  { key: 'YOUR_APP_KEY', renderChrome: false },
   { /* deps */ },
 );
 ```

@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
 :::caution[Usa la 1.21.1 o posterior]
-La versión 1.20.0 hace que la app se caiga al importar el SDK en versiones recientes de Hermes (Expo SDK 58, React Native 0.88). Usa la **1.21.1** o posterior, e instala la versión actual con `npm install @magicfeedback/popup-sdk@^1.23.1`.
+La versión 1.20.0 hace que la app se caiga al importar el SDK en versiones recientes de Hermes (Expo SDK 58, React Native 0.88). Usa la **1.21.1** o posterior, e instala la versión actual con `npm install @magicfeedback/popup-sdk@^1.25.0`.
 :::
 
 Versiones soportadas: React Native 0.70 o posterior, `react-native-webview` 11 o posterior, `react-native-mmkv` 2 o posterior, y `react-native-device-info` 10 o posterior.
@@ -37,7 +37,7 @@ El paquete también incluye un pequeño módulo para iOS que pide tiempo de segu
 | `react-native-mmkv` | Recomendado | Persiste el `user_id` entre reinicios de la app (usuarios recurrentes) |
 | `react-native-device-info` | Recomendado | Tipo de dispositivo, versión del SO, modelo, versión de la app (métricas técnicas) |
 
-Todos ellos son **peer dependencies opcionales**: el SDK detecta en tiempo de ejecución lo que está instalado y se degrada sin problemas. Sin MMKV, el `user_id` vive solo en memoria y se genera uno nuevo en cada arranque; sin `react-native-device-info`, el contexto del dispositivo se omite.
+Todos ellos son **peer dependencies opcionales**. Pasa MMKV y la información del dispositivo al Provider como props (ver el inicio rápido más abajo). Sin MMKV, el `user_id` vive solo en memoria y se genera uno nuevo en cada arranque; sin `react-native-device-info`, el contexto del dispositivo se omite.
 
 :::tip
 En versiones recientes de React Native (React 19), `npm install` puede avisar de conflictos de peer dependencies con los paquetes opcionales. Instálalos con `--legacy-peer-deps`.
@@ -47,22 +47,21 @@ En versiones recientes de React Native (React 19), `npm install` puede avisar de
 
 ```tsx
 // App.tsx
+import * as MMKV from 'react-native-mmkv';            // v2, v3 or v4
+import DeviceInfo from 'react-native-device-info';
 import { DeepdotsProvider } from '@magicfeedback/popup-sdk/react-native';
 
 export default function App() {
   return (
     <DeepdotsProvider
       config={{
-        apiKey: 'YOUR_PUBLIC_API_KEY',
+        key: 'YOUR_APP_KEY',          // the SDK key from your app's settings in Deepdots
         nodeEnv: __DEV__ ? 'development' : 'production',
         userId: 'customer-123',
         appVersion: '1.4.0',
-        // Omite `analytics` para quedarte en modo dry-run (no se envía nada; los eventos se registran con `debug: true`).
-        analytics: {
-          publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
-          integration: 'YOUR_INTEGRATION_ID',
-        },
       }}
+      mmkv={MMKV}
+      deviceInfo={DeviceInfo}
     >
       <YourNavigation />
     </DeepdotsProvider>
@@ -70,14 +69,22 @@ export default function App() {
 }
 ```
 
+`key` es tu app key: en Deepdots, abre **Integrations**, abre tu app, abre sus ajustes y copia la **SDK key**. Sirve para enviar la analítica, cargar los popups de la app y vincular a los usuarios registrados como contactos. Necesita la **1.25.0** o posterior. Las versiones anteriores usan `apiKey` más `analytics: { publicKey, integration }`. Siguen funcionando, y si las pasas ganan a `key`, así que elimínalas al cambiar.
+
+Para el id de usuario, los campos de contacto y los atributos de analítica, consulta [Quickstart → Indica a Deepdots quién es el usuario](/es/popup-web/getting-started/quickstart/#4-opcional-indica-a-deepdots-quién-es-el-usuario). En React Native funcionan igual.
+
+:::caution[Pasa `mmkv` y `deviceInfo` (1.25.0)]
+Desde la 1.25.0 el Provider ya no carga `react-native-mmkv` ni `react-native-device-info` por sí mismo: Metro no puede resolver un módulo por nombre en tiempo de ejecución, y eso hacía caer las builds de Release al arrancar. Pásalos como props. `mmkv` recibe el módulo (el SDK crea su propia instancia `deepdots-sdk`) o una instancia que hayas creado. Sin `mmkv`, el SDK guarda su estado en memoria: el id de usuario, la analítica pendiente y los fallos fatales se pierden al cerrar la app. Sin `deviceInfo`, la analítica no lleva datos del dispositivo.
+:::
+
 `config` acepta el mismo objeto que [`init(config)`](/es/popup-web/reference/api/#initconfig): el Provider rellena por ti los campos específicos de React Native (`storage`, `device`, `platform`).
 
 ### Qué cablea el Provider automáticamente
 
 | Aspecto | Cómo |
 | --- | --- |
-| Identidad persistente | Instancia de MMKV (`id: 'deepdots-sdk'`) cuando está instalado `react-native-mmkv` |
-| Información del dispositivo | `react-native-device-info` cuando está instalado |
+| Identidad persistente | MMKV desde la prop `mmkv` (su propia instancia `deepdots-sdk` cuando pasas el módulo) |
+| Información del dispositivo | `react-native-device-info` desde la prop `deviceInfo` |
 | Plataforma | `Platform.OS` → `'ios'` / `'android'` en el contexto de analítica |
 | Sesión y engagement | `AppState`: `active` abre una sesión, `inactive` envía lo pendiente y `background` la cierra. Si vuelve en menos de 5 minutos, la misma sesión continúa. Pon `autoTrack: { lifecycle: false }` para desactivarlo |
 | Captura de fallos | `global.ErrorUtils` y promesas rechazadas sin `catch` (con Hermes) → errores de JS no controlados como `deepdots_app_crash`. Pon `autoTrack: { errors: false }` para desactivarlo |
@@ -137,7 +144,7 @@ Un popup restringido a ciertos idiomas (`segments.lang`) se evalúa contra el id
 Si quieres controlar la segmentación de forma explícita en lugar de confiar en la detección (lo recomendable si tu app tiene su propio i18n), pasa el idioma en la configuración:
 
 ```tsx
-<DeepdotsProvider config={{ apiKey: 'YOUR_PUBLIC_API_KEY', language: 'es-ES' }}>
+<DeepdotsProvider config={{ key: 'YOUR_APP_KEY', language: 'es-ES' }}>
 ```
 
 :::caution
@@ -210,7 +217,7 @@ export function DeepdotsHost({ children }: { children: React.ReactNode }) {
     // y conecta AppState → onForeground/onBackground. Devuelve una función de limpieza.
     return setupReactNative(
       sdk,
-      { apiKey: 'YOUR_PUBLIC_API_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
+      { key: 'YOUR_APP_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
       {
         mmkv: new MMKV({ id: 'deepdots-sdk' }),
         deviceInfo: DeviceInfo,
@@ -265,7 +272,7 @@ Desde la **1.4.0**, cuando montas tu propio contenedor con estilo (un `Modal`, u
 ```tsx
 setupReactNative(
   sdk,
-  { apiKey: 'YOUR_PUBLIC_API_KEY', renderChrome: false },
+  { key: 'YOUR_APP_KEY', renderChrome: false },
   { /* deps */ },
 );
 ```

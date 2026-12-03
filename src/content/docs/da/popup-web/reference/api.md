@@ -11,21 +11,22 @@ Initialiserer SDK'et og henter popup-definitionerne fra Deepdots.
 
 ```ts
 popups.init({
-  apiKey: 'YOUR_PUBLIC_API_KEY',
+  key: 'YOUR_APP_KEY',
   userId: 'customer-123', // valgfrit
 });
 ```
 
 | Felt     | Påkrævet | Beskrivelse                                                  |
 | -------- | -------- | ------------------------------------------------------------ |
-| `apiKey` | ja       | Din offentlige Deepdots-API-nøgle.                           |
+| `key` | ja (eller `apiKey`) | Din app-nøgle fra appens indstillinger i Deepdots (**SDK key**). Én nøgle til popups, analytics og kontakter. Fra **1.25.0**. Se [Quickstart](/da/popup-web/getting-started/quickstart/#flyt-fra-de-gamle-nøgler). |
+| `apiKey` | nej | Gammel popup-nøgle. Virker stadig. Sender du den, vinder den over `key` for popups og kontakter. |
 | `userId` | nej      | Identifikator sendt med hver popup-event.                    |
 | `language` | nej    | BCP-47-sprogtag (f.eks. `es-ES`). Styrer både analytics-konteksten og popup-[sprogmålretningen](/da/popup-web/reference/popup-definition/#felter-der-påvirker-adfærd) (`segments.lang`). Registreres automatisk fra browseren (eller `Intl` på React Native), hvis den udelades. Se [Analytics → Sprogregistrering](/da/popup-web/guides/analytics/#sprogdetektion). |
 | `contactAttributes` | nej | Interne brugerattributter der skal sendes til Contact (kræver `userId`). Se [`setContactAttributes`](#setcontactattributesattributes). |
 | `nodeEnv` | nej | `'production'` (standard) eller `'development'`. Vælger API-værten. Se [Installation](/da/popup-web/getting-started/installation/#miljøer). |
 | `trackingEnabled` | nej | Analytics til (standard) eller fra. Brug `false`, indtil brugeren giver samtykke, og kald derefter `setTrackingEnabled(true)`. |
 | `appVersion` | nej | Din apps version, som vises i analytics' enhedskontekst. |
-| `analytics` | nej | `{ publicKey, integration }` for analytics-integrationen. Uden den er analytics i dry-run: der sendes intet. Se [Analytics](/da/popup-web/guides/analytics/). |
+| `analytics` | nej | Gamle analytics-nøgler, `{ publicKey, integration }`. Ikke nødvendige med `key`. Sender du dem, vinder de over `key` for analytics. Uden `key` eller `analytics` er analytics i dry-run: der sendes intet. Se [Analytics](/da/popup-web/guides/analytics/). |
 | `trackLocalhost` | nej | Standard `false`. På en lokal udviklingsvært (`localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0`, `::1`) er analytics i dry-run, så lokalt arbejde ikke når dit produktionsprojekt. `true` sender alligevel fra localhost. Popups påvirkes ikke. |
 | `allowAutomatedBrowsers` | nej | Standard `false`. Se advarslen nedenfor. Kun web. |
 | `appearance` | nej | `'system'`, `'light'` eller `'dark'`. Se [Lys og mørk tilstand](/da/popup-web/guides/dark-mode/). |

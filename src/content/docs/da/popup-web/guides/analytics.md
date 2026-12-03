@@ -7,12 +7,20 @@ Deepdots Popup SDK til web har et indbygget analytics-lag, der indsamler adfærd
 
 ## Opsætning
 
-Tilføj et `analytics`-objekt til `init()` med `publicKey` og `integration`-ID'et for den integration, du har oprettet i dit Deepdots-workspace. Uden det kører SDK'et i **dry-run-tilstand**: intet sendes, og med `debug: true` logges hver event-payload i konsollen.
+Send din app-`key` til `init()` (1.25.0 eller nyere). Den samme nøgle, der henter popups, sender også analytics. Du finder den i Deepdots: åbn **Integrations**, åbn din app, åbn dens indstillinger og kopiér **SDK key**.
 
 ```ts
 import { DeepdotsPopups } from '@magicfeedback/popup-sdk';
 
 const popups = new DeepdotsPopups();
+popups.init({ key: 'YOUR_APP_KEY' });
+```
+
+Uden `key` (eller de gamle `analytics`-nøgler) kører SDK'et i **dry-run-tilstand**: intet sendes, og med `debug: true` logges hver event-payload i konsollen.
+
+Før 1.25.0 havde analytics sine egne nøgler. De virker stadig, og hvis du sender dem, vinder de over `key`, så fjern dem, når du skifter:
+
+```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: {
@@ -23,7 +31,7 @@ popups.init({
 ```
 
 :::tip
-At udelade `analytics` er sikkert under udvikling. Med `debug: true` logger dry-run-tilstanden hver event-payload i konsollen, præcis som den ville blive sendt, så du kan kontrollere dataene, før du går live.
+At udelade `key` og `analytics` er sikkert under udvikling. Med `debug: true` logger dry-run-tilstanden hver event-payload i konsollen, præcis som den ville blive sendt, så du kan kontrollere dataene, før du går live.
 :::
 
 :::note[Analytics sendes ikke fra localhost som standard]

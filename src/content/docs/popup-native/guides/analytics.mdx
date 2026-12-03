@@ -9,17 +9,13 @@ The helper methods (`track`, `trackMessage`, `setMetric`, …) have the **same n
 
 ## Setup
 
-Pass an `analytics` object to `InitOptions` with the `publicKey` and `integration` id of the integration created in your Deepdots workspace. Without it the SDK runs in **dry-run mode** — every event payload is printed to the console (Logcat / Xcode) but nothing is sent.
+Pass your app `key` to `InitOptions` (0.8.0 or later). The same key that loads popups also sends analytics. You find it in Deepdots: open **Integrations**, open your app, open its settings and copy the **SDK key**. Without `key` (or the old `analytics` keys) the SDK runs in **dry-run mode**: every event payload is printed to the console (Logcat / Xcode) but nothing is sent.
 
 ### Android
 
 ```kotlin
 val options = InitOptions(
-    popupOptions = PopupOptions(publicKey = "<your-public-key>"),
-    analytics = AnalyticsKeys(
-        publicKey = "<your-analytics-public-key>",
-        integration = "<your-integration-id>",
-    ),
+    key = "<your-app-key>",
     provideLang = { "en" },
     metadata = mapOf("userId" to "customer-123"), // optional — identify the user
 )
@@ -28,33 +24,38 @@ val sdk = DeepdotsPopups().apply { initialize(options) }
 
 ### iOS
 
+Swift needs every `InitOptions` parameter, in order. `key` is the last one:
+
 ```swift
-// Swift needs every InitOptions parameter: see the Quickstart for the full list.
 let options = InitOptions(
     debug: false,
     environment: Environment.production,
     mode: nil,
-    popupOptions: PopupOptions(id: nil, publicKey: "<your-public-key>", popups: nil, companyId: nil),
+    popupOptions: PopupOptions(id: nil, publicKey: nil, popups: nil, companyId: nil),
     provideLang: { Locale.current.language.languageCode?.identifier ?? "en" },
     autoLaunch: true,
     storage: nil,
     trackingEnabled: true,
-    analytics: AnalyticsKeys(
-        publicKey: "<your-analytics-public-key>",
-        integration: "<your-integration-id>"
-    ),
+    analytics: nil,
+    onFeedbackSession: nil,
     geolocation: true,
     contactAttributes: nil,
     renderChrome: true,
     showProgressBar: nil,
-    metadata: ["userId": "customer-123"]
+    metadata: ["userId": "customer-123"],
+    appearance: nil,
+    key: "<your-app-key>"
 )
 let instance = DeepdotsSDK.DeepdotsPopups()
 instance.initialize(options: options)
 ```
 
+### Old keys
+
+Before 0.8.0, analytics took its own keys: `analytics = AnalyticsKeys(publicKey = "<your-analytics-public-key>", integration = "<your-integration-id>")`, next to `popupOptions = PopupOptions(publicKey = "<your-public-key>")`. They still work. If you pass them they win over `key`, so remove them when you switch.
+
 :::tip
-Omitting `analytics` is safe during development — dry-run mode prints every event payload exactly as it would be sent, so you can verify the data before going live.
+Omitting `key` and `analytics` is safe during development — dry-run mode prints every event payload exactly as it would be sent, so you can verify the data before going live.
 :::
 
 ---

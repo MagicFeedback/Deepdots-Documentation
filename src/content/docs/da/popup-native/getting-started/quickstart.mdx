@@ -5,7 +5,13 @@ description: Initialisér SDK'et, sæt en path, og lad Deepdots begynde at evalu
 
 # Quickstart
 
-Popup-definitioner kommer altid fra backend, så den hurtigste måde at validere SDK'et på er at initialisere det med en gyldig `publicKey` og lade det hente dine popups i runtime. Demoapps bruger allerede det flow.
+Popup-definitioner kommer altid fra backend, så den hurtigste måde at validere SDK'et på er at initialisere det med din app-nøgle og lade det hente dine popups i runtime.
+
+## Inden du starter: hent din app-nøgle
+
+I Deepdots skal du åbne **Integrations**, åbne din app og åbne dens indstillinger. Kopiér **SDK key**, der vises under Install. Denne ene nøgle sender analytics, henter appens popups og kobler loggede brugere til som kontakter.
+
+`key` kræver SDK **0.8.0** eller nyere (se [Installation](/da/popup-native/getting-started/installation/)). Ældre versioner accepterer kun de [gamle nøgler](#flyt-fra-de-gamle-nøgler).
 
 ## 1. Initialisér SDK'et
 
@@ -13,11 +19,9 @@ Popup-definitioner kommer altid fra backend, så den hurtigste måde at validere
 
 ```kotlin
 val options = InitOptions(
-    debug = true,                              // kun SDK-logs — ændrer IKKE backend
-    environment = Environment.Development,     // udelad (eller brug Environment.Production) for prod
-    popupOptions = PopupOptions(
-        publicKey = "<your-public-key>"
-    ),
+    debug = true,                              // SDK logs only — does NOT change the backend
+    environment = Environment.Development,     // omit (or use Environment.Production) to hit prod
+    key = "<your-app-key>",                    // the SDK key from your app's settings
     autoLaunch = true,
     provideLang = { "en" },
     metadata = mapOf("userId" to "demo-user")
@@ -49,29 +53,32 @@ engelsk. Arabiske surveys spejler popuppens layout fra højre mod venstre. Etike
 
 ### iOS
 
-Swift kan ikke se Kotlins standardværdier, så alle parametre i `InitOptions` og `PopupOptions` skal angives i denne rækkefølge. Brug `nil` til dem, du ikke har brug for:
+Swift ser ikke Kotlins standardværdier, så alle parametre i `InitOptions` skal angives i denne rækkefølge. Brug `nil` til dem, du ikke har brug for. `key` er den sidste:
 
 ```swift
 let options = InitOptions(
-    debug: true,                               // kun SDK-logs — ændrer IKKE backend
-    environment: Environment.development,      // brug .production for prod
-    mode: nil,                                 // ignoreres: popups kommer altid fra Deepdots
+    debug: true,                               // SDK logs only — does NOT change the backend
+    environment: Environment.development,      // use .production to hit prod
+    mode: nil,                                 // ignored: popups always come from Deepdots
     popupOptions: PopupOptions(
         id: nil,
-        publicKey: "<your-public-key>",
-        popups: nil,                           // ignoreres: popups kommer altid fra Deepdots
+        publicKey: nil,                        // old key: not needed with `key`
+        popups: nil,                           // ignored: popups always come from Deepdots
         companyId: nil
     ),
     provideLang: { Locale.current.language.languageCode?.identifier ?? "en" },
     autoLaunch: true,
-    storage: nil,                              // nil = persistent standardlager (UserDefaults)
-    trackingEnabled: true,                     // false for at vente på samtykke
-    analytics: nil,                            // AnalyticsKeys(...) for at sende analytics
+    storage: nil,                              // nil = persistent default (UserDefaults)
+    trackingEnabled: true,                     // false to wait for consent
+    analytics: nil,                            // old keys: not needed with `key`
+    onFeedbackSession: nil,
     geolocation: true,
     contactAttributes: nil,
     renderChrome: true,
-    showProgressBar: nil,                      // nil = følg surveyens konfiguration
-    metadata: ["userId": "demo-user"]
+    showProgressBar: nil,                      // nil = follow the survey configuration
+    metadata: ["userId": "demo-user"],
+    appearance: nil,                           // nil = follow the survey Style colours
+    key: "<your-app-key>"                      // the SDK key from your app's settings
 )
 
 let instance = DeepdotsSDK.DeepdotsPopups()
@@ -123,9 +130,55 @@ sdk.show(
 )
 ```
 
+## 6. Fortæl Deepdots, hvem brugeren er (valgfrit)
+
+Der er tre slags brugerinformation. Brug kun det, du har brug for.
+
+| Hvad | Hvordan | Hvad det gør |
+| --- | --- | --- |
+| User id | `metadata = mapOf("userId" to "...")` i `InitOptions`, eller `setUserId(id)` ved login. `setUserId()` uden id ved logout. | Kobler personens sessioner på tværs af enheder og gør dem til en kontakt i appen. Uden det bruger SDK'et et anonymt id pr. enhed. |
+| Kontaktfelter | `contactAttributes` i `InitOptions`, eller `setContactAttributes(attributes)` (en `suspend`-funktion). Kræver et user id. | Udfylder brugerens kontakt i Deepdots. `name`, `lastname`, `email`, `phone`, `address`, `city`, `state` og `postalCode` går til kontaktens egne felter; enhver anden nøgle bliver et brugerdefineret felt. Gemmes på Deepdots-siden, så popups kan målrette eller udelukke efter dem. |
+| Analytics-attributter | `setUserAttributes(attributes)` efter `initialize`. | Dimensioner, du kan opdele dine analytics efter, fx plan eller branche. Holdes kun i hukommelsen: sæt dem igen efter hver start og efter `setUserId()`. |
+
+```kotlin
+val sdk = DeepdotsPopups()
+sdk.initialize(InitOptions(
+    key = "<your-app-key>",
+    metadata = mapOf("userId" to "customer-123"),
+    contactAttributes = mapOf("email" to "ana@example.com", "name" to "Ana", "plan" to "premium"),
+))
+sdk.setUserAttributes(mapOf("plan" to "premium", "sector" to "retail"))
+
+// Later, on login and logout
+sdk.setUserId("customer-123")
+sdk.setUserId()
+
+// Contact fields after startup (inside a coroutine)
+lifecycleScope.launch { sdk.setContactAttributes(mapOf("phone" to "+45 12345678")) }
+```
+
+Se [Analytics](/da/popup-native/guides/analytics/#setuseriduserid) for sessioner ved login og logout, og [Kontaktpost](/da/popup-native/guides/analytics/#kontaktpost) for reglerne for kontakten. Send kun personlige data, når din privatlivspolitik og brugerens samtykke tillader det. `setTrackingEnabled(false)` stopper al afsendelse.
+
+## Flyt fra de gamle nøgler
+
+Før 0.8.0 tog SDK'et to sæt nøgler: `popupOptions = PopupOptions(publicKey = ...)` til popups og kontakter, og `analytics = AnalyticsKeys(publicKey = ..., integration = ...)` til analytics. De virker stadig, så du behøver ikke ændre noget.
+
+Når du skifter til `key`, **fjern `PopupOptions.publicKey` og `AnalyticsKeys`**. Lader du dem stå, vinder hver gammel nøgle over `key` for sin del, og appen bliver ved med sit gamle setup.
+
+```kotlin
+// Before
+InitOptions(
+    popupOptions = PopupOptions(publicKey = "<your-public-key>"),
+    analytics = AnalyticsKeys(publicKey = "<your-analytics-public-key>", integration = "<your-integration-id>"),
+)
+
+// After
+InitOptions(key = "<your-app-key>")
+```
+
 ## Hvad du bør validere først
 
-- At `publicKey` er gyldig
+- App-`key` er gyldig (og ingen gamle nøgler er tilbage)
 - At værtsappen opdaterer `setPath(...)`, når skærme ændres
 - At værtsappen kalder `onScroll`, `triggerEvent` eller andre trigger-helpers, når det er relevant
 - At event-listenere er tilsluttet, så teamet kan bekræfte popup-lifecycle-adfærden

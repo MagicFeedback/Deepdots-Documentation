@@ -3,9 +3,25 @@ title: Registro de cambios
 description: Qué ha cambiado para quien integra el SDK web de popups en cada versión, de la más reciente a la más antigua, desde la 1.8.2.
 ---
 
-Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.23.1**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
+Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.25.0**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
 
 Cada entrada indica el ajuste o el comportamiento que conviene revisar. Las entradas que no requieren acción también aparecen, para que sepas que ese comportamiento existe.
+
+## 1.25.0 (3 de diciembre de 2026)
+
+- **Una sola app key: `init({ key })`.** La SDK key de los ajustes de tu app en Deepdots sustituye a `apiKey` y a `analytics: { publicKey, integration }`: una clave para popups, analítica y contactos. Las claves antiguas siguen funcionando y ganan si las pasas, así que elimínalas al cambiar. Consulta [Quickstart](/es/popup-web/getting-started/quickstart/#cambiar-desde-las-claves-antiguas).
+- **React Native: pasa `mmkv` y `deviceInfo` a `DeepdotsProvider`.** El Provider ya no carga estos módulos por sí mismo, lo que hacía caer las builds de Release al arrancar en Expo 58 / React Native 0.88. **Revisa tu Provider:** sin la prop `mmkv`, el estado se guarda solo en memoria. Consulta [React Native](/es/popup-web/reference/react-native/#inicio-rápido).
+- Un popup respondido tras `setUserId()` (login después de `init()`) ahora cuenta su impresión y empieza el cooldown. `setUserId()` vuelve a pedir los popups para el nuevo usuario.
+
+## 1.24.1 (1 de diciembre de 2026)
+
+- React Native: el `page_view` de una pantalla incluye el mini-servicio que estaba activo al entrar en ella.
+
+## 1.24.0 (30 de noviembre de 2026)
+
+- **Encuesta mostrada y completada en la analítica.** Con la analítica activa, un popup mostrado envía `deepdots_survey_shown` y una encuesta terminada envía `deepdots_survey_completed`, ambos con `survey_id` y `popup_id`.
+- React Native con `react-native-mmkv` v4: la cola de fallos y la analítica pendiente se vacían después de enviarse.
+- El `storage` que pases debe ser síncrono y escribir en disco al momento (MMKV). Un adaptador de AsyncStorage pierde los fallos fatales.
 
 ## 1.23.1 (30 de noviembre de 2026)
 

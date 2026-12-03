@@ -11,21 +11,22 @@ Initializes the SDK and fetches the popup definitions from Deepdots.
 
 ```ts
 popups.init({
-  apiKey: 'YOUR_PUBLIC_API_KEY',
+  key: 'YOUR_APP_KEY',
   userId: 'customer-123', // optional
 });
 ```
 
 | Field    | Required | Description                                              |
 | -------- | -------- | -------------------------------------------------------- |
-| `apiKey` | yes      | Your Deepdots public API key.                            |
+| `key` | yes (or `apiKey`) | Your app key, from the app's settings in Deepdots (**SDK key**). One key for popups, analytics and contacts. Since **1.25.0**. See [Quickstart](/popup-web/getting-started/quickstart/#moving-from-the-old-keys). |
+| `apiKey` | no | Old popup key. Still works. If you pass it, it wins over `key` for popups and contacts. |
 | `userId` | no       | Identifier sent with every popup event.                  |
 | `language` | no     | BCP-47 language tag (e.g. `es-ES`). Drives both the analytics context and popup [language targeting](/popup-web/reference/popup-definition/#fields-that-affect-behavior) (`segments.lang`). Auto-detected from the browser (or `Intl` on React Native) when omitted. See [Analytics → Language detection](/popup-web/guides/analytics/#language-detection). |
 | `contactAttributes` | no | Internal user attributes to send to the Contact (requires `userId`). See [`setContactAttributes`](#setcontactattributesattributes). |
 | `nodeEnv` | no | `'production'` (default) or `'development'`. Chooses the API host. See [Installation](/popup-web/getting-started/installation/#environments). |
 | `trackingEnabled` | no | Analytics on (default) or off. Use `false` until the user gives consent, then call `setTrackingEnabled(true)`. |
 | `appVersion` | no | Your app's version, reported in the analytics device context. |
-| `analytics` | no | `{ publicKey, integration }` of the analytics integration. Without it, analytics stays in dry-run: nothing is sent. See [Analytics](/popup-web/guides/analytics/). |
+| `analytics` | no | Old analytics keys, `{ publicKey, integration }`. Not needed with `key`. If you pass them, they win over `key` for analytics. Without `key` or `analytics`, analytics stays in dry-run: nothing is sent. See [Analytics](/popup-web/guides/analytics/). |
 | `trackLocalhost` | no | Default `false`. On a local dev host (`localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0`, `::1`) analytics stays in dry-run, so local work does not reach your production project. `true` sends from localhost anyway. Popups are not affected. |
 | `allowAutomatedBrowsers` | no | Default `false`. See the caution below. Web only. |
 | `appearance` | no | `'system'`, `'light'` or `'dark'`. See [Light and dark mode](/popup-web/guides/dark-mode/). |

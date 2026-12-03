@@ -1,0 +1,14 @@
+---
+title: Changelog
+description: What changed for integrators in each release of the Popup Native SDK, newest first, from 0.8.0.
+---
+
+The changes that affect how you integrate or what your team sees. Current release: **0.8.0**. Releases before 0.8.0 are not listed here.
+
+## 0.8.0 (3 December 2026)
+
+- **One app key: `InitOptions(key = ...)`.** The SDK key from your app's settings in Deepdots replaces `PopupOptions.publicKey` and `AnalyticsKeys`: one key for popups, analytics and contacts. The old keys keep working and win when passed, so remove them when you switch. Swift apps that pass the old parameter list keep compiling; to use `key`, pass it as the last parameter. See [Quickstart](/popup-native/getting-started/quickstart/#moving-from-the-old-keys).
+- **Survey shown and completed in analytics.** With analytics on, a shown popup sends `deepdots_survey_shown` and a finished survey sends `deepdots_survey_completed`, both with `survey_id` and `popup_id`.
+- A popup answered after `setUserId()` (login after `initialize`) now counts its impression and starts the cooldown. `setUserId()` fetches the popups again for the new user.
+- A screen's `page_view` carries the mini-service that was active when the screen was entered.
+- Survey SDK: bundles 2.2.48 and follows survey versions 3.4.1, 3.6.0, 3.12.2 and 3.14.2.
