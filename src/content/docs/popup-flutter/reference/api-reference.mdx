@@ -17,7 +17,7 @@ All methods are static on `DeepdotsPopups` and return a `Future`.
 
 | Method | Description |
 |---|---|
-| `init({required String publicKey, ...})` | Initializes the native SDK and the lifecycle handling. Idempotent. Options in [Quickstart](/popup-flutter/getting-started/quickstart/#init-options). |
+| `init({String? key, ...})` | Initializes the native SDK and the lifecycle handling. Idempotent. Options in [Quickstart](/popup-flutter/getting-started/quickstart/#init-options). |
 | `setLanguage(String? language)` | Language for targeting, the survey and the popup's texts, from the next popup. `null` = device language. Can be called before `init()`. |
 | `setTrackingEnabled(bool enabled)` | Switches analytics and contact tracking on or off. |
 | `setAppearance(DeepdotsAppearance? appearance)` | Light or dark mode from the next popup. `null` goes back to the Style colours. Can be called before `init()`. See [Light and dark mode](/popup-flutter/guides/dark-mode/). |
