@@ -25,6 +25,8 @@ client = Deepdots(
 | `password` | string | — | API-brugerens adgangskode |
 | `base_url` | string | `"https://api.magicfeedback.io"` | API-rod-URL (produktion) |
 | `auth_source` | string | `"datastore"` | Hvor tokenet kommer fra. Send `"identity"` for at logge ind med `user` og `password` gennem API'et (`POST /auth/token`), hvilket er det du skal bruge uden for Deepdots' egen Google Cloud. Standarden leder først efter et token cachet i Deepdots' Google Cloud Datastore og logger ind med `user` og `password`, når der ikke er noget |
+| `timeout` | tuple eller tal | `(10, 600)` | `(connect, read)` sekunder for hvert API-kald, eller ét tal for begge (SDK 1.0.27). API'et afslutter enhver request efter 10 minutter, så standarden stopper kun en død forbindelse i at hænge for evigt. `None` venter uden grænse, som op til 1.0.26 |
+| `pool_maxsize` | int | `10` | Keep-alive-forbindelser, som klienten holder per host og tråd (SDK 1.0.27) |
 
 Konstruktøren logger ind med det samme. Mislykkes det, kaster den `requests.HTTPError` (SDK 1.0.25): `401` ved forkert e-mail eller adgangskode, `403`, hvis login-kontoen er deaktiveret, `429` efter for mange mislykkede forsøg, `502`, hvis identitetsudbyderen ikke kan nås. Login-tokens gælder i en time.
 
@@ -62,6 +64,15 @@ Fornyer tokenet og opdaterer det i alle sub-API-klienter. Med `auth_source="iden
 
 ```python
 client.refresh_token()
+```
+
+#### `close()`
+
+Lukker klientens forbindelser (SDK 1.0.27). Klienten genbruger sine forbindelser på tværs af kald, én per tråd, så en proces, der kører længe, kan lukke den, når den er færdig; et kald bagefter giver `RuntimeError`. En klient brugt som context manager lukker sig selv. En klient, der aldrig lukkes, virker stadig som før.
+
+```python
+with Deepdots(user="you@example.com", password="your-password") as client:
+    client.feedbacks.get()
 ```
 
 ---

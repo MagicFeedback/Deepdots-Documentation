@@ -7,6 +7,11 @@ Alle udgivne versioner, nyeste først. Datoerne er udgivelsesdatoerne på PyPI.
 
 Se [Installation](/da/python-sdk/getting-started/installation/) for at installere en bestemt version.
 
+## 1.0.27 — 2026-12-09
+
+- **API-kald venter ikke længere for evigt på en død forbindelse.** Hvert kald har en timeout på 10 sekunder for at forbinde og 600 sekunder for at læse. API'et afslutter enhver request efter 10 minutter, så det afbryder aldrig et kald, som API'et stadig kunne svare på. Ændr det per klient med `timeout=`, eller send `timeout=None` for at vente uden grænse som før. Se [Konstruktørparametre](/da/python-sdk/reference/api/#konstruktørparametre).
+- **Klienten genbruger sine forbindelser.** Kald fra samme klient deler deres forbindelser (én per tråd) i stedet for at åbne en ny, med et nyt TLS-handshake, for hvert kald. Kald `close()`, når du er færdig med en klient, eller brug den som context manager: `with Deepdots(...) as client:`. Se [`close()`](/da/python-sdk/reference/api/#close).
+
 ## 1.0.26 — 2026-11-19
 
 - Ny `metrics.kpi_ranking()`: de KPI'er, dine dashboards viser, per værdi af en metric, f.eks. CSAT per agent eller per team, for én dag eller en vilkårlig periode. Se [MetricsAPI](/da/python-sdk/reference/api/#metricsapi).

@@ -7,6 +7,11 @@ Todas las versiones publicadas, de más reciente a más antigua. Las fechas son 
 
 Para instalar una versión concreta, consulta [Instalación](/es/python-sdk/getting-started/installation/).
 
+## 1.0.27 — 2026-12-09
+
+- **Las llamadas a la API ya no esperan para siempre a una conexión muerta.** Cada llamada tiene un timeout de 10 segundos para conectar y 600 segundos para leer. La API termina cualquier request a los 10 minutos, así que nunca corta una llamada que la API todavía pudiera responder. Cámbialo por cliente con `timeout=`, o pasa `timeout=None` para esperar sin límite como antes. Ver [Parámetros del constructor](/es/python-sdk/reference/api/#parámetros-del-constructor).
+- **El cliente reutiliza sus conexiones.** Las llamadas de un mismo cliente comparten sus conexiones (una por hilo) en lugar de abrir una nueva, con un nuevo handshake TLS, en cada llamada. Llama a `close()` cuando termines con un cliente, o úsalo como context manager: `with Deepdots(...) as client:`. Ver [`close()`](/es/python-sdk/reference/api/#close).
+
 ## 1.0.26 — 2026-11-19
 
 - Nuevo `metrics.kpi_ranking()`: los KPIs que muestran tus dashboards, por cada valor de una métrica, por ejemplo el CSAT por agente o por equipo, de un día o de cualquier periodo. Ver [MetricsAPI](/es/python-sdk/reference/api/#metricsapi).
