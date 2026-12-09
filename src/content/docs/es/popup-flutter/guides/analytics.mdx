@@ -9,17 +9,13 @@ El SDK nativo incluye una capa de analytics que registra pantallas, sesiones, ti
 
 ## Configuración
 
-Pasa a `init()` la clave pública y el id de tu integración de analytics. Hacen falta los dos:
+Pasa a `init()` tu app key: la **SDK key** de los ajustes de tu app en Deepdots. Necesita `deepdots_popups` 1.3.0 o posterior; en versiones anteriores pasa `publicKey`, `analyticsPublicKey` y `analyticsIntegration` (ver [Cambiar desde las claves antiguas](/es/popup-flutter/getting-started/quickstart/#cambiar-desde-las-claves-antiguas)):
 
 ```dart
-await DeepdotsPopups.init(
-  publicKey: 'YOUR_PUBLIC_KEY',
-  analyticsPublicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
-  analyticsIntegration: 'YOUR_INTEGRATION_ID',
-);
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY');
 ```
 
-Sin ellos, el SDK funciona en **modo dry-run**: con `debug: true` imprime cada lote de analytics en el log, pero no envía nada. Es útil para comprobar el dato durante el desarrollo.
+Sin clave, el SDK funciona en **modo dry-run**: con `debug: true` imprime cada lote de analytics en el log, pero no envía nada. Es útil para comprobar el dato durante el desarrollo.
 
 ## Qué se registra automáticamente
 

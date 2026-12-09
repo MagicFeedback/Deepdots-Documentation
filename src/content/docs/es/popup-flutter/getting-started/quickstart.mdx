@@ -5,7 +5,13 @@ sidebar:
   order: 2
 ---
 
-Los popups se configuran en Deepdots y se descargan en tiempo de ejecución. Para ver uno en tu app solo necesitas un `publicKey` válido, el plugin inicializado y tus pantallas reportadas al SDK.
+Los popups se configuran en Deepdots y se descargan en tiempo de ejecución. Para ver uno en tu app solo necesitas tu app key, el plugin inicializado y tus pantallas reportadas al SDK.
+
+## Antes de empezar: obtén tu app key
+
+En Deepdots, abre **Integrations**, abre tu app y abre sus ajustes. Copia la **SDK key** que aparece debajo de Install. Esta única clave envía la analítica, carga los popups de la app y vincula a los usuarios registrados como contactos.
+
+`key` necesita `deepdots_popups` **1.3.0** o posterior (ver [Instalación](/es/popup-flutter/getting-started/installation/)). Las versiones anteriores solo aceptan las [claves antiguas](#cambiar-desde-las-claves-antiguas).
 
 :::note[Una sola app key llega a Flutter]
 Los SDK web y nativo ya aceptan una única app `key` (la **SDK key** de los ajustes de tu app en Deepdots) para popups, analítica y contactos. El plugin de Flutter recibirá `key` en su próxima versión. Hasta entonces, sigue usando `publicKey` y, para la analítica, `analyticsPublicKey` con `analyticsIntegration`, como se muestra en esta página. Seguirán funcionando después de la versión.
@@ -22,7 +28,7 @@ import 'package:flutter/material.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DeepdotsPopups.init(
-    publicKey: 'YOUR_PUBLIC_KEY', // de tu workspace de Deepdots
+    key: 'YOUR_APP_KEY',          // la SDK key de los ajustes de tu app
     userId: 'USER_ID',            // opcional: se puede fijar más tarde con setUserId()
     language: 'en',               // opcional: por defecto, el idioma del dispositivo
   );
@@ -61,11 +67,11 @@ DeepdotsPopups.events.listen((event) {
 
 ## Producción y desarrollo
 
-`init()` apunta a producción (`https://api.deepdots.com`) por defecto. Para probar popups configurados en una cuenta de pruebas de Deepdots, pasa el `publicKey` de esa cuenta con `environment: DeepdotsEnvironment.development` (`https://api-dev.deepdots.com`), y `debug: true` para ver el log del SDK (líneas `[DeepdotsPopups]` en Logcat o en la consola de Xcode):
+`init()` apunta a producción (`https://api.deepdots.com`) por defecto. Para probar popups configurados en una cuenta de pruebas de Deepdots, pasa la `key` de la app de esa cuenta con `environment: DeepdotsEnvironment.development` (`https://api-dev.deepdots.com`), y `debug: true` para ver el log del SDK (líneas `[DeepdotsPopups]` en Logcat o en la consola de Xcode):
 
 ```dart
 await DeepdotsPopups.init(
-  publicKey: 'YOUR_TEST_PUBLIC_KEY',
+  key: 'YOUR_TEST_APP_KEY',
   environment: DeepdotsEnvironment.development,
   debug: true,
 );
@@ -78,7 +84,7 @@ await DeepdotsPopups.init(
 Si necesitas el consentimiento del usuario antes del tracking, llama a `init()` después de que lo acepte, o inicializa con el tracking desactivado y actívalo más tarde:
 
 ```dart
-await DeepdotsPopups.init(publicKey: 'YOUR_PUBLIC_KEY', trackingEnabled: false);
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY', trackingEnabled: false);
 // Cuando el usuario acepta:
 await DeepdotsPopups.setTrackingEnabled(true);
 ```
@@ -87,20 +93,37 @@ await DeepdotsPopups.setTrackingEnabled(true);
 
 | Parámetro | Tipo | Por defecto | Descripción |
 |---|---|---|---|
-| `publicKey` | `String` | obligatorio | Clave pública de tu workspace de Deepdots. |
+| `key` | `String?` | obligatorio | La SDK key de los ajustes de tu app en Deepdots, para analítica, popups y contactos. Opcional solo si sigues pasando el `publicKey` antiguo. |
 | `environment` | `DeepdotsEnvironment` | `production` | `production` o `development`. |
 | `userId` | `String?` | `null` | Tu id para el usuario. Sin él, el SDK usa un id anónimo. |
 | `language` | `String?` | idioma del dispositivo | Idioma para la segmentación, la encuesta y los textos del popup. |
 | `debug` | `bool` | `false` | Log del SDK en Logcat / la consola de Xcode. |
 | `trackingEnabled` | `bool` | `true` | `false` arranca con la analítica y el tracking de contacto desactivados. |
-| `analyticsPublicKey` | `String?` | `null` | Clave pública de tu integración de analytics. Consulta [Analytics](/es/popup-flutter/guides/analytics/). |
-| `analyticsIntegration` | `String?` | `null` | Id de tu integración de analytics. Necesario junto con `analyticsPublicKey`. |
+| `publicKey`, `analyticsPublicKey`, `analyticsIntegration` | `String?` | `null` | Claves antiguas, de antes de la 1.3.0. Ver [Cambiar desde las claves antiguas](#cambiar-desde-las-claves-antiguas). |
 | `contactAttributes` | `Map<String, Object?>?` | `null` | Atributos de contacto enviados en el arranque. Necesita `userId`. |
 | `geolocation` | `bool` | `true` | `false` nunca llama a los servicios de geolocalización por IP (país y ciudad en la analítica). |
 | `renderChrome` | `bool?` | `null` (activado) | `false` renderiza la encuesta sin el scrim ni la tarjeta. `null` usa el valor por defecto del SDK, que es activado. |
 | `showProgressBar` | `bool?` | `null` | Fuerza la barra de progreso activada o desactivada. `null` sigue la configuración de la encuesta. |
 | `metadata` | `Map<String, Object?>?` | `null` | Se envía con cada respuesta de encuesta. Los valores `null` se descartan; `userId` tiene prioridad sobre una clave `userId` aquí. |
 | `appearance` | `DeepdotsAppearance?` | `null` | Modo claro u oscuro. `null` mantiene los colores del Style de la encuesta. Ver [Modo claro y oscuro](/es/popup-flutter/guides/dark-mode/). |
+
+## Cambiar desde las claves antiguas
+
+Antes de la 1.3.0, el plugin pedía `publicKey` para popups y contactos, y `analyticsPublicKey` con `analyticsIntegration` para la analítica. Siguen funcionando, así que no tienes que cambiar nada.
+
+Al pasar a `key`, **elimina `publicKey`, `analyticsPublicKey` y `analyticsIntegration`**. Si los dejas, cada clave antigua gana a `key` en su parte y la app sigue usando su configuración anterior.
+
+```dart
+// Before
+await DeepdotsPopups.init(
+  publicKey: 'YOUR_PUBLIC_KEY',
+  analyticsPublicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
+  analyticsIntegration: 'YOUR_INTEGRATION_ID',
+);
+
+// After
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY');
+```
 
 ## Siguientes pasos
 
