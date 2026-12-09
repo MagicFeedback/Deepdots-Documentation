@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
 :::caution[Brug 1.21.1 eller nyere]
-Version 1.20.0 får appen til at gå ned ved import på nyere Hermes (Expo SDK 58, React Native 0.88). Brug **1.21.1** eller nyere, og installer den aktuelle udgivelse med `npm install @magicfeedback/popup-sdk@^1.23.1`.
+Version 1.20.0 får appen til at gå ned ved import på nyere Hermes (Expo SDK 58, React Native 0.88). Brug **1.21.1** eller nyere, og installer den aktuelle udgivelse med `npm install @magicfeedback/popup-sdk@^1.25.0`.
 :::
 
 Understøttede versioner: React Native 0.70 eller nyere, `react-native-webview` 11 eller nyere, `react-native-mmkv` 2 eller nyere og `react-native-device-info` 10 eller nyere.
@@ -37,7 +37,7 @@ Pakken indeholder også et lille iOS-modul, der beder iOS om baggrundstid, mens 
 | `react-native-mmkv` | Anbefalet | Gemmer `user_id` mellem app-genstarter (tilbagevendende brugere) |
 | `react-native-device-info` | Anbefalet | Enhedstype, OS-version, model og app-version (Technology-målinger) |
 
-Alle er angivet som **valgfrie peer dependencies**: SDK'et registrerer ved kørsel, hvad der er installeret, og nedgraderer pænt. Uden MMKV lever `user_id` kun i hukommelsen, og der genereres et nyt ved hver start. Uden `react-native-device-info` udelades enhedskonteksten.
+Alle er angivet som **valgfrie peer dependencies**. Send MMKV og device info til Provideren som props (se hurtig start nedenfor). Uden MMKV lever `user_id` kun i hukommelsen, og der genereres et nyt ved hver start. Uden `react-native-device-info` udelades enhedskonteksten.
 
 :::tip
 På nyere React Native-versioner (React 19) kan `npm install` rapportere peer-konflikter for de valgfrie pakker. Installer dem med `--legacy-peer-deps`.
@@ -47,22 +47,21 @@ På nyere React Native-versioner (React 19) kan `npm install` rapportere peer-ko
 
 ```tsx
 // App.tsx
+import * as MMKV from 'react-native-mmkv';            // v2, v3 or v4
+import DeviceInfo from 'react-native-device-info';
 import { DeepdotsProvider } from '@magicfeedback/popup-sdk/react-native';
 
 export default function App() {
   return (
     <DeepdotsProvider
       config={{
-        apiKey: 'YOUR_PUBLIC_API_KEY',
+        key: 'YOUR_APP_KEY',          // the SDK key from your app's settings in Deepdots
         nodeEnv: __DEV__ ? 'development' : 'production',
         userId: 'customer-123',
         appVersion: '1.4.0',
-        // Udelad `analytics` for at blive i dry-run-tilstand (intet sendes; events logges med `debug: true`).
-        analytics: {
-          publicKey: 'YOUR_ANALYTICS_PUBLIC_KEY',
-          integration: 'YOUR_INTEGRATION_ID',
-        },
       }}
+      mmkv={MMKV}
+      deviceInfo={DeviceInfo}
     >
       <YourNavigation />
     </DeepdotsProvider>
@@ -70,14 +69,22 @@ export default function App() {
 }
 ```
 
+`key` er din app-nøgle: i Deepdots skal du åbne **Integrations**, åbne din app, åbne dens indstillinger og kopiere **SDK key**. Den sender analytics, henter appens popups og kobler loggede brugere til som kontakter. Den kræver **1.25.0** eller nyere. Ældre versioner tager `apiKey` plus `analytics: { publicKey, integration }`. De virker stadig, og sender du dem, vinder de over `key`, så fjern dem, når du skifter.
+
+Til user id, kontaktfelter og analytics-attributter, se [Quickstart → Fortæl Deepdots, hvem brugeren er](/da/popup-web/getting-started/quickstart/#4-valgfrit-fortæl-deepdots-hvem-brugeren-er). De fungerer på samme måde i React Native.
+
+:::caution[Send `mmkv` og `deviceInfo` (1.25.0)]
+Fra 1.25.0 henter Provideren ikke længere `react-native-mmkv` og `react-native-device-info` selv: Metro kan ikke finde et modul ved navn under kørsel, og det fik Release-builds til at gå ned ved opstart. Send dem som props. `mmkv` tager modulet (SDK'et laver sin egen `deepdots-sdk`-instans) eller en instans, du selv har oprettet. Uden `mmkv` holder SDK'et sin tilstand i hukommelsen: user id, ventende analytics og fatale crashes går tabt, når appen lukkes. Uden `deviceInfo` har analytics ingen enhedsdata.
+:::
+
 `config` accepterer det samme objekt som [`init(config)`](/da/popup-web/reference/api/#initconfig). Provideren udfylder de React Native-specifikke felter (`storage`, `device`, `platform`) for dig.
 
 ### Hvad Provideren tilslutter automatisk
 
 | Forhold | Sådan |
 | --- | --- |
-| Vedvarende identitet | MMKV-instans (`id: 'deepdots-sdk'`), når `react-native-mmkv` er installeret |
-| Device info | `react-native-device-info`, når den er installeret |
+| Vedvarende identitet | MMKV fra `mmkv`-proppen (dens egen `deepdots-sdk`-instans, når du sender modulet) |
+| Device info | `react-native-device-info` fra `deviceInfo`-proppen |
 | Platform | `Platform.OS` → `'ios'` / `'android'` i analytics-konteksten |
 | Session og engagement | `AppState`: `active` åbner en session, `inactive` sender det ventende, `background` lukker den. Kommer appen tilbage inden for 5 minutter, fortsætter samme session. Sæt `autoTrack: { lifecycle: false }` for at slå det fra |
 | Fangst af fejl | `global.ErrorUtils` og promise-afvisninger uden `catch` (under Hermes) → uhåndterede JS-fejl som `deepdots_app_crash`. Sæt `autoTrack: { errors: false }` for at slå det fra |
@@ -137,7 +144,7 @@ Et popup, der er begrænset til bestemte sprog (`segments.lang`), vurderes ud fr
 Hvis du vil styre målretningen eksplicit i stedet for at stole på detektion, hvilket anbefales, når din app har sin egen i18n, så send sproget i konfigurationen:
 
 ```tsx
-<DeepdotsProvider config={{ apiKey: 'YOUR_PUBLIC_API_KEY', language: 'es-ES' }}>
+<DeepdotsProvider config={{ key: 'YOUR_APP_KEY', language: 'es-ES' }}>
 ```
 
 :::caution
@@ -210,7 +217,7 @@ export function DeepdotsHost({ children }: { children: React.ReactNode }) {
     // og kobler AppState → onForeground/onBackground. Returnerer en oprydningsfunktion.
     return setupReactNative(
       sdk,
-      { apiKey: 'YOUR_PUBLIC_API_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
+      { key: 'YOUR_APP_KEY', nodeEnv: __DEV__ ? 'development' : 'production' },
       {
         mmkv: new MMKV({ id: 'deepdots-sdk' }),
         deviceInfo: DeviceInfo,
@@ -265,7 +272,7 @@ Fra **1.4.0**, når du monterer din egen indrammede container (en `Modal`, et bo
 ```tsx
 setupReactNative(
   sdk,
-  { apiKey: 'YOUR_PUBLIC_API_KEY', renderChrome: false },
+  { key: 'YOUR_APP_KEY', renderChrome: false },
   { /* deps */ },
 );
 ```

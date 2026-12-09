@@ -7,12 +7,20 @@ El SDK de popups web de Deepdots incluye una capa de analítica integrada que re
 
 ## Configuración
 
-Añade un objeto `analytics` a `init()` con el `publicKey` y el ID de `integration` de la integración creada en tu espacio de Deepdots. Sin él, el SDK funciona en **modo dry-run**: no se envía nada, y con `debug: true` cada payload de evento se imprime en consola.
+Pasa tu app `key` a `init()` (1.25.0 o posterior). La misma clave que carga los popups también envía la analítica. La encuentras en Deepdots: abre **Integrations**, abre tu app, abre sus ajustes y copia la **SDK key**.
 
 ```ts
 import { DeepdotsPopups } from '@magicfeedback/popup-sdk';
 
 const popups = new DeepdotsPopups();
+popups.init({ key: 'YOUR_APP_KEY' });
+```
+
+Sin `key` (ni las claves `analytics` antiguas), el SDK funciona en **modo dry-run**: no se envía nada, y con `debug: true` cada payload de evento se imprime en consola.
+
+Antes de la 1.25.0, la analítica tenía sus propias claves. Siguen funcionando, y si las pasas ganan a `key`, así que elimínalas al cambiar:
+
+```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: {
@@ -23,7 +31,7 @@ popups.init({
 ```
 
 :::tip
-Omitir `analytics` es seguro durante el desarrollo: con `debug: true`, el modo dry-run imprime en consola cada payload exactamente como se enviaría, para que puedas verificar los datos antes de activarlo en producción.
+Omitir `key` y `analytics` es seguro durante el desarrollo: con `debug: true`, el modo dry-run imprime en consola cada payload exactamente como se enviaría, para que puedas verificar los datos antes de activarlo en producción.
 :::
 
 :::note[La analítica no se envía desde localhost por defecto]

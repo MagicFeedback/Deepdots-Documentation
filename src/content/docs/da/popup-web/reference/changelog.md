@@ -3,9 +3,25 @@ title: Changelog
 description: Hvad der er ændret for integratorer i hver udgivelse af Popup Web SDK'et, nyeste først, fra 1.8.2.
 ---
 
-De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.23.1**. Udgivelser før 1.8.2 er ikke angivet her.
+De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.25.0**. Udgivelser før 1.8.2 er ikke angivet her.
 
 Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, der ikke kræver handling, er stadig med, så du ved, at adfærden findes.
+
+## 1.25.0 (3. december 2026)
+
+- **Én app-nøgle: `init({ key })`.** **SDK key** fra appens indstillinger i Deepdots erstatter `apiKey` og `analytics: { publicKey, integration }`: én nøgle til popups, analytics og kontakter. De gamle nøgler virker stadig og vinder, når de sendes, så fjern dem, når du skifter. Se [Quickstart](/da/popup-web/getting-started/quickstart/#flyt-fra-de-gamle-nøgler).
+- **React Native: send `mmkv` og `deviceInfo` til `DeepdotsProvider`.** Provideren henter ikke længere disse moduler selv, hvilket fik Release-builds til at gå ned ved opstart på Expo 58 / React Native 0.88. **Tjek din Provider:** uden `mmkv`-proppen holdes tilstanden kun i hukommelsen. Se [React Native](/da/popup-web/reference/react-native/#kom-hurtigt-i-gang).
+- En popup, der besvares efter `setUserId()` (login efter `init()`), tæller nu sit visningsindtryk og starter cooldown. `setUserId()` henter popups igen for den nye bruger.
+
+## 1.24.1 (1. december 2026)
+
+- React Native: en skærms `page_view` bærer den mini-service, der var aktiv, da skærmen blev åbnet.
+
+## 1.24.0 (30. november 2026)
+
+- **Survey vist og gennemført i analytics.** Med analytics slået til sender en vist popup `deepdots_survey_shown`, og en færdig survey sender `deepdots_survey_completed`, begge med `survey_id` og `popup_id`.
+- React Native med `react-native-mmkv` v4: crash-køen og ventende analytics ryddes, når de er sendt.
+- Den `storage`, du sender, skal være synkron og skrive til disk med det samme (MMKV). En AsyncStorage-adapter taber fatale crashes.
 
 ## 1.23.1 (30. november 2026)
 

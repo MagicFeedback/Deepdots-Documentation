@@ -11,21 +11,22 @@ Inicializa el SDK y carga las definiciones de popup desde Deepdots.
 
 ```ts
 popups.init({
-  apiKey: 'YOUR_PUBLIC_API_KEY',
+  key: 'YOUR_APP_KEY',
   userId: 'customer-123', // opcional
 });
 ```
 
 | Campo    | Obligatorio | Descripción                                              |
 | -------- | ----------- | -------------------------------------------------------- |
-| `apiKey` | sí          | Tu API key pública de Deepdots.                          |
+| `key` | sí (o `apiKey`) | Tu app key, de los ajustes de la app en Deepdots (**SDK key**). Una clave para popups, analytics y contactos. Desde la **1.25.0**. Ver [Quickstart](/es/popup-web/getting-started/quickstart/#cambiar-desde-las-claves-antiguas). |
+| `apiKey` | no | Clave antigua de popups. Sigue funcionando. Si la pasas, gana a `key` en popups y contactos. |
 | `userId` | no          | Identificador enviado con cada evento de popup.          |
 | `language` | no        | Etiqueta de idioma BCP-47 (p. ej. `es-ES`). Determina tanto el contexto de analytics como la [segmentación por idioma](/es/popup-web/reference/popup-definition/#campos-que-afectan-al-comportamiento) de los popups (`segments.lang`). Se detecta automáticamente desde el navegador (o `Intl` en React Native) si se omite. Ver [Analytics → Detección de idioma](/es/popup-web/guides/analytics/#detección-de-idioma). |
 | `contactAttributes` | no | Atributos internos del usuario a enviar al Contact (requiere `userId`). Ver [`setContactAttributes`](#setcontactattributesattributes). |
 | `nodeEnv` | no | `'production'` (por defecto) o `'development'`. Elige el host de la API. Ver [Instalación](/es/popup-web/getting-started/installation/#entornos). |
 | `trackingEnabled` | no | Analítica activada (por defecto) o desactivada. Usa `false` hasta que el usuario dé su consentimiento y luego llama a `setTrackingEnabled(true)`. |
 | `appVersion` | no | Versión de tu app, que se reporta en el contexto de dispositivo de la analítica. |
-| `analytics` | no | `{ publicKey, integration }` de la integración de analítica. Sin ella, la analítica queda en modo de prueba: no se envía nada. Ver [Analítica](/es/popup-web/guides/analytics/). |
+| `analytics` | no | Claves antiguas de analítica, `{ publicKey, integration }`. No hacen falta con `key`. Si las pasas, ganan a `key` en la analítica. Sin `key` ni `analytics`, la analítica queda en modo de prueba: no se envía nada. Ver [Analítica](/es/popup-web/guides/analytics/). |
 | `trackLocalhost` | no | Por defecto `false`. En un host de desarrollo local (`localhost`, `*.localhost`, `127.x.x.x`, `0.0.0.0`, `::1`) la analítica queda en modo de prueba, para que el trabajo en local no llegue a tu proyecto de producción. `true` envía igualmente desde localhost. Los popups no se ven afectados. |
 | `allowAutomatedBrowsers` | no | Por defecto `false`. Ver la advertencia de más abajo. Solo web. |
 | `appearance` | no | `'system'`, `'light'` o `'dark'`. Ver [Modo claro y oscuro](/es/popup-web/guides/dark-mode/). |

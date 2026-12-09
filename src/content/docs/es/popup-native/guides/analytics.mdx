@@ -9,17 +9,13 @@ Los métodos helper (`track`, `trackMessage`, `setMetric`, …) tienen los **mis
 
 ## Configuración
 
-Pasa un objeto `analytics` a `InitOptions` con el `publicKey` y el `integration` id de la integración creada en tu workspace de Deepdots. Sin él, el SDK funciona en **modo dry-run**: cada payload de evento se imprime en la consola (Logcat / Xcode) pero no se envía nada.
+Pasa tu app `key` a `InitOptions` (0.8.0 o posterior). La misma clave que carga los popups también envía la analítica. La encuentras en Deepdots: abre **Integrations**, abre tu app, abre sus ajustes y copia la **SDK key**. Sin `key` (ni las claves `analytics` antiguas), el SDK funciona en **modo dry-run**: cada payload de evento se imprime en la consola (Logcat / Xcode) pero no se envía nada.
 
 ### Android
 
 ```kotlin
 val options = InitOptions(
-    popupOptions = PopupOptions(publicKey = "<your-public-key>"),
-    analytics = AnalyticsKeys(
-        publicKey = "<your-analytics-public-key>",
-        integration = "<your-integration-id>",
-    ),
+    key = "<your-app-key>",
     provideLang = { "es" },
     metadata = mapOf("userId" to "customer-123"), // opcional — identifica al usuario
 )
@@ -29,32 +25,38 @@ val sdk = DeepdotsPopups().apply { initialize(options) }
 ### iOS
 
 ```swift
-// Swift necesita todos los parámetros de InitOptions: la lista completa está en el Quickstart.
+Swift necesita todos los parámetros de `InitOptions`, en orden. `key` es el último:
+
+```swift
 let options = InitOptions(
     debug: false,
     environment: Environment.production,
     mode: nil,
-    popupOptions: PopupOptions(id: nil, publicKey: "<your-public-key>", popups: nil, companyId: nil),
+    popupOptions: PopupOptions(id: nil, publicKey: nil, popups: nil, companyId: nil),
     provideLang: { Locale.current.language.languageCode?.identifier ?? "es" },
     autoLaunch: true,
     storage: nil,
     trackingEnabled: true,
-    analytics: AnalyticsKeys(
-        publicKey: "<your-analytics-public-key>",
-        integration: "<your-integration-id>"
-    ),
+    analytics: nil,
+    onFeedbackSession: nil,
     geolocation: true,
     contactAttributes: nil,
     renderChrome: true,
     showProgressBar: nil,
-    metadata: ["userId": "customer-123"]
+    metadata: ["userId": "customer-123"],
+    appearance: nil,
+    key: "<your-app-key>"
 )
 let instance = DeepdotsSDK.DeepdotsPopups()
 instance.initialize(options: options)
 ```
 
+### Claves antiguas
+
+Antes de la 0.8.0, la analítica tenía sus propias claves: `analytics = AnalyticsKeys(publicKey = "<your-analytics-public-key>", integration = "<your-integration-id>")`, junto a `popupOptions = PopupOptions(publicKey = "<your-public-key>")`. Siguen funcionando. Si las pasas, ganan a `key`, así que elimínalas al cambiar.
+
 :::tip
-Omitir `analytics` es seguro durante el desarrollo: el modo dry-run imprime cada payload exactamente como se enviaría, así que puedes verificar el dato antes de pasar a producción.
+Omitir `key` y `analytics` es seguro durante el desarrollo: el modo dry-run imprime cada payload exactamente como se enviaría, así que puedes verificar el dato antes de pasar a producción.
 :::
 
 ---

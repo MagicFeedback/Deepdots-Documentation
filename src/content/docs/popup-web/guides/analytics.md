@@ -7,12 +7,20 @@ The Deepdots Popup SDK includes a built-in analytics layer that collects behavio
 
 ## Setup
 
-Add an `analytics` object to `init()` with the `publicKey` and `integration` ID of the integration created in your Deepdots workspace. Without it the SDK runs in **dry-run mode**, nothing is sent, and with `debug: true` every event payload is logged to the console.
+Pass your app `key` to `init()` (1.25.0 or later). The same key that loads popups also sends analytics. You find it in Deepdots: open **Integrations**, open your app, open its settings and copy the **SDK key**.
 
 ```ts
 import { DeepdotsPopups } from '@magicfeedback/popup-sdk';
 
 const popups = new DeepdotsPopups();
+popups.init({ key: 'YOUR_APP_KEY' });
+```
+
+Without `key` (or the old `analytics` keys) the SDK runs in **dry-run mode**: nothing is sent, and with `debug: true` every event payload is logged to the console.
+
+Before 1.25.0, analytics took its own keys. They still work, and if you pass them they win over `key`, so remove them when you switch:
+
+```ts
 popups.init({
   apiKey: 'YOUR_PUBLIC_API_KEY',
   analytics: {
@@ -23,7 +31,7 @@ popups.init({
 ```
 
 :::tip
-Omitting `analytics` is safe during development, with `debug: true`, dry-run mode logs every event payload to the console exactly as it would be sent, so you can verify the data before going live.
+Omitting `key` and `analytics` is safe during development, with `debug: true`, dry-run mode logs every event payload to the console exactly as it would be sent, so you can verify the data before going live.
 :::
 
 :::note[Local development is not sent by default]

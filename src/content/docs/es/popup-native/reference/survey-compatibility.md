@@ -23,7 +23,8 @@ El nativo 0.7.10 se etiquetó pero nunca se publicó. Actualiza las apps nativas
 
 | SDK de popup | SDK de encuestas incluido | SDK de encuestas soportados | Versiones de encuesta que sigue |
 |---|---|---|---|
-| Nativo 0.7.14 (Android, iOS) | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
+| Nativo 0.7.15 y 0.8.0 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
+| Nativo 0.7.14 | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
 | Nativo 0.7.13 | 2.2.44 | 2.2.38 a 2.2.44 | 3.4.1, 3.6.0 |
 | Nativo 0.7.11 y 0.7.12 | 2.2.39 | 2.2.38, 2.2.39 | 3.4.1, 3.6.0 |
 | Nativo 0.7.9 y anteriores | 2.2.31 (0.7.9) | Fijo | Ninguna: siempre el SDK de encuestas incluido |
