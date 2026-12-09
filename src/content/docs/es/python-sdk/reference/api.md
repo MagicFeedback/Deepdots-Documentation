@@ -25,6 +25,8 @@ client = Deepdots(
 | `password` | string | — | Contraseña del usuario de API |
 | `base_url` | string | `"https://api.magicfeedback.io"` | URL raíz de la API (producción) |
 | `auth_source` | string | `"datastore"` | De dónde sale el token. Pasa `"identity"` para iniciar sesión con `user` y `password` a través de la API (`POST /auth/token`), que es lo que necesitas fuera del propio Google Cloud de Deepdots. El valor por defecto busca primero un token cacheado en el Google Cloud Datastore de Deepdots e inicia sesión con `user` y `password` cuando no lo hay |
+| `timeout` | tupla o número | `(10, 600)` | Segundos `(connect, read)` de cada llamada a la API, o un número para ambos (SDK 1.0.27). La API termina cualquier request a los 10 minutos, así que el valor por defecto solo evita que una conexión muerta se quede colgada para siempre. `None` espera sin límite, como hasta la 1.0.26 |
+| `pool_maxsize` | int | `10` | Conexiones keep-alive que el cliente guarda por host y por hilo (SDK 1.0.27) |
 
 El constructor inicia sesión de inmediato. Si falla, lanza `requests.HTTPError` (SDK 1.0.25): `401` si el email o la contraseña son incorrectos, `403` si la cuenta de inicio de sesión está deshabilitada, `429` tras demasiados intentos fallidos, `502` si no se puede contactar con el proveedor de identidad. Los tokens de inicio de sesión duran una hora.
 
@@ -62,6 +64,15 @@ Renueva el token y lo actualiza en todos los clientes de sub-API. Con `auth_sour
 
 ```python
 client.refresh_token()
+```
+
+#### `close()`
+
+Cierra las conexiones del cliente (SDK 1.0.27). El cliente reutiliza sus conexiones entre llamadas, una por hilo, así que un proceso de larga duración puede cerrarlo al terminar; llamarlo después lanza `RuntimeError`. Un cliente usado como context manager se cierra solo. Un cliente que nunca se cierra sigue funcionando como antes.
+
+```python
+with Deepdots(user="you@example.com", password="your-password") as client:
+    client.feedbacks.get()
 ```
 
 ---

@@ -7,6 +7,11 @@ Every published release, newest first. Dates are the PyPI publication dates.
 
 To install a specific version, see [Installation](/python-sdk/getting-started/installation/).
 
+## 1.0.27 — 2026-12-09
+
+- **API calls no longer wait forever on a dead connection.** Every call has a timeout of 10 seconds to connect and 600 seconds to read. The API ends any request at 10 minutes, so this never cuts a call the API could still answer. Change it per client with `timeout=`, or pass `timeout=None` to wait without limit as before. See [Constructor parameters](/python-sdk/reference/api/#constructor-parameters).
+- **The client reuses its connections.** Calls of one client share their connections (one per thread) instead of opening a new one, with a new TLS handshake, for every call. Call `close()` when you are done with a client, or use it as a context manager: `with Deepdots(...) as client:`. See [`close()`](/python-sdk/reference/api/#close).
+
 ## 1.0.26 — 2026-11-19
 
 - New `metrics.kpi_ranking()`: the KPIs your dashboards show, per value of a metric, for example CSAT per agent or per team, for one day or any period. See [MetricsAPI](/python-sdk/reference/api/#metricsapi).

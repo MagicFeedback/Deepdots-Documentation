@@ -25,6 +25,8 @@ client = Deepdots(
 | `password` | string | — | API user's password |
 | `base_url` | string | `"https://api.magicfeedback.io"` | API root URL (production) |
 | `auth_source` | string | `"datastore"` | Where the token comes from. Pass `"identity"` to sign in with `user` and `password` through the API (`POST /auth/token`), which is what you want outside Deepdots' own Google Cloud. The default first looks for a token cached in Deepdots' Google Cloud Datastore and signs in with `user` and `password` when there is none |
+| `timeout` | tuple or number | `(10, 600)` | `(connect, read)` seconds for every API call, or one number for both (SDK 1.0.27). The API ends any request at 10 minutes, so the default only stops a dead connection from hanging forever. `None` waits without limit, as up to 1.0.26 |
+| `pool_maxsize` | int | `10` | Keep-alive connections the client keeps per host and thread (SDK 1.0.27) |
 
 The constructor signs in straight away. If that fails, it raises `requests.HTTPError` (SDK 1.0.25): `401` for a wrong email or password, `403` if the sign-in account is disabled, `429` after too many failed attempts, `502` if the identity provider can't be reached. A signed-in token lasts one hour.
 
@@ -62,6 +64,15 @@ Renew the token and update it for every sub-API client. With `auth_source="ident
 
 ```python
 client.refresh_token()
+```
+
+#### `close()`
+
+Close the client's connections (SDK 1.0.27). The client reuses its connections across calls, one per thread, so a long-running process can close it when done; calling it afterwards raises `RuntimeError`. A client used as a context manager closes itself. A client that is never closed still works as before.
+
+```python
+with Deepdots(user="you@example.com", password="your-password") as client:
+    client.feedbacks.get()
 ```
 
 ---
