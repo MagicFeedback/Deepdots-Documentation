@@ -5,6 +5,10 @@ sidebar:
   order: 4
 ---
 
+## 2026-12
+
+- **Entregas de mensajes.** `PUT /messaging/deliveries` recibe los totales diarios de entregas de tu backend por mensaje o tarea in-app, con una API key de servidor. Volver a enviar un día reemplaza sus totales. Ver [Entregas de mensajes](/es/rest-api/guides/message-deliveries/).
+
 ## 2026-11
 
 - **Los contactos también se buscan por `externalId`.** Cuando ningún contacto activo tiene el email que envías, `POST /crm/contacts/upsert` y `POST /crm/contacts/upsert/batch` actualizan el contacto con el `externalId` que envías, sea cual sea su estado, en lugar de crear otro. Ese contacto toma el email que envías y vuelve a estar activo si estaba eliminado; uno dado de baja sigue dado de baja. `POST /crm/contacts` con un `externalId` que tu compañía ya tiene actualiza y devuelve ese contacto de la misma forma, en lugar de crear uno. Ver [Gestionar contactos](/es/rest-api/guides/contacts/#cómo-funcionan-las-actualizaciones).
