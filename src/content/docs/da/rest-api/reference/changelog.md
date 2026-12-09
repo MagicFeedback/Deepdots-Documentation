@@ -5,6 +5,10 @@ sidebar:
   order: 4
 ---
 
+## 2026-12
+
+- **Leveringstal for beskeder.** `PUT /messaging/deliveries` tager din backends daglige leveringstal pr. in-app-besked eller opgave med en server-API-nøgle. Sender du en dag igen, erstattes dens tal. Se [Leveringstal for beskeder](/da/rest-api/guides/message-deliveries/).
+
 ## 2026-11
 
 - **Kontakter matches også på `externalId`.** Når ingen aktiv kontakt har den e-mail, du sender, opdaterer `POST /crm/contacts/upsert` og `POST /crm/contacts/upsert/batch` kontakten med det `externalId`, du sender, uanset dens status, i stedet for at oprette en ny. Kontakten får den e-mail, du sender, og bliver aktiv igen, hvis den var slettet; en afmeldt kontakt forbliver afmeldt. `POST /crm/contacts` med et `externalId`, som din virksomhed allerede har, opdaterer og returnerer den kontakt på samme måde i stedet for at oprette en. Se [Administrer kontakter](/da/rest-api/guides/contacts/#sådan-virker-opdateringer).
