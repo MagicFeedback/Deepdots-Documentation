@@ -16,6 +16,8 @@ El plugin conecta el SDK al ciclo de vida de la app por sí solo tras `init()`. 
 
 Los estados transitorios, como una llamada entrante o el app switcher de iOS, no cierran la sesión, así que una visita no se parte en dos.
 
+Desde NEXT_FLUTTER puedes apagarlo con `autoTrack: DeepdotsAutoTrack(lifecycle: false)`. Entonces las sesiones ya no se cierran cuando la app pasa a background; solo se cierran con `endSession()`, `setUserId()` o `setTrackingEnabled(false)`.
+
 ## Sesiones
 
 Una sesión es una visita continua. Se abre en `init()`, cuando la app vuelve a foreground, cuando se activa el tracking y tras un cambio de usuario. Se cierra cuando:

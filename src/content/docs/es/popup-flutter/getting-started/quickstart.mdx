@@ -7,15 +7,13 @@ sidebar:
 
 Los popups se configuran en Deepdots y se descargan en tiempo de ejecución. Para ver uno en tu app solo necesitas tu app key, el plugin inicializado y tus pantallas reportadas al SDK.
 
+Desde **NEXT_FLUTTER** el plugin también reporta solo los errores de Dart no capturados. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo).
+
 ## Antes de empezar: obtén tu app key
 
 En Deepdots, abre **Integrations**, abre tu app y abre sus ajustes. Copia la **SDK key** que aparece debajo de Install. Esta única clave envía la analítica, carga los popups de la app y vincula a los usuarios registrados como contactos.
 
 `key` necesita `deepdots_popups` **1.3.0** o posterior (ver [Instalación](/es/popup-flutter/getting-started/installation/)). Las versiones anteriores solo aceptan las [claves antiguas](#cambiar-desde-las-claves-antiguas).
-
-:::note[Una sola app key llega a Flutter]
-Los SDK web y nativo ya aceptan una única app `key` (la **SDK key** de los ajustes de tu app en Deepdots) para popups, analítica y contactos. El plugin de Flutter recibirá `key` en su próxima versión. Hasta entonces, sigue usando `publicKey` y, para la analítica, `analyticsPublicKey` con `analyticsIntegration`, como se muestra en esta página. Seguirán funcionando después de la versión.
-:::
 
 ## 1. Inicializa el plugin
 
@@ -45,6 +43,46 @@ Future<void> main() async {
 ```
 
 `init()` es idempotente: una segunda llamada no hace nada. El ciclo de vida de la app (foreground y background) lo gestiona el plugin; no hay nada más que cablear.
+
+## Qué detecta el plugin por sí solo
+
+Desde **NEXT_FLUTTER** estas señales están activadas por defecto (`autoTrack` en `init()`):
+
+| Señal | Qué hace el plugin | Cómo apagarla |
+|---|---|---|
+| Foreground y background (inicio y fin de sesión) | Escucha el ciclo de vida de la app tras `init()`. | `DeepdotsAutoTrack(lifecycle: false)` |
+| Pantallas | `DeepdotsNavigatorObserver` reporta las rutas con nombre. | `DeepdotsAutoTrack(screens: false)` |
+| Scroll | `DeepdotsScrollListener` reporta la profundidad de scroll. | `DeepdotsAutoTrack(scroll: false)` |
+| Errores de Dart no capturados | Reporta los errores del framework (`FlutterError.onError`) como `error` y los errores asíncronos no capturados (`PlatformDispatcher.instance.onError`) como `fatal`. | `DeepdotsAutoTrack(errors: false)` |
+
+Apaga solo lo que necesites. Las demás señales siguen activas:
+
+```dart
+await DeepdotsPopups.init(
+  key: 'YOUR_APP_KEY',
+  autoTrack: const DeepdotsAutoTrack(errors: false),
+);
+```
+
+- `DeepdotsAutoTrack.none()` lo apaga todo.
+- Cuenta el `autoTrack` del primer `init()`.
+- Con `screens: false` o `scroll: false` el observer y el listener no envían nada. `setPath()` y `onScroll()` siguen funcionando.
+- Con `lifecycle: false` las sesiones ya no se cierran cuando la app pasa a background. Se siguen cerrando con `endSession()`, `setUserId()` y `setTrackingEnabled(false)`.
+- `clicks` existe para que las opciones coincidan con los demás SDK de Deepdots. Flutter no tiene clics automáticos: usa `triggerClick()`.
+
+### Los errores y tus herramientas de crashes
+
+- **Tus handlers siguen funcionando.** El plugin instala sus handlers una vez y siempre llama a los que ya había (Sentry, Crashlytics o el tuyo), así que siguen recibiendo todos los errores. Llama a `init()` **después** de configurar esas herramientas: Crashlytics sustituye `FlutterError.onError` en vez de encadenarse, así que si se configura después de `init()` el plugin deja de ver los errores del framework.
+- **Sin duplicados.** Si tus handlers ya llaman a `DeepdotsPopups.reportError`, el mismo error se envía una sola vez.
+- **`runZonedGuarded`.** Si tu app corre dentro de `runZonedGuarded` (la configuración antigua de Sentry y Crashlytics), los errores asíncronos no capturados van a esa zona y nunca llegan al plugin. Llama a `reportError` desde el handler de la zona, o pasa a `PlatformDispatcher.instance.onError`:
+
+```dart
+runZonedGuarded(() => runApp(const MyApp()), (error, stack) {
+  DeepdotsPopups.reportError(error, stackTrace: stack, severity: 'fatal', handled: false);
+});
+```
+
+Los errores que capturas tú siguen yendo por [`reportError`](/es/popup-flutter/guides/analytics/#errores).
 
 ## 2. Dispara un popup
 
@@ -106,6 +144,7 @@ await DeepdotsPopups.setTrackingEnabled(true);
 | `showProgressBar` | `bool?` | `null` | Fuerza la barra de progreso activada o desactivada. `null` sigue la configuración de la encuesta. |
 | `metadata` | `Map<String, Object?>?` | `null` | Se envía con cada respuesta de encuesta. Los valores `null` se descartan; `userId` tiene prioridad sobre una clave `userId` aquí. |
 | `appearance` | `DeepdotsAppearance?` | `null` | Modo claro u oscuro. `null` mantiene los colores del Style de la encuesta. Ver [Modo claro y oscuro](/es/popup-flutter/guides/dark-mode/). |
+| `autoTrack` | `DeepdotsAutoTrack` | todo activado | Lo que el plugin detecta por sí solo. Desde NEXT_FLUTTER. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo). |
 
 ## Cambiar desde las claves antiguas
 

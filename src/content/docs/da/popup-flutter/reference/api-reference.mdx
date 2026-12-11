@@ -74,7 +74,7 @@ Disse metoder kræver en synlig skærm og fejler med `PlatformException(no_conte
 | `trackMessage({required stage, required id, required title, required channel, campaign, value, currency, params})` | Trin for en push- eller in-app-besked. |
 | `enterMiniService(String name, [String? entryPointType])` | Indgang til et afgrænset flow. |
 | `exitMiniService(String name)` | Udgang fra det flow, med dets varighed. |
-| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App-fejl. |
+| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App-fejl. Fra NEXT_FLUTTER rapporteres ufangede fejl for dig; brug den til fejl, du selv fanger. |
 | `flushAnalytics()` | Sender det ventende batch nu. |
 
 Se [Analytics](/da/popup-flutter/guides/analytics/).
@@ -123,6 +123,22 @@ DeepdotsScrollListener(child: ListView(children: items));
 |---|---|---|
 | `sessionId` | `String` | Id'et på den feedback, sessionen bliver til. |
 | `closed` | `bool` | `false`, når sessionens første batch accepteres; `true`, når dens afsluttende batch accepteres. |
+
+## `DeepdotsAutoTrack`
+
+Hvad pluginet opdager af sig selv, givet som `init(autoTrack: ...)`. Fra NEXT_FLUTTER. Alle felter er `true` som standard; `DeepdotsAutoTrack.none()` sætter dem alle til `false`.
+
+| Felt | Med `false` |
+|---|---|
+| `lifecycle` | Ingen livscyklus-listener: sessioner lukker ikke i background. |
+| `screens` | `DeepdotsNavigatorObserver` sender ingenting. `setPath()` virker stadig. |
+| `scroll` | `DeepdotsScrollListener` sender ingenting. `onScroll()` virker stadig. |
+| `clicks` | Ingen ændring. Flutter har ingen automatiske klik; brug `triggerClick()`. |
+| `errors` | Der installeres ingen fejl-handlers. `reportError()` virker stadig. |
+
+```dart
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY', autoTrack: const DeepdotsAutoTrack(errors: false));
+```
 
 ## `DeepdotsAppearance`
 

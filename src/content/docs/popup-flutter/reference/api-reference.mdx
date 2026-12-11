@@ -74,7 +74,7 @@ These methods need a visible screen and fail with `PlatformException(no_context)
 | `trackMessage({required stage, required id, required title, required channel, campaign, value, currency, params})` | Stage of a push or in-app message. |
 | `enterMiniService(String name, [String? entryPointType])` | Entry into a bounded flow. |
 | `exitMiniService(String name)` | Exit from that flow, with its duration. |
-| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App error. |
+| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App error. From NEXT_FLUTTER uncaught errors are reported for you; use it for errors you catch. |
 | `flushAnalytics()` | Sends the pending batch now. |
 
 See [Analytics](/popup-flutter/guides/analytics/).
@@ -123,6 +123,22 @@ DeepdotsScrollListener(child: ListView(children: items));
 |---|---|---|
 | `sessionId` | `String` | Id of the feedback the session becomes. |
 | `closed` | `bool` | `false` when the session's first batch is accepted; `true` when its closing batch is. |
+
+## `DeepdotsAutoTrack`
+
+What the plugin detects by itself, passed as `init(autoTrack: ...)`. From NEXT_FLUTTER. All fields are `true` by default; `DeepdotsAutoTrack.none()` sets them all to `false`.
+
+| Field | With `false` |
+|---|---|
+| `lifecycle` | No lifecycle listener: sessions do not close on background. |
+| `screens` | `DeepdotsNavigatorObserver` sends nothing. `setPath()` still works. |
+| `scroll` | `DeepdotsScrollListener` sends nothing. `onScroll()` still works. |
+| `clicks` | No change. Flutter has no automatic clicks; use `triggerClick()`. |
+| `errors` | No error handlers are installed. `reportError()` still works. |
+
+```dart
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY', autoTrack: const DeepdotsAutoTrack(errors: false));
+```
 
 ## `DeepdotsAppearance`
 

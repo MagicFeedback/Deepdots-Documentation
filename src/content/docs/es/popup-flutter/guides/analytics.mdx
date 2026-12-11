@@ -74,7 +74,19 @@ Las métricas solo viven en memoria y se descartan en un cambio de usuario.
 
 ## Errores
 
-Reporta los errores de la app con `reportError`. Aparecen como eventos `deepdots_app_crash`. Para capturar los errores de Flutter, llámalo desde `FlutterError.onError` y `PlatformDispatcher.instance.onError`:
+Los errores aparecen como eventos `deepdots_app_crash`.
+
+Desde **NEXT_FLUTTER** el plugin reporta los errores de Dart no capturados, sin código (ver [Qué detecta el plugin por sí solo](/es/popup-flutter/getting-started/quickstart/#qué-detecta-el-plugin-por-sí-solo)). Usa `reportError` para los errores que capturas tú:
+
+```dart
+try {
+  await checkout();
+} catch (error, stack) {
+  DeepdotsPopups.reportError(error, stackTrace: stack, context: {'screen': '/checkout'});
+}
+```
+
+En versiones anteriores, o con `autoTrack: DeepdotsAutoTrack(errors: false)`, llámalo desde `FlutterError.onError` y `PlatformDispatcher.instance.onError`:
 
 ```dart
 FlutterError.onError = (details) {

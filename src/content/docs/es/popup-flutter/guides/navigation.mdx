@@ -29,6 +29,7 @@ El observer reporta la nueva ruta en push y replace, y la ruta de debajo en pop.
 
 - **Solo se reportan las rutas de página con nombre.** Los diálogos, los bottom sheets y las rutas sin nombre se ignoran: no son pantallas, y reportarlos cortaría la visita de la pantalla de debajo.
 - **La primera ruta puede llegar antes de que termine `init()`.** El plugin la guarda y la envía en cuanto el SDK está listo.
+- **Para pararlo sin quitarlo**, desde NEXT_FLUTTER: `autoTrack: DeepdotsAutoTrack(screens: false)` en `init()`. El observer deja de enviar nada y `setPath()` sigue funcionando. `DeepdotsAutoTrack(scroll: false)` hace lo mismo con `DeepdotsScrollListener`.
 
 ## Sin rutas con nombre: `setPath`
 

@@ -16,6 +16,8 @@ Pluginet forbinder selv SDK'et til app-livscyklussen efter `init()`. Der er inte
 
 Forbigående tilstande, som et indgående opkald eller app-switcheren på iOS, lukker ikke sessionen, så ét besøg ikke deles i to.
 
+Fra NEXT_FLUTTER kan du slå det fra med `autoTrack: DeepdotsAutoTrack(lifecycle: false)`. Så lukker sessioner ikke længere, når appen går i background; de lukker kun med `endSession()`, `setUserId()` eller `setTrackingEnabled(false)`.
+
 ## Sessioner
 
 En session er ét sammenhængende besøg. Den åbnes ved `init()`, når appen vender tilbage til foreground, når tracking slås til, og efter et brugerskift. Den lukkes, når:
