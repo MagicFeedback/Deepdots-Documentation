@@ -57,7 +57,7 @@ Los siguientes datos se recopilan **sin ningún código adicional** mientras el 
 Cada flush (pestaña oculta, página cerrada o `flushAnalytics()` manual) envía los eventos acumulados como un lote. El backend agrupa los lotes por sesión para que veas una única línea de tiempo por visita de usuario, no un registro por flush.
 
 :::note[React Native]
-En React Native la History API no está disponible. Usa [`setScreen(name)`](#react-native) para reportar la navegación manualmente. El SDK sigue el `AppState` de la app por sí mismo, así que no hay nada que conectar para el ciclo de vida (ver [React Native](#react-native)).
+En React Native la History API no está disponible. Desde NEXT_WEB, `useDeepdotsNavigation(ref)` sigue React Navigation por ti; si no, usa [`setScreen(name)`](#react-native) para reportar la navegación manualmente. El SDK sigue el `AppState` de la app por sí mismo, así que no hay nada que conectar para el ciclo de vida (ver [React Native](#react-native)).
 :::
 
 ### Detección de idioma
@@ -460,11 +460,9 @@ Para desactivar por completo la búsqueda de país y ciudad, pon `geolocation: f
 
 ## React Native
 
-En React Native, dos comportamientos automáticos requieren integración explícita del host:
-
 ### Tracking de navegación
 
-Como la History API no está disponible, reporta los cambios de pantalla manualmente tras cada evento de navegación:
+La History API no está disponible en React Native. Desde **NEXT_WEB**, pasa tu ref de React Navigation a `useDeepdotsNavigation(ref)` y el SDK reporta cada pantalla (ver [React Native → Pantallas, scroll y clics](/es/popup-web/reference/react-native/#pantallas-scroll-y-clics)). Antes de eso, o con otro navegador, reporta los cambios de pantalla manualmente tras cada evento de navegación. Un `setScreen` manual desactiva la detección automática en la instancia:
 
 ```ts
 // En el callback onStateChange de React Navigation:
@@ -478,7 +476,7 @@ El SDK escucha `AppState` por sí mismo (`autoTrack.lifecycle`, activado por def
 Volver a la app en menos de 5 minutos continúa la misma sesión (desde la **1.21.0**). Pasado ese tiempo, empieza una sesión nueva.
 
 :::tip
-El `<DeepdotsProvider>` de `@magicfeedback/popup-sdk/react-native` (y `setupReactNative()` por debajo) conecta el ciclo de vida por ti, pero **no** `setScreen`: la navegación siempre debe reportarse desde tu navegador. Consulta la [referencia de React Native](/es/popup-web/reference/react-native/) para la configuración completa.
+El `<DeepdotsProvider>` de `@magicfeedback/popup-sdk/react-native` (y `setupReactNative()` por debajo) conecta el ciclo de vida por ti. La navegación necesita `useDeepdotsNavigation(ref)` (desde NEXT_WEB) o llamadas a `setScreen` desde tu navegador. Consulta la [referencia de React Native](/es/popup-web/reference/react-native/) para la configuración completa.
 :::
 
 ---

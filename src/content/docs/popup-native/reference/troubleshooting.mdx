@@ -11,11 +11,12 @@ Check:
 
 - `initialize(...)` or `init(...)` was called only once on a fresh instance
 - a valid `publicKey` is present
-- `attachContext(...)` was called with a valid platform context
-- `setPath(...)` matches the paths expected by popup segmentation
+- there is a screen to show the popup on. From NEXT_NATIVE the SDK detects it; if you call `attachContext(...)`, it must be a valid platform context, and it pins that one
+- the current path matches the paths expected by popup segmentation. Detected screens are `/ClassName` (for example `/CheckoutActivity`): rename them with `screenName` or configure that path in Deepdots
+- in SwiftUI or Compose apps, each screen is reported with `setPath(...)` or `TrackDeepdotsScreen` (those screens are not detected)
 - the app language (`provideLang`, or the device language) is in the popup's language list (`segments.lang`)
 - `autoLaunch` is enabled, or `autoLaunch()` is called after initialization
-- the delay set in Deepdots has passed. A popup that is still waiting is cancelled when the user moves to another screen with `setPath` or when the app goes to the background
+- the delay set in Deepdots has passed. A popup that is still waiting is cancelled when the user moves to another screen or when the app goes to the background, whether the SDK detected it or you called `setPath` / `onBackground`
 
 ## A popup appears late or after a dialog
 

@@ -62,11 +62,11 @@ Omitting `key` and `analytics` is safe during development — dry-run mode print
 
 ## Automatic data
 
-The following data is collected with **zero extra code** once the SDK is initialized, tracking is enabled, and you wire the [lifecycle and navigation](#lifecycle-and-navigation) hooks:
+The following data is collected with **zero extra code** once the SDK is initialized and tracking is enabled. From NEXT_NATIVE the SDK detects the [lifecycle and screens](#lifecycle-and-navigation) by itself:
 
 | Data | How | Where it appears |
 | --- | --- | --- |
-| Screen views (`deepdots_page_view`) | [`setPath()`](#navigation) on each navigation | Events |
+| Screen views (`deepdots_page_view`) | Detected screens, or [`setPath()`](#navigation) on each navigation | Events |
 | Active engagement time (`deepdots_user_engagement`) | Foreground/background lifecycle | Events |
 | Persistent user identity (`user_id`) | Generated on first launch, stored in `SharedPreferences` (Android) / `NSUserDefaults` (iOS) | Metadata |
 | Device type, OS version, device model, app version | Collected from the platform | Context |
@@ -82,7 +82,9 @@ Leave `InitOptions.storage` as `null` and the SDK uses the persistent default (`
 
 ## Lifecycle and navigation
 
-Unlike the browser, the native SDK cannot observe navigation or foreground/background transitions on its own. Two hooks must be wired by the host — without them there are no `page_view` events, no engagement time, and no session boundaries.
+From NEXT_NATIVE the SDK detects both by itself: the app lifecycle opens and closes sessions, and Activities, Fragments and UIKit view controllers become screens (`/CheckoutActivity`). Turn either off with `autoTrack` (see [Quickstart](/popup-native/getting-started/quickstart/#2-what-the-sdk-detects-by-itself)). SwiftUI and Compose screens are not detected, so report those with `setPath`.
+
+The manual hooks below still work. On older versions they are required: without them there are no `page_view` events, no engagement time and no session boundaries. A manual call turns off the matching detection for that instance.
 
 ### Navigation
 
@@ -99,7 +101,7 @@ The path also feeds popup route triggers and route-exit popups, so keep it curre
 
 ### Sessions and engagement
 
-Connect the SDK to the app lifecycle so a session opens in the foreground and closes in the background.
+The SDK detects this by itself from NEXT_NATIVE. To do it yourself, connect the SDK to the app lifecycle so a session opens in the foreground and closes in the background.
 
 #### Android
 

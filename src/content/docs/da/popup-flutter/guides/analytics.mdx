@@ -74,7 +74,19 @@ Metrics ligger kun i hukommelsen og kasseres ved et brugerskift.
 
 ## Fejl
 
-Rapportér app-fejl med `reportError`. De vises som `deepdots_app_crash`-events. For at fange Flutter-fejl skal du kalde den fra `FlutterError.onError` og `PlatformDispatcher.instance.onError`:
+Fejl vises som `deepdots_app_crash`-events.
+
+Fra **NEXT_FLUTTER** rapporterer pluginet ufangede Dart-fejl uden kode (se [Hvad pluginet opdager af sig selv](/da/popup-flutter/getting-started/quickstart/#hvad-pluginet-opdager-af-sig-selv)). Brug `reportError` til fejl, du selv fanger:
+
+```dart
+try {
+  await checkout();
+} catch (error, stack) {
+  DeepdotsPopups.reportError(error, stackTrace: stack, context: {'screen': '/checkout'});
+}
+```
+
+I tidligere versioner, eller med `autoTrack: DeepdotsAutoTrack(errors: false)`, skal du kalde den fra `FlutterError.onError` og `PlatformDispatcher.instance.onError`:
 
 ```dart
 FlutterError.onError = (details) {

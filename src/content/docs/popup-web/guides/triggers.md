@@ -19,6 +19,10 @@ However, depending on the trigger type, your application may need to do somethin
 
 Every trigger can also have a **Delay** (in seconds) set in Deepdots. See [Delay](#delay).
 
+:::note[React Native]
+There is no DOM in React Native. From **NEXT_WEB**, `exit` follows the current screen, `scroll` comes from `DeepdotsScrollView`, `useDeepdotsScroll()` or `onScroll(percentage)`, and `click` from `triggerClick(id)`. See [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks).
+:::
+
 ---
 
 ## `time_on_page`
@@ -185,7 +189,7 @@ A popup can wait after its trigger fires. The wait is set as **Delay (seconds)**
 - The delay counts from the moment the trigger fires (for `time_on_page`, after the time on the page).
 - For `exit`, the delay is the wait on the next route.
 - Firing the same trigger again while the popup waits does not restart or duplicate it.
-- A route change, or the app going to the background in React Native, cancels a pending popup.
+- A route change, or in React Native a screen change or the app going to the background, cancels a pending popup.
 - When the delay ends, the SDK checks everything again (segments, language, cooldowns). If the same popup was already shown in the meantime, it is dropped.
 - A delay of 0, or no delay, shows the popup at once.
 

@@ -5,6 +5,15 @@ description: Qué ha cambiado para quien integra el SDK nativo de popups en cada
 
 Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **0.8.2**. Las versiones anteriores a la 0.8.0 no aparecen aquí.
 
+## NEXT_NATIVE (sin publicar)
+
+- **Auto-detección: instala, `initialize` y listo.** El SDK detecta el ciclo de vida de la app (`ProcessLifecycleOwner` en Android, notificaciones de primer y segundo plano en iOS), el contexto donde mostrar los popups (la Activity en pantalla o la key window) y las pantallas (nombres de Activity y Fragment en Android, view controllers de UIKit en iOS, como `/NombreDeClase`). En iOS también captura excepciones de Kotlin no capturadas. Ya no necesitas `onForeground`, `onBackground`, `attachContext` ni `setPath`. Ver [Lo que el SDK detecta solo](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo).
+- **Opciones nuevas:** `InitOptions.autoTrack = AutoTrack(lifecycle, screens, scroll, clicks, errors)`, todo activo, y `InitOptions.screenName` para renombrar las pantallas detectadas. `scroll` y `clicks` todavía no detectan nada en native. Helper de Compose `TrackDeepdotsScreen(sdk, name)`.
+- **Una llamada manual gana.** La primera llamada a `onForeground` / `onBackground` desactiva el ciclo de vida automático, la primera a `setPath` desactiva las pantallas automáticas y `attachContext` fija el contexto. **Una app que ya las llama envía los mismos datos que antes.**
+- **Las pantallas SwiftUI no se detectan.** Mantén `setPath` ahí (hay un modificador pequeño en el Quickstart). Las pantallas Fragment necesitan `androidx.fragment` en la app.
+- **Swift:** `autoTrack` y `screenName` van al final, después de `appearance` y `key`. Los inicializadores antiguos siguen compilando.
+- **Android:** nueva dependencia `androidx.lifecycle:lifecycle-process`.
+
 ## 0.8.2 (10 de diciembre de 2026)
 
 - **El id anónimo ya no crea un contacto.** Cuando el host no pasa `userId` (en `metadata` o `setUserId()`), la petición de popups lleva `anonymous=true`. La API sirve entonces los popups sin crear un contacto para ese dispositivo; el contacto se crea con el primer evento del popup. Antes, cada teléfono que abría la app se convertía en contacto, aunque nunca se mostrara un popup. Una API anterior ignora el parámetro.

@@ -7,6 +7,13 @@ sidebar:
 
 Every release, newest first.
 
+## NEXT_FLUTTER (unreleased)
+
+- **Uncaught Dart errors are reported with no code.** `init()` installs `FlutterError.onError` (reported as `error`) and `PlatformDispatcher.instance.onError` (reported as `fatal`), both as unhandled. It always calls the handlers that were set before, so Sentry, Crashlytics or your own keep receiving every error. Call `init()` after setting them up. Errors Flutter marks `silent` are not reported. See [What the plugin detects by itself](/popup-flutter/getting-started/quickstart/#what-the-plugin-detects-by-itself).
+- **New `autoTrack` option:** `DeepdotsAutoTrack(lifecycle, screens, scroll, clicks, errors)`, all on, same names as the other Deepdots SDKs. Each flag turns one signal off.
+- **No duplicates** if your handlers already call `reportError`: the same error is sent once.
+- **`runZonedGuarded`:** errors caught by that zone do not reach the plugin. Call `reportError` from the zone handler.
+
 ## 1.3.2
 
 Install it with `deepdots_popups: ^1.3.2`.

@@ -5,6 +5,15 @@ description: What changed for integrators in each release of the Popup Native SD
 
 The changes that affect how you integrate or what your team sees. Current release: **0.8.2**. Releases before 0.8.0 are not listed here.
 
+## NEXT_NATIVE (unreleased)
+
+- **Auto-detection: install, `initialize`, done.** The SDK detects the app lifecycle (Android `ProcessLifecycleOwner`, iOS foreground and background notifications), the context to show popups in (the Activity on screen or the key window) and the screens (Activity and Fragment names on Android, UIKit view controllers on iOS, as `/ClassName`). On iOS it also captures uncaught Kotlin exceptions. You no longer need `onForeground`, `onBackground`, `attachContext` or `setPath`. See [What the SDK detects by itself](/popup-native/getting-started/quickstart/#2-what-the-sdk-detects-by-itself).
+- **New options:** `InitOptions.autoTrack = AutoTrack(lifecycle, screens, scroll, clicks, errors)`, all on, and `InitOptions.screenName` to rename detected screens. `scroll` and `clicks` detect nothing on native yet. Compose helper `TrackDeepdotsScreen(sdk, name)`.
+- **A manual call wins.** The first `onForeground` / `onBackground` turns automatic lifecycle off, the first `setPath` turns automatic screens off and `attachContext` pins the context. **An app that already calls them sends the same data as before.**
+- **SwiftUI screens are not detected.** Keep `setPath` there (a small modifier is in the Quickstart). Fragment screens need `androidx.fragment` in the app.
+- **Swift:** `autoTrack` and `screenName` go last, after `appearance` and `key`. The older initializers still compile.
+- **Android:** new dependency `androidx.lifecycle:lifecycle-process`.
+
 ## 0.8.2 (10 December 2026)
 
 - **The anonymous id no longer creates a contact.** When the host passes no `userId` (in `metadata` or `setUserId()`), the popups request carries `anonymous=true`. The API then serves the popups without creating a contact for that device; the contact is created on the first popup event. Before, every phone that opened the app became a contact, even if no popup was shown. An older API ignores the parameter.

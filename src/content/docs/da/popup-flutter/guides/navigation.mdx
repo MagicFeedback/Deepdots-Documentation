@@ -29,6 +29,7 @@ Observeren rapporterer den nye route ved push og replace, og den underliggende r
 
 - **Kun page routes med et navn rapporteres.** Dialoger, bottom sheets og routes uden navn ignoreres: de er ikke skærme, og at rapportere dem ville afbryde besøget på den underliggende skærm.
 - **Den første route kan ankomme, før `init()` er færdig.** Pluginet gemmer den og sender den, så snart SDK'et er klar.
+- **For at stoppe den uden at fjerne den**, fra NEXT_FLUTTER: `autoTrack: DeepdotsAutoTrack(screens: false)` i `init()`. Observeren sender så ingenting, og `setPath()` virker stadig. `DeepdotsAutoTrack(scroll: false)` gør det samme for `DeepdotsScrollListener`.
 
 ## Uden navngivne routes: `setPath`
 

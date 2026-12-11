@@ -27,6 +27,8 @@ description: Core option types, trigger shapes, and lifecycle events defined in 
 | `showProgressBar` | `null` | Progress label and bar under the popup header |
 | `appearance` | `null` | Light, dark or system popup. `null` follows the survey Style colours |
 | `metadata` | `null` | Arbitrary host metadata forwarded to the backend |
+| `autoTrack` | `AutoTrack()` (all on) | What the SDK detects by itself. From **NEXT_NATIVE**. See [`AutoTrack`](#autotrack) |
+| `screenName` | `null` | Renames a detected screen: gets the class name, returns the path to use, or `null` to keep it. Not applied to `setPath()`. From **NEXT_NATIVE** |
 
 `renderChrome` (default `true`, from **0.4.0**) controls whether the SDK paints the popup "modal" — the dimmed scrim and the rounded card with elevation drawn by `PopupView`. Set it to `false` to render the popup transparent and full-bleed so it blends into your own screen; the survey stays functional (close button in the header, footer with back/start/complete/send). It mirrors the web/RN `renderChrome` flag. Note the native divergence: the chrome is native Compose (not HTML), and the SDK still auto-mounts a full-screen overlay, so the flag removes the scrim and card but does not hand the container mounting over to your app.
 
@@ -37,6 +39,22 @@ description: Core option types, trigger shapes, and lifecycle events defined in 
 :::note
 `surveyCss`, available in the Web and React Native SDKs, is **not** supported on native: the popup chrome is Compose rather than HTML, so there is no stylesheet to inject into. Use the popup style configured in the platform (`theme`, `position`, `font`) instead.
 :::
+
+### `AutoTrack`
+
+From **NEXT_NATIVE**. Every field is `true` by default. In Swift, pass all five.
+
+| Field | What it detects |
+|---|---|
+| `lifecycle` | App foreground and background: opens and closes the analytics session |
+| `screens` | Activities, Fragments and UIKit view controllers as screens (`/ClassName`): `page_view`, path segments and the `exit` trigger |
+| `scroll` | Nothing yet on native. Kept so the options match the other SDKs |
+| `clicks` | Nothing yet on native. Kept so the options match the other SDKs |
+| `errors` | Uncaught crashes (and Kotlin exceptions on iOS). `false` also turns off the crash handlers |
+
+The context to show popups in (the Activity on screen or the key window) is always detected. `attachContext()` pins it.
+
+A manual call turns off the matching detection for the instance: `onForeground()` / `onBackground()` for `lifecycle`, `setPath()` for `screens`.
 
 ### `Appearance`
 

@@ -7,6 +7,14 @@ The changes that affect how you integrate or what your team sees. Current releas
 
 Each entry names the setting or behavior to check. Entries that need no action are still listed, so you know the behavior is there.
 
+## NEXT_WEB (unreleased)
+
+- **React Native: screens, path segments, scroll and click triggers without host code.** `useDeepdotsNavigation(ref)` (or `trackNavigation(ref)`) follows a React Navigation container, so you no longer call `setScreen`. `init({ screenName })` renames detected routes. See [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks).
+- **React Native: `segments.path`, `segments.excludedPaths` and `exit` triggers now work.** They use the current screen (`Cart` → `/Cart`), from the navigation helper or `setScreen`. **Check your popups:** a path-scoped popup used to match every screen in React Native, and now only matches its paths.
+- **React Native: `scroll` and `click` triggers.** Use `DeepdotsScrollView`, `useDeepdotsScroll()` or `onScroll(percentage)` for scroll, and `triggerClick(id)` for clicks. Scroll, click and `exit` wait for the Delay set in Deepdots; a screen change cancels a popup still waiting.
+- **`autoTrack` gains `screens`, `scroll` and `clicks`**, all on. Calling `setScreen`, `onScroll` or `triggerClick` turns the matching detection off for that instance, so nothing is counted twice.
+- React Native: `autoLaunch()` no longer throws on `exit` and `scroll` triggers.
+
 ## 1.26.1 (10 December 2026)
 
 - **A chat widget no longer covers the close button.** Chat widgets such as Intercom or Zendesk can sit above a popup at the bottom right, so the X could be hidden under the bubble. The popup now uses the highest `z-index` and moves to the end of `<body>` each time it opens, so it also wins against a widget at the same level. Nothing changes for hosts.

@@ -27,7 +27,13 @@ Main responsibilities:
 - `init(options: InitOptions)`
 - `initialize(options: InitOptions)`: the same as `init`. It only works once per instance.
 - `autoLaunch()`
-- `attachContext(context: PlatformContext)`
+- `attachContext(context: PlatformContext)`: optional from **NEXT_NATIVE**, where the SDK uses the Activity on screen or the key window. Calling it pins that context.
+
+### Auto-detection
+
+From **NEXT_NATIVE** the SDK detects the lifecycle, the screens and the context by itself. `InitOptions.autoTrack` turns each signal off and `InitOptions.screenName` renames detected screens. See [`AutoTrack`](/popup-native/reference/models-and-events/#autotrack) and [What the SDK detects by itself](/popup-native/getting-started/quickstart/#2-what-the-sdk-detects-by-itself).
+
+- `TrackDeepdotsScreen(sdk: DeepdotsPopups, name: String)` (Compose, from **NEXT_NATIVE**): call it at the top of each destination. It counts as `setPath()`.
 
 ### Appearance
 
@@ -40,11 +46,12 @@ Main responsibilities:
 
 - `onForeground()`: opens a new analytics session when the app comes to the foreground.
 - `onBackground()`: closes the session and sends it. Call it when the **app** goes to the background, not from transient states. See [Best practices](/popup-native/guides/best-practices/#lifecycle).
+- From **NEXT_NATIVE** both are optional: the SDK detects the lifecycle. The first call turns that detection off for the instance.
 - `endSession()`: closes the session explicitly, for example at logout.
 
 ### Navigation and triggers
 
-- `setPath(path: String?)`
+- `setPath(path: String?)`: optional from **NEXT_NATIVE** for Activities, Fragments and UIKit screens. The first call turns screen detection off for the instance.
 - `onScroll(percentage: Int)`
 - `onExit()`
 - `triggerEvent(eventName: String)`

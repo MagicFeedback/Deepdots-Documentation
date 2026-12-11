@@ -27,6 +27,8 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 | `showProgressBar` | `null` | Fremskridtstekst og -bjælke under popuppens header |
 | `appearance` | `null` | Lys, mørk eller systemstyret popup. `null` følger surveyens Style-farver |
 | `metadata` | `null` | Vilkårlige værtsmetadata, der sendes til backend |
+| `autoTrack` | `AutoTrack()` (alt slået til) | Hvad SDK'et registrerer selv. Fra **NEXT_NATIVE**. Se [`AutoTrack`](#autotrack) |
+| `screenName` | `null` | Omdøber en registreret skærm: får klassenavnet, returnerer stien der skal bruges, eller `null` for at beholde navnet. Gælder ikke for `setPath()`. Fra **NEXT_NATIVE** |
 
 `renderChrome` (standard `true`, fra **0.4.0**) styrer, om SDK'et tegner popup-"modalen" — det nedtonede scrim og det afrundede kort med elevation, som `PopupView` tegner. Sæt den til `false` for at rendere popuppen gennemsigtig og fuld-bredde, så den falder ind i din egen skærm; surveyen forbliver funktionel (lukkeknap i headeren, footer med back/start/complete/send). Den spejler web/RN-flaget `renderChrome`. Bemærk den native divergens: chromet er native Compose (ikke HTML), og SDK'et auto-monterer stadig et fuldskærms-overlay, så flaget fjerner scrim og kort, men overlader ikke container-monteringen til din app.
 
@@ -37,6 +39,22 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 :::
 
 `appearance` (standard `null`, fra **0.7.13**) vælger en lys, mørk eller systemstyret popup. `null` beholder surveyens Style-farver. Den kan også ændres senere med `setAppearance()`. Se [Lys og mørk tilstand](/da/popup-native/guides/dark-mode/).
+
+### `AutoTrack`
+
+Fra **NEXT_NATIVE**. Alle felter er `true` som standard. I Swift skal alle fem angives.
+
+| Felt | Hvad det registrerer |
+|---|---|
+| `lifecycle` | App i forgrunden og baggrunden: åbner og lukker analytics-sessionen |
+| `screens` | Activities, Fragments og UIKit view controllers som skærme (`/ClassName`): `page_view`, path-segmenter og `exit`-triggeren |
+| `scroll` | Intet endnu på native. Beholdt, så mulighederne matcher de andre SDK'er |
+| `clicks` | Intet endnu på native. Beholdt, så mulighederne matcher de andre SDK'er |
+| `errors` | Uopfangede crashes (og Kotlin-exceptions på iOS). `false` slår også crash-handlerne fra |
+
+Konteksten til at vise popups i (Activity'en på skærmen eller key window'et) registreres altid. `attachContext()` fastlåser den.
+
+Et manuelt kald slår den tilsvarende registrering fra for instansen: `onForeground()` / `onBackground()` for `lifecycle`, `setPath()` for `screens`.
 
 ### `Appearance`
 

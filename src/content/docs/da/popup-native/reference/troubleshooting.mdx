@@ -11,11 +11,12 @@ Tjek:
 
 - `initialize(...)` eller `init(...)` er kun kaldt én gang på en ny instans
 - et gyldigt `publicKey` er angivet
-- `attachContext(...)` er kaldt med en gyldig platformskontekst
-- `setPath(...)` matcher de stier, som popup-segmenteringen forventer
+- der er en skærm at vise popuppen på. Fra NEXT_NATIVE registrerer SDK'et den; hvis du kalder `attachContext(...)`, skal det være en gyldig platformskontekst, og den fastlåses
+- den aktuelle sti matcher de stier, som popup-segmenteringen forventer. Registrerede skærme er `/ClassName` (fx `/CheckoutActivity`): omdøb dem med `screenName`, eller konfigurér stien i Deepdots
+- i SwiftUI- eller Compose-apps rapporteres hver skærm med `setPath(...)` eller `TrackDeepdotsScreen` (de skærme registreres ikke)
 - appens sprog (`provideLang`, eller enhedens sprog) er med i popuppens sprogliste (`segments.lang`)
 - `autoLaunch` er slået til, eller `autoLaunch()` kaldes efter initialiseringen
-- forsinkelsen sat i Deepdots er gået. En popup, der stadig venter, annulleres, når brugeren går til en anden skærm med `setPath`, eller når appen går i baggrunden
+- forsinkelsen sat i Deepdots er gået. En popup, der stadig venter, annulleres, når brugeren går til en anden skærm, eller når appen går i baggrunden, uanset om SDK'et registrerede det, eller du kaldte `setPath` / `onBackground`
 
 ## Popuppen vises sent, eller efter en dialog
 

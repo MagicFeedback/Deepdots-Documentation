@@ -74,7 +74,7 @@ Estos métodos necesitan una pantalla visible y fallan con `PlatformException(no
 | `trackMessage({required stage, required id, required title, required channel, campaign, value, currency, params})` | Etapa de un mensaje push o in-app. |
 | `enterMiniService(String name, [String? entryPointType])` | Entrada en un flujo acotado. |
 | `exitMiniService(String name)` | Salida de ese flujo, con su duración. |
-| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | Error de la app. |
+| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | Error de la app. Desde NEXT_FLUTTER los errores no capturados se reportan solos; úsalo para los que capturas tú. |
 | `flushAnalytics()` | Envía ahora el lote pendiente. |
 
 Consulta [Analytics](/es/popup-flutter/guides/analytics/).
@@ -123,6 +123,22 @@ DeepdotsScrollListener(child: ListView(children: items));
 |---|---|---|
 | `sessionId` | `String` | Id del feedback en el que se convierte la sesión. |
 | `closed` | `bool` | `false` cuando se acepta el primer lote de la sesión; `true` cuando se acepta su lote de cierre. |
+
+## `DeepdotsAutoTrack`
+
+Lo que el plugin detecta por sí solo, en `init(autoTrack: ...)`. Desde NEXT_FLUTTER. Todos los campos son `true` por defecto; `DeepdotsAutoTrack.none()` los pone todos a `false`.
+
+| Campo | Con `false` |
+|---|---|
+| `lifecycle` | Sin listener del ciclo de vida: las sesiones no se cierran en background. |
+| `screens` | `DeepdotsNavigatorObserver` no envía nada. `setPath()` sigue funcionando. |
+| `scroll` | `DeepdotsScrollListener` no envía nada. `onScroll()` sigue funcionando. |
+| `clicks` | No cambia nada. Flutter no tiene clics automáticos; usa `triggerClick()`. |
+| `errors` | No se instala ningún handler de errores. `reportError()` sigue funcionando. |
+
+```dart
+await DeepdotsPopups.init(key: 'YOUR_APP_KEY', autoTrack: const DeepdotsAutoTrack(errors: false));
+```
 
 ## `DeepdotsAppearance`
 

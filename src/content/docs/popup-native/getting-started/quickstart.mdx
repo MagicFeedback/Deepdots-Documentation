@@ -1,11 +1,13 @@
 ---
 title: Quickstart
-description: Initialize the SDK, set a path, and let Deepdots start evaluating popup triggers.
+description: Install, call initialize, and the SDK detects the app lifecycle, the screens and where to show popups on its own.
 ---
 
 # Quickstart
 
 Popup definitions always come from the backend, so the fastest way to validate the SDK is to initialize it with your app key and let it fetch your popups at runtime.
+
+From **NEXT_NATIVE** the minimum setup is install + `initialize`. The SDK detects the app lifecycle, the screens and where to show popups by itself. See [What the SDK detects by itself](#2-what-the-sdk-detects-by-itself).
 
 ## Before you start: get your app key
 
@@ -27,10 +29,7 @@ val options = InitOptions(
     metadata = mapOf("userId" to "demo-user")
 )
 
-val sdk = DeepdotsPopups().apply {
-    initialize(options)
-    setPath("/home")
-}
+val sdk = DeepdotsPopups().apply { initialize(options) }
 ```
 
 `environment` controls the backend base URL (`Environment.Production` → `https://api.deepdots.com`,
@@ -53,7 +52,7 @@ back to English. Arabic surveys mirror the popup layout right to left. Labels se
 
 ### iOS
 
-Swift does not see Kotlin default values, so every parameter of `InitOptions` and `PopupOptions` has to be passed, in this order. Use `nil` for the ones you do not need. `key` is the last one:
+Swift does not see Kotlin default values, so every parameter of `InitOptions` and `PopupOptions` has to be passed, in this order. Use `nil` for the ones you do not need. This list ends with `key`; to change what the SDK detects, add `autoTrack` and `screenName` after it ([see below](#change-it-from-swift)):
 
 ```swift
 let options = InitOptions(
@@ -83,28 +82,115 @@ let options = InitOptions(
 
 let instance = DeepdotsSDK.DeepdotsPopups()
 instance.initialize(options: options)
-instance.setPath(path: "/home")
 ```
 
-## 2. Attach a platform context
+That is all the code you need. You don't call `setPath`, `attachContext`, `onForeground` or `onBackground`.
 
-The SDK needs a platform-specific context to render popup UI.
+## 2. What the SDK detects by itself
 
-- Android example: `sdk.attachContext(PlatformContext(this))`
-- iOS example: `instance.attachContext(context: PlatformContext(viewController: root))`
+From **NEXT_NATIVE** everything below is on by default (`InitOptions.autoTrack`):
 
-## 3. Keep the current path updated
+| Signal | Android | iOS | Turn it off |
+| --- | --- | --- | --- |
+| Foreground and background (session start and end) | The whole app process (`ProcessLifecycleOwner`) | `willEnterForeground` / `didEnterBackground`. `willResignActive` only sends pending data | `autoTrack = AutoTrack(lifecycle = false)` |
+| Where to show the popup | The Activity on screen | The key window's root view controller | Call `attachContext(...)` |
+| Screens (`page_view`, path segments, `exit` trigger) | Activity and Fragment class names, as `/CheckoutActivity` | View controller class name when it appears | `AutoTrack(screens = false)` |
+| Uncaught crashes | Uncaught exception handler | Uncaught exception handler and Kotlin exceptions | `AutoTrack(errors = false)` |
 
-The examples change the current path as the user navigates:
+- A popup triggered with nothing on screen waits for the next screen.
+- Fragment screens need `androidx.fragment` in your app. The SDK does not add it.
+- Containers are not screens: `NavHostFragment`, dialog fragments, navigation and tab controllers, and hosting controllers.
+- On iOS 13+ a sheet does not give the screen back when it closes, because the screen below does not appear again.
+- `scroll` and `clicks` exist so the options match the other Deepdots SDKs. On native you still call `onScroll(...)` and `triggerClick(...)` yourself.
 
-- `/login`
-- `/home`
-- `/detail/1`
-- `/detail/2`
-- `/detail/3`
-- `/detail/4`
+### A manual call wins
 
-Path updates matter because path segmentation and some trigger flows depend on them.
+You can keep calling the manual methods. Each one turns off the matching detection for that instance, so nothing is sent twice:
+
+- The first `onForeground()` or `onBackground()` turns automatic lifecycle off.
+- The first `setPath()` turns automatic screens off. The screen detected so far is dropped without a `page_view`.
+- `attachContext()` pins the context. The SDK stops looking for the screen on top.
+
+An app that already calls these methods sends the same data as before.
+
+### Rename detected screens
+
+Detected screens are the class name with a leading `/`. Configure popups in Deepdots with that path, or map the names with `screenName`. Return `null` to keep the detected name. It does not apply to `setPath()`.
+
+```kotlin
+InitOptions(
+    key = "<your-app-key>",
+    screenName = { name -> if (name == "CheckoutActivity") "/checkout" else null },
+)
+```
+
+### Jetpack Compose and SwiftUI
+
+With Compose or SwiftUI the Activity or hosting controller does not say which screen is showing. **SwiftUI screens are not detected.** Report each destination yourself. This counts as `setPath()`, so automatic screens turn off for the whole instance; report every screen this way.
+
+```kotlin
+composable("checkout") { TrackDeepdotsScreen(sdk, "checkout"); CheckoutScreen() }
+```
+
+```swift
+struct DeepdotsScreen: ViewModifier {
+    let sdk: DeepdotsPopups
+    let name: String
+    func body(content: Content) -> some View {
+        content.onAppear { sdk.setPath(path: "/\(name)") }
+    }
+}
+// CheckoutView().modifier(DeepdotsScreen(sdk: instance, name: "checkout"))
+```
+
+### Turn a signal off
+
+```kotlin
+InitOptions(
+    key = "<your-app-key>",
+    autoTrack = AutoTrack(lifecycle = false, screens = false),
+)
+```
+
+#### Change it from Swift
+
+`autoTrack` and `screenName` go **last**, after `appearance` and `key`. Swift needs every `AutoTrack` field:
+
+```swift
+let options = InitOptions(
+    debug: false,
+    environment: Environment.production,
+    mode: nil,
+    popupOptions: PopupOptions(id: nil, publicKey: nil, popups: nil, companyId: nil),
+    provideLang: { Locale.current.language.languageCode?.identifier ?? "en" },
+    autoLaunch: true,
+    storage: nil,
+    trackingEnabled: true,
+    analytics: nil,
+    onFeedbackSession: nil,
+    geolocation: true,
+    contactAttributes: nil,
+    renderChrome: true,
+    showProgressBar: nil,
+    metadata: ["userId": "demo-user"],
+    appearance: nil,
+    key: "<your-app-key>",
+    autoTrack: AutoTrack(lifecycle: true, screens: false, scroll: true, clicks: true, errors: true),
+    screenName: nil
+)
+```
+
+The shorter Swift initializers (ending at `key`, or older ones) still compile and keep everything on.
+
+## 3. Manual integration (optional)
+
+Before NEXT_NATIVE the host had to send these signals itself, and you can still do it. Use it when your navigation does not match your Activities or view controllers, or when you want full control.
+
+- **Context:** Android `sdk.attachContext(PlatformContext(this))`, iOS `instance.attachContext(context: PlatformContext(viewController: root))`.
+- **Screens:** call `setPath("/home")` on every screen change. Path segments and `exit` triggers depend on it.
+- **Lifecycle:** call `onForeground()` and `onBackground()` when the whole app moves between foreground and background.
+
+See [Best practices](/popup-native/guides/best-practices/#manual-integration-optional) for where to hook each one.
 
 ## 4. Listen for lifecycle events
 
@@ -179,7 +265,8 @@ InitOptions(key = "<your-app-key>")
 ## What to validate first
 
 - The app `key` is valid (and no old keys are left in)
-- The host app updates `setPath(...)` as screens change
+- The screens in your analytics (`page_view`) match the paths configured in Deepdots, or you map them with `screenName`
+- SwiftUI and Compose apps report each screen with `setPath(...)` or `TrackDeepdotsScreen`
 - The host app calls `onScroll`, `triggerEvent`, or other trigger helpers when relevant
 - Event listeners are wired so the team can confirm popup lifecycle behavior
 

@@ -7,6 +7,14 @@ Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versi
 
 Cada entrada indica el ajuste o el comportamiento que conviene revisar. Las entradas que no requieren acción también aparecen, para que sepas que ese comportamiento existe.
 
+## NEXT_WEB (sin publicar)
+
+- **React Native: pantallas, segmentos de path, triggers de scroll y clic sin código del host.** `useDeepdotsNavigation(ref)` (o `trackNavigation(ref)`) sigue un contenedor de React Navigation, así que ya no llamas a `setScreen`. `init({ screenName })` renombra las rutas detectadas. Ver [React Native → Pantallas, scroll y clics](/es/popup-web/reference/react-native/#pantallas-scroll-y-clics).
+- **React Native: `segments.path`, `segments.excludedPaths` y los triggers `exit` ya funcionan.** Usan la pantalla actual (`Cart` → `/Cart`), desde el helper de navegación o `setScreen`. **Revisa tus popups:** antes un popup con path coincidía con todas las pantallas en React Native, y ahora solo coincide con sus rutas.
+- **React Native: triggers `scroll` y `click`.** Usa `DeepdotsScrollView`, `useDeepdotsScroll()` o `onScroll(percentage)` para el scroll, y `triggerClick(id)` para los clics. Scroll, clic y `exit` esperan al Delay configurado en Deepdots; un cambio de pantalla cancela un popup que sigue esperando.
+- **`autoTrack` gana `screens`, `scroll` y `clicks`**, todos activos. Llamar a `setScreen`, `onScroll` o `triggerClick` desactiva la detección correspondiente en esa instancia, así que nada se cuenta dos veces.
+- React Native: `autoLaunch()` ya no lanza error con los triggers `exit` y `scroll`.
+
 ## 1.26.1 (10 de diciembre de 2026)
 
 - **Un widget de chat ya no tapa el botón de cerrar.** Widgets de chat como Intercom o Zendesk pueden quedar por encima de un popup en la esquina inferior derecha, y la X podía quedar oculta bajo la burbuja. Ahora el popup usa el `z-index` máximo y se mueve al final de `<body>` cada vez que se abre, así que también gana a un widget con el mismo nivel. No cambia nada para quien integra.

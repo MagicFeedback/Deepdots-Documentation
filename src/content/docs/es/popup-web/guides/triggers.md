@@ -19,6 +19,10 @@ Sin embargo, según el tipo de trigger, tu aplicación puede tener que hacer alg
 
 Cualquier trigger puede tener además un **Delay** (en segundos) configurado en Deepdots. Consulta [Retardo](#retardo).
 
+:::note[React Native]
+No hay DOM en React Native. Desde **NEXT_WEB**, `exit` sigue la pantalla actual, `scroll` viene de `DeepdotsScrollView`, `useDeepdotsScroll()` o `onScroll(percentage)`, y `click` de `triggerClick(id)`. Ver [React Native → Pantallas, scroll y clics](/es/popup-web/reference/react-native/#pantallas-scroll-y-clics).
+:::
+
 ---
 
 ## `time_on_page`
@@ -185,7 +189,7 @@ Un popup puede esperar después de que se dispare su trigger. La espera se confi
 - El retardo empieza a contar desde el momento en que se dispara el trigger (en `time_on_page`, tras el tiempo en la página).
 - En `exit`, el retardo es la espera en la ruta siguiente.
 - Volver a disparar el mismo trigger mientras el popup espera no lo reinicia ni lo duplica.
-- Un cambio de ruta, o que la app pase a segundo plano en React Native, cancela un popup pendiente.
+- Un cambio de ruta, o en React Native un cambio de pantalla o que la app pase a segundo plano, cancela un popup pendiente.
 - Cuando termina el retardo, el SDK vuelve a comprobarlo todo (segmentación, idioma, cooldowns). Si el mismo popup ya se mostró entretanto, se descarta.
 - Un retardo de 0, o sin retardo, muestra el popup al instante.
 

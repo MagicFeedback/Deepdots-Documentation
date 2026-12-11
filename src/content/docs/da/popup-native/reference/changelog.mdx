@@ -5,6 +5,15 @@ description: Hvad der er ændret for integratorer i hver udgivelse af Popup Nati
 
 De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **0.8.2**. Udgivelser før 0.8.0 er ikke angivet her.
 
+## NEXT_NATIVE (ikke udgivet)
+
+- **Automatisk registrering: installér, `initialize`, færdig.** SDK'et registrerer app-livscyklussen (Android `ProcessLifecycleOwner`, iOS-notifikationer for forgrund og baggrund), konteksten at vise popups i (Activity'en på skærmen eller key window'et) og skærmene (Activity- og Fragment-navne på Android, UIKit view controllers på iOS, som `/ClassName`). På iOS fanger den også uopfangede Kotlin-exceptions. Du behøver ikke længere `onForeground`, `onBackground`, `attachContext` eller `setPath`. Se [Det SDK registrerer selv](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv).
+- **Nye indstillinger:** `InitOptions.autoTrack = AutoTrack(lifecycle, screens, scroll, clicks, errors)`, alt slået til, og `InitOptions.screenName` til at omdøbe registrerede skærme. `scroll` og `clicks` registrerer endnu intet på native. Compose-hjælperen `TrackDeepdotsScreen(sdk, name)`.
+- **Et manuelt kald vinder.** Det første `onForeground` / `onBackground` slår den automatiske livscyklus fra, det første `setPath` slår automatiske skærme fra, og `attachContext` fastlåser konteksten. **En app, der allerede kalder dem, sender de samme data som før.**
+- **SwiftUI-skærme registreres ikke.** Behold `setPath` der (en lille modifier står i Quickstart). Fragment-skærme kræver `androidx.fragment` i appen.
+- **Swift:** `autoTrack` og `screenName` står sidst, efter `appearance` og `key`. De ældre initialiserere kompilerer stadig.
+- **Android:** ny afhængighed `androidx.lifecycle:lifecycle-process`.
+
 ## 0.8.2 (10. december 2026)
 
 - **Det anonyme id opretter ikke længere en kontakt.** Når værten ikke sender `userId` (i `metadata` eller `setUserId()`), har popup-forespørgslen `anonymous=true`. API'et sender så popups uden at oprette en kontakt for den enhed; kontakten oprettes ved den første popup-hændelse. Før blev hver telefon, der åbnede appen, til en kontakt, selv når ingen popup blev vist. Et ældre API ignorerer parameteren.
