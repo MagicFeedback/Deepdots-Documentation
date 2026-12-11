@@ -57,7 +57,7 @@ The following data is collected with **zero extra code** as long as the SDK is i
 Each flush (tab hidden, page closed, or manual `flushAnalytics()`) sends the accumulated events as a batch. The backend groups batches by session so you see a single timeline per user visit, not one record per flush.
 
 :::note[React Native]
-In React Native, History API is not available. Use [`setScreen(name)`](#react-native) to report navigation manually. The SDK follows the app's `AppState` by itself, so there is nothing to wire for the lifecycle (see [React Native](#react-native)).
+In React Native, History API is not available. From NEXT_WEB, `useDeepdotsNavigation(ref)` follows React Navigation for you; otherwise use [`setScreen(name)`](#react-native) to report navigation manually. The SDK follows the app's `AppState` by itself, so there is nothing to wire for the lifecycle (see [React Native](#react-native)).
 :::
 
 ### Language detection
@@ -460,11 +460,9 @@ popups.setTrackingEnabled(true);
 
 ## React Native
 
-In React Native, two automatic behaviors require explicit host integration:
-
 ### Navigation tracking
 
-Because History API is unavailable, report screen changes manually after each navigation event:
+History API is unavailable in React Native. From **NEXT_WEB**, pass your React Navigation ref to `useDeepdotsNavigation(ref)` and the SDK reports every screen (see [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks)). Before that, or with another navigator, report screen changes manually after each navigation event. A manual `setScreen` turns off the automatic detection for the instance:
 
 ```ts
 // In React Navigation's onStateChange callback:
@@ -478,7 +476,7 @@ The SDK listens to `AppState` by itself (`autoTrack.lifecycle`, on by default si
 A return to the app within 5 minutes continues the same session (since **1.21.0**). Later, a new session starts.
 
 :::tip
-The `<DeepdotsProvider>` from `@magicfeedback/popup-sdk/react-native` (and `setupReactNative()` under it) wires the lifecycle for you, but **not** `setScreen`: navigation always has to be reported from your navigator. See the [React Native reference](/popup-web/reference/react-native/) for the complete setup.
+The `<DeepdotsProvider>` from `@magicfeedback/popup-sdk/react-native` (and `setupReactNative()` under it) wires the lifecycle for you. Navigation needs `useDeepdotsNavigation(ref)` (from NEXT_WEB) or `setScreen` calls from your navigator. See the [React Native reference](/popup-web/reference/react-native/) for the complete setup.
 :::
 
 ---
