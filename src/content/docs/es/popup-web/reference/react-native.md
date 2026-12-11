@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
 :::caution[Usa la 1.21.1 o posterior]
-La versión 1.20.0 hace que la app se caiga al importar el SDK en versiones recientes de Hermes (Expo SDK 58, React Native 0.88). Usa la **1.21.1** o posterior, e instala la versión actual con `npm install @magicfeedback/popup-sdk@^1.25.0`.
+La versión 1.20.0 hace que la app se caiga al importar el SDK en versiones recientes de Hermes (Expo SDK 58, React Native 0.88). Usa la **1.21.1** o posterior, e instala la versión actual con `npm install @magicfeedback/popup-sdk@^1.26.1`.
 :::
 
 Versiones soportadas: React Native 0.70 o posterior, `react-native-webview` 11 o posterior, `react-native-mmkv` 2 o posterior, y `react-native-device-info` 10 o posterior.

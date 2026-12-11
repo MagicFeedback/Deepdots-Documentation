@@ -3,9 +3,19 @@ title: Registro de cambios
 description: Qué ha cambiado para quien integra el SDK web de popups en cada versión, de la más reciente a la más antigua, desde la 1.8.2.
 ---
 
-Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.25.0**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
+Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.26.1**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
 
 Cada entrada indica el ajuste o el comportamiento que conviene revisar. Las entradas que no requieren acción también aparecen, para que sepas que ese comportamiento existe.
+
+## 1.26.1 (10 de diciembre de 2026)
+
+- **Un widget de chat ya no tapa el botón de cerrar.** Widgets de chat como Intercom o Zendesk pueden quedar por encima de un popup en la esquina inferior derecha, y la X podía quedar oculta bajo la burbuja. Ahora el popup usa el `z-index` máximo y se mueve al final de `<body>` cada vez que se abre, así que también gana a un widget con el mismo nivel. No cambia nada para quien integra.
+- **El id anónimo ya no crea un contacto.** Cuando el host no pasa `userId` (en `init()` o `setUserId()`), la petición de popups lleva `anonymous=true`. La API sirve entonces los popups sin crear un contacto para ese visitante; el contacto se crea con el primer evento del popup. Antes, cada visitante que cargaba la página se convertía en contacto, aunque nunca se mostrara un popup. Una API anterior ignora el parámetro.
+
+## 1.26.0 (9 de diciembre de 2026)
+
+- **`stopTriggers()` quita los triggers de lanzamiento automático.** Deshace lo que configuró `autoLaunch()`: los listeners de scroll, clic y navegación, los triggers de tiempo pendientes y los hooks del historial de los triggers de salida. Llámalo antes de descartar una instancia, por ejemplo cuando se desmonta una SPA. Un segundo `autoLaunch()` en la misma instancia tampoco configura nada dos veces.
+- **Interruptor "Collect analytics" por app.** La API indica al SDK si la app recoge analítica. Cuando está desactivado, el SDK no envía nada de analítica (sesiones, pantallas y páginas, eventos, métricas, fallos) y omite la búsqueda de geolocalización por IP. Los popups, sus respuestas y los contactos siguen funcionando. El valor se recuerda, así que al arrancar de nuevo no se envía nada hasta que la API lo confirma; si el interruptor vuelve a activarse, se envía lo que estaba retenido. Las APIs anteriores que no envían el interruptor mantienen la analítica activada.
 
 ## 1.25.0 (3 de diciembre de 2026)
 

@@ -3,7 +3,7 @@ title: Installation
 description: How to install the SDK, which browsers and frameworks it supports, and how to prepare the development environment.
 ---
 
-The current release is **1.25.0**.
+The current release is **1.26.1**.
 
 ## Install the package
 
@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk
 To pin the version your team has tested:
 
 ```bash
-npm install @magicfeedback/popup-sdk@^1.25.0
+npm install @magicfeedback/popup-sdk@^1.26.1
 ```
 
 The package ships TypeScript types. It has no runtime dependencies.

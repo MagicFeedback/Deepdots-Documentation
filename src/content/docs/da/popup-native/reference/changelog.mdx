@@ -3,7 +3,15 @@ title: Changelog
 description: Hvad der er ændret for integratorer i hver udgivelse af Popup Native SDK'et, nyeste først, fra 0.8.0.
 ---
 
-De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **0.8.0**. Udgivelser før 0.8.0 er ikke angivet her.
+De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **0.8.2**. Udgivelser før 0.8.0 er ikke angivet her.
+
+## 0.8.2 (10. december 2026)
+
+- **Det anonyme id opretter ikke længere en kontakt.** Når værten ikke sender `userId` (i `metadata` eller `setUserId()`), har popup-forespørgslen `anonymous=true`. API'et sender så popups uden at oprette en kontakt for den enhed; kontakten oprettes ved den første popup-hændelse. Før blev hver telefon, der åbnede appen, til en kontakt, selv når ingen popup blev vist. Et ældre API ignorerer parameteren.
+
+## 0.8.1 (9. december 2026)
+
+- **Til/fra-knap "Collect analytics" pr. app.** SDK'et læser appens knap fra API'et. Når den er slået fra, sendes der intet til analytics (sessioner, skærme, hændelser, målinger, crashes), og IP-geolokaliseringen springes over; popups, deres svar og kontakter virker fortsat. Værdien huskes, så næste start sender intet, før API'et bekræfter den; når knappen slås til igen, sendes det, der blev holdt tilbage. Et API, der ikke sender knappen, betyder slået til.
 
 ## 0.8.0 (3. december 2026)
 

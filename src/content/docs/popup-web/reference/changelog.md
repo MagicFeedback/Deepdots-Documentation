@@ -3,9 +3,19 @@ title: Changelog
 description: What changed for integrators in each release of the Popup Web SDK, newest first, from 1.8.2.
 ---
 
-The changes that affect how you integrate or what your team sees. Current release: **1.25.0**. Releases before 1.8.2 are not listed here.
+The changes that affect how you integrate or what your team sees. Current release: **1.26.1**. Releases before 1.8.2 are not listed here.
 
 Each entry names the setting or behavior to check. Entries that need no action are still listed, so you know the behavior is there.
+
+## 1.26.1 (10 December 2026)
+
+- **A chat widget no longer covers the close button.** Chat widgets such as Intercom or Zendesk can sit above a popup at the bottom right, so the X could be hidden under the bubble. The popup now uses the highest `z-index` and moves to the end of `<body>` each time it opens, so it also wins against a widget at the same level. Nothing changes for hosts.
+- **The anonymous id no longer creates a contact.** When the host passes no `userId` (in `init()` or `setUserId()`), the popups request carries `anonymous=true`. The API then serves the popups without creating a contact for that visitor; the contact is created on the first popup event. Before, every visitor that loaded the page became a contact, even if no popup was shown. An older API ignores the parameter.
+
+## 1.26.0 (9 December 2026)
+
+- **`stopTriggers()` removes the auto-launch triggers.** It undoes what `autoLaunch()` set up: the scroll, click and navigation listeners, pending time triggers and the history hooks of exit triggers. Call it before you drop an instance, for example when a single-page app unmounts. A second `autoLaunch()` on the same instance still sets nothing up twice.
+- **"Collect analytics" switch per app.** The API tells the SDK whether the app collects analytics. When it is off, the SDK sends nothing for analytics (sessions, screens and pages, events, metrics, crashes) and skips the IP geolocation lookup. Popups, their answers and contacts keep working. The value is remembered, so the next start sends nothing until the API confirms it; when the switch is turned on again, what was held is sent. Older APIs that do not send the switch keep analytics on.
 
 ## 1.25.0 (3 December 2026)
 

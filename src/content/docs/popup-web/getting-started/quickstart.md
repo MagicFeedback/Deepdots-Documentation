@@ -14,7 +14,7 @@ This one key does three jobs: it sends analytics, loads the app's popups, and li
 ## 2. Install
 
 ```bash
-npm install @magicfeedback/popup-sdk@^1.25.0
+npm install @magicfeedback/popup-sdk@^1.26.1
 ```
 
 `key` needs version **1.25.0** or later. Older versions only accept the [old keys](#moving-from-the-old-keys).

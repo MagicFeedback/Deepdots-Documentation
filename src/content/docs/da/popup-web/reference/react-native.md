@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk react-native-webview
 ```
 
 :::caution[Brug 1.21.1 eller nyere]
-Version 1.20.0 får appen til at gå ned ved import på nyere Hermes (Expo SDK 58, React Native 0.88). Brug **1.21.1** eller nyere, og installer den aktuelle udgivelse med `npm install @magicfeedback/popup-sdk@^1.25.0`.
+Version 1.20.0 får appen til at gå ned ved import på nyere Hermes (Expo SDK 58, React Native 0.88). Brug **1.21.1** eller nyere, og installer den aktuelle udgivelse med `npm install @magicfeedback/popup-sdk@^1.26.1`.
 :::
 
 Understøttede versioner: React Native 0.70 eller nyere, `react-native-webview` 11 eller nyere, `react-native-mmkv` 2 eller nyere og `react-native-device-info` 10 eller nyere.

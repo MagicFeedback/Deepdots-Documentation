@@ -23,7 +23,7 @@ El nativo 0.7.10 se etiquetó pero nunca se publicó. Actualiza las apps nativas
 
 | SDK de popup | SDK de encuestas incluido | SDK de encuestas soportados | Versiones de encuesta que sigue |
 |---|---|---|---|
-| Nativo 0.7.15 y 0.8.0 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
+| Nativo 0.7.15, 0.8.0, 0.8.1 y 0.8.2 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
 | Nativo 0.7.14 | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
 | Nativo 0.7.13 | 2.2.44 | 2.2.38 a 2.2.44 | 3.4.1, 3.6.0 |
 | Nativo 0.7.11 y 0.7.12 | 2.2.39 | 2.2.38, 2.2.39 | 3.4.1, 3.6.0 |
@@ -33,10 +33,10 @@ La hoja de estilos de la encuesta que el web view carga en el nativo 0.7.14 es l
 
 ## Versiones de encuesta
 
-| Versión de encuesta | SDK de encuestas | Seguida por los popups nativos 0.7.14 | Estado |
+| Versión de encuesta | SDK de encuestas | Seguida por los popups nativos 0.8.2 | Estado |
 |---|---|---|---|
-| 3.14.2 | 2.2.48 | No: SDK de encuestas incluido | Estable (latest) |
-| 3.12.2 | 2.2.48 | No: SDK de encuestas incluido | Estable |
+| 3.14.2 | 2.2.48 | Sí | Estable (latest) |
+| 3.12.2 | 2.2.48 | Sí | Estable |
 | 3.12.1 | 2.2.45 | No: SDK de encuestas incluido | Estable |
 | 3.9.0 | 2.2.42 | No: SDK de encuestas incluido | Estable |
 | 3.8.0 | 2.2.41 | No: SDK de encuestas incluido | Estable |
@@ -49,7 +49,7 @@ La hoja de estilos de la encuesta que el web view carga en el nativo 0.7.14 es l
 
 Estado según el registro de versiones del 30 de noviembre de 2026. La lista actual, con el estado de cada versión de encuesta, está en `GET https://api.deepdots.com/sdk/survey-versions` (público, solo lectura).
 
-Las versiones de encuesta que usan el SDK de encuestas 2.2.45 o posterior, como la más reciente, no las soporta el nativo 0.7.14. Los popups de esas encuestas usan el SDK de encuestas incluido, el 2.2.44. La encuesta sigue funcionando, pero con los cambios de la versión incluida, no con los de la versión asignada.
+Las versiones de encuesta que usan el SDK de encuestas 2.2.45 o posterior, como la más reciente, no las soporta el nativo 0.8.2. Los popups de esas encuestas usan el SDK de encuestas incluido, el 2.2.44. La encuesta sigue funcionando, pero con los cambios de la versión incluida, no con los de la versión asignada.
 
 ## Cuándo usa el popup su SDK de encuestas incluido
 

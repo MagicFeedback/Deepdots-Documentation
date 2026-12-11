@@ -3,9 +3,19 @@ title: Changelog
 description: Hvad der er ændret for integratorer i hver udgivelse af Popup Web SDK'et, nyeste først, fra 1.8.2.
 ---
 
-De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.25.0**. Udgivelser før 1.8.2 er ikke angivet her.
+De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.26.1**. Udgivelser før 1.8.2 er ikke angivet her.
 
 Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, der ikke kræver handling, er stadig med, så du ved, at adfærden findes.
+
+## 1.26.1 (10. december 2026)
+
+- **En chatwidget dækker ikke længere lukkeknappen.** Chatwidgets som Intercom eller Zendesk kan ligge over en popup nederst til højre, så X'et kunne være skjult under boblen. Popuppen bruger nu den højeste `z-index` og flyttes til slutningen af `<body>`, hver gang den åbnes, så den også vinder over en widget på samme niveau. Intet ændrer sig for dem, der integrerer.
+- **Det anonyme id opretter ikke længere en kontakt.** Når værten ikke sender `userId` (i `init()` eller `setUserId()`), har popup-forespørgslen `anonymous=true`. API'et sender så popups uden at oprette en kontakt for den besøgende; kontakten oprettes ved den første popup-hændelse. Før blev hver besøgende, der indlæste siden, til en kontakt, selv når ingen popup blev vist. Et ældre API ignorerer parameteren.
+
+## 1.26.0 (9. december 2026)
+
+- **`stopTriggers()` fjerner de automatiske triggers.** Den fortryder det, `autoLaunch()` satte op: lyttere for scroll, klik og navigation, ventende tidstriggers og history-hooks for exit-triggers. Kald den, før du kasserer en instans, fx når en SPA afmonteres. Et nyt `autoLaunch()` på samme instans sætter stadig intet op to gange.
+- **Til/fra-knap "Collect analytics" pr. app.** API'et fortæller SDK'et, om appen indsamler analytics. Når den er slået fra, sender SDK'et intet til analytics (sessioner, skærme og sider, hændelser, målinger, crashes) og springer IP-geolokaliseringen over. Popups, deres svar og kontakter virker fortsat. Værdien huskes, så næste start sender intet, før API'et bekræfter den; når knappen slås til igen, sendes det, der blev holdt tilbage. Ældre API'er, der ikke sender knappen, lader analytics være slået til.
 
 ## 1.25.0 (3. december 2026)
 

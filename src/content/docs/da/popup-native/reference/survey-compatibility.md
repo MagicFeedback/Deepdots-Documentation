@@ -23,7 +23,7 @@ Native 0.7.10 blev tagget, men aldrig udgivet. Opdater native-apps fra 0.7.9 dir
 
 | Popup-SDK | Medfølgende survey-SDK | Understøttede survey-SDK'er | Undersøgelsesversioner, den følger |
 |---|---|---|---|
-| Native 0.7.15 og 0.8.0 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
+| Native 0.7.15, 0.8.0, 0.8.1 og 0.8.2 (Android, iOS) | 2.2.48 | 2.2.38, 2.2.39, 2.2.44, 2.2.48 | 3.4.1, 3.6.0, 3.12.2, 3.14.2 |
 | Native 0.7.14 (Android, iOS) | 2.2.44 | 2.2.38, 2.2.39, 2.2.44 | 3.4.1, 3.6.0 |
 | Native 0.7.13 | 2.2.44 | 2.2.38 til 2.2.44 | 3.4.1, 3.6.0 |
 | Native 0.7.11 og 0.7.12 | 2.2.39 | 2.2.38, 2.2.39 | 3.4.1, 3.6.0 |
@@ -33,10 +33,10 @@ Stylesheetet til surveyen, som webviewet indlæser i native 0.7.14, kommer fra `
 
 ## Undersøgelsesversioner
 
-| Undersøgelsesversion | Survey-SDK | Følges af native 0.7.14-popups | Status |
+| Undersøgelsesversion | Survey-SDK | Følges af native 0.8.2-popups | Status |
 |---|---|---|---|
-| 3.14.2 | 2.2.48 | Nej: medfølgende survey-SDK | Stabil (latest) |
-| 3.12.2 | 2.2.48 | Nej: medfølgende survey-SDK | Stabil |
+| 3.14.2 | 2.2.48 | Ja | Stabil (latest) |
+| 3.12.2 | 2.2.48 | Ja | Stabil |
 | 3.12.1 | 2.2.45 | Nej: medfølgende survey-SDK | Stabil |
 | 3.9.0 | 2.2.42 | Nej: medfølgende survey-SDK | Stabil |
 | 3.8.0 | 2.2.41 | Nej: medfølgende survey-SDK | Stabil |
@@ -49,7 +49,7 @@ Stylesheetet til surveyen, som webviewet indlæser i native 0.7.14, kommer fra `
 
 Status fra versionsregistret den 30. november 2026. Den aktuelle liste, med status for hver undersøgelsesversion, findes på `GET https://api.deepdots.com/sdk/survey-versions` (offentlig, skrivebeskyttet).
 
-Undersøgelsesversioner, der bruger survey-SDK 2.2.45 eller nyere, som den seneste, understøttes ikke af native 0.7.14. Popups for disse undersøgelser bruger det medfølgende survey-SDK 2.2.44. Surveyen virker stadig, men med ændringerne fra den medfølgende version, ikke fra den tildelte.
+Undersøgelsesversioner, der bruger survey-SDK 2.2.45 eller nyere, som den seneste, understøttes ikke af native 0.8.2. Popups for disse undersøgelser bruger det medfølgende survey-SDK 2.2.44. Surveyen virker stadig, men med ændringerne fra den medfølgende version, ikke fra den tildelte.
 
 ## Hvornår popuppen bruger sit medfølgende survey-SDK
 

@@ -14,7 +14,7 @@ Denne ene nøgle klarer tre opgaver: den sender analytics, henter appens popups 
 ## 2. Installation
 
 ```bash
-npm install @magicfeedback/popup-sdk@^1.25.0
+npm install @magicfeedback/popup-sdk@^1.26.1
 ```
 
 `key` kræver version **1.25.0** eller nyere. Ældre versioner accepterer kun de [gamle nøgler](#flyt-fra-de-gamle-nøgler).
