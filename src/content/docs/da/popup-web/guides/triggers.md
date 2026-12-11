@@ -19,6 +19,10 @@ Afhængigt af trigger-typen kan din applikation dog have brug for at gøre noget
 
 Enhver trigger kan også have en **Delay** (i sekunder), der er sat i Deepdots. Se [Forsinkelse](#forsinkelse).
 
+:::note[React Native]
+Der er ingen DOM i React Native. Fra **NEXT_WEB** følger `exit` den aktuelle skærm, `scroll` kommer fra `DeepdotsScrollView`, `useDeepdotsScroll()` eller `onScroll(percentage)`, og `click` kommer fra `triggerClick(id)`. Se [React Native → Skærme, scroll og klik](/da/popup-web/reference/react-native/#skærme-scroll-og-klik).
+:::
+
 ---
 
 ## `time_on_page`
@@ -185,7 +189,7 @@ Et popup kan vente, efter dets trigger er udløst. Ventetiden sættes som **Dela
 - Forsinkelsen tæller fra det øjeblik, triggeren udløses (for `time_on_page` efter tiden på siden).
 - For `exit` er forsinkelsen ventetiden på den næste rute.
 - Hvis den samme trigger udløses igen, mens popuppet venter, startes det ikke forfra og duplikeres ikke.
-- Et ruteskift, eller at appen går til baggrunden i React Native, annullerer et ventende popup.
+- Et ruteskift, eller i React Native et skærmskift eller at appen går til baggrunden, annullerer et ventende popup.
 - Når forsinkelsen er gået, tjekkes alt igen (segmenter, sprog, cooldowns). Hvis det samme popup er vist i mellemtiden, droppes det.
 - En forsinkelse på 0, eller ingen forsinkelse, viser popuppet med det samme.
 

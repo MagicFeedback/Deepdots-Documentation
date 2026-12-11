@@ -27,7 +27,13 @@ Hovedansvar:
 - `init(options: InitOptions)`
 - `initialize(options: InitOptions)`: samme som `init`. Virker kun én gang pr. instans.
 - `autoLaunch()`
-- `attachContext(context: PlatformContext)`
+- `attachContext(context: PlatformContext)`: valgfrit fra **NEXT_NATIVE**, hvor SDK'et bruger Activity'en på skærmen eller key window'et. Kald den fastlåser den kontekst.
+
+### Automatisk registrering
+
+Fra **NEXT_NATIVE** registrerer SDK'et livscyklussen, skærmene og konteksten selv. `InitOptions.autoTrack` slår hvert signal fra, og `InitOptions.screenName` omdøber registrerede skærme. Se [`AutoTrack`](/da/popup-native/reference/models-and-events/#autotrack) og [Det SDK registrerer selv](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv).
+
+- `TrackDeepdotsScreen(sdk: DeepdotsPopups, name: String)` (Compose, fra **NEXT_NATIVE**): kald den øverst i hver destination. Den tæller som `setPath()`.
 
 ### Udseende
 
@@ -40,11 +46,12 @@ Hovedansvar:
 
 - `onForeground()`: åbner en ny analytics-session, når appen kommer i forgrunden.
 - `onBackground()`: lukker sessionen og sender den. Kald den, når **appen** går i baggrunden, ikke fra midlertidige tilstande. Se [Best practices](/da/popup-native/guides/best-practices/#livscyklus).
+- Fra **NEXT_NATIVE** er begge valgfrie: SDK'et registrerer livscyklussen. Det første kald slår den registrering fra for instansen.
 - `endSession()`: lukker sessionen eksplicit, fx ved logud.
 
 ### Navigation og triggere
 
-- `setPath(path: String?)`
+- `setPath(path: String?)`: valgfrit fra **NEXT_NATIVE** for Activities, Fragments og UIKit-skærme. Det første kald slår skærmregistreringen fra for instansen.
 - `onScroll(percentage: Int)`
 - `onExit()`
 - `triggerEvent(eventName: String)`

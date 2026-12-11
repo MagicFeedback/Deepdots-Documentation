@@ -63,11 +63,11 @@ Omitir `key` y `analytics` es seguro durante el desarrollo: el modo dry-run impr
 
 ## Datos automáticos
 
-Los siguientes datos se recopilan con **cero código extra** una vez que el SDK está inicializado, el tracking activado y hayas cableado los hooks de [ciclo de vida y navegación](#ciclo-de-vida-y-navegación):
+Los siguientes datos se recopilan con **cero código extra** una vez que el SDK está inicializado y el tracking activado. Desde NEXT_NATIVE el SDK detecta por sí solo el [ciclo de vida y las pantallas](#ciclo-de-vida-y-navegación):
 
 | Dato | Cómo | Dónde aparece |
 | --- | --- | --- |
-| Vistas de pantalla (`deepdots_page_view`) | [`setPath()`](#navegación) en cada navegación | Events |
+| Vistas de pantalla (`deepdots_page_view`) | Pantallas detectadas, o [`setPath()`](#navegación) en cada navegación | Events |
 | Tiempo de engagement activo (`deepdots_user_engagement`) | Ciclo de vida foreground/background | Events |
 | Identidad de usuario persistente (`user_id`) | Generada en el primer arranque, guardada en `SharedPreferences` (Android) / `NSUserDefaults` (iOS) | Metadata |
 | Tipo de dispositivo, versión de SO, modelo, versión de app | Se obtienen de la plataforma | Context |
@@ -83,7 +83,9 @@ Deja `InitOptions.storage` como `null` y el SDK usa el persistente por defecto (
 
 ## Ciclo de vida y navegación
 
-A diferencia del navegador, el SDK nativo no puede observar la navegación ni las transiciones foreground/background por sí solo. El host debe cablear dos hooks: sin ellos no hay eventos `page_view`, ni tiempo de engagement, ni límites de sesión.
+Desde NEXT_NATIVE el SDK detecta por sí solo ambas cosas: el ciclo de vida de la app abre y cierra las sesiones, y las Activities, Fragments y view controllers de UIKit se convierten en pantallas (`/CheckoutActivity`). Puedes desactivar cualquiera con `autoTrack` (ver [Inicio rápido](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). Las pantallas SwiftUI y Compose no se detectan, así que informa de ellas con `setPath`.
+
+Los hooks manuales de abajo siguen funcionando. En versiones anteriores son obligatorios: sin ellos no hay eventos `page_view`, ni tiempo de engagement, ni límites de sesión. Una llamada manual desactiva la detección correspondiente en esa instancia.
 
 ### Navegación
 
@@ -100,7 +102,7 @@ El path también alimenta los triggers de ruta de los popups y los popups de sal
 
 ### Sesiones y engagement
 
-Conecta el SDK al ciclo de vida de la app para que una sesión se abra en foreground y se cierre en background.
+Desde NEXT_NATIVE el SDK lo detecta por sí solo. Para hacerlo tú, conecta el SDK al ciclo de vida de la app para que una sesión se abra en foreground y se cierre en background.
 
 #### Android
 

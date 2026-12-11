@@ -57,7 +57,7 @@ Følgende data indsamles **uden ekstra kode**, så længe SDK'et er initialisere
 Hver flush (fanen skjules, siden lukkes eller manuel `flushAnalytics()`) sender de samlede events som ét batch. Backenden grupperer batches efter session, så du ser én tidslinje pr. brugerbesøg i stedet for én post pr. flush.
 
 :::note[React Native]
-I React Native findes History API ikke. Brug [`setScreen(name)`](#react-native) til at rapportere navigation manuelt. SDK'et følger selv appens `AppState`, så der er intet at koble på for livscyklussen (se [React Native](#react-native)).
+I React Native findes History API ikke. Fra **NEXT_WEB** følger `useDeepdotsNavigation(ref)` React Navigation for dig; ellers bruger du [`setScreen(name)`](#react-native) til at rapportere navigation manuelt. SDK'et følger selv appens `AppState`, så der er intet at koble på for livscyklussen (se [React Native](#react-native)).
 :::
 
 ### Sprogdetektion
@@ -460,11 +460,9 @@ Hvis du helt vil stoppe opslaget af land og by, så sæt `geolocation: false`. O
 
 ## React Native
 
-I React Native kræver to automatiske adfærdsmønstre eksplicit integration fra værten:
+### Navigationstracking
 
-### Navigation tracking
-
-Fordi History API ikke er tilgængelig, skal du rapportere skiftene af skærm manuelt efter hver navigationshændelse:
+History API er ikke tilgængelig i React Native. Fra **NEXT_WEB** sender du din React Navigation-ref til `useDeepdotsNavigation(ref)`, og SDK'et rapporterer hver skærm (se [React Native → Skærme, scroll og klik](/da/popup-web/reference/react-native/#skærme-scroll-og-klik)). Før det, eller med en anden navigator, rapporterer du skærmskift manuelt efter hver navigationshændelse. Et manuelt `setScreen` slår den automatiske registrering fra for instansen:
 
 ```ts
 // I React Navigations onStateChange-callback:
@@ -478,7 +476,7 @@ SDK'et lytter selv til `AppState` (`autoTrack.lifecycle`, slået til som standar
 Hvis appen åbnes igen inden for 5 minutter, fortsætter samme session (fra **1.21.0**). Derefter starter en ny session.
 
 :::tip
-`<DeepdotsProvider>` fra `@magicfeedback/popup-sdk/react-native` (og `setupReactNative()` under den) kobler livscyklussen for dig, men **ikke** `setScreen`: navigation skal altid rapporteres fra din navigator. Se [React Native-referencen](/da/popup-web/reference/react-native/) for hele opsætningen.
+`<DeepdotsProvider>` fra `@magicfeedback/popup-sdk/react-native` (og `setupReactNative()` under den) kobler livscyklussen for dig. Navigation kræver `useDeepdotsNavigation(ref)` (fra NEXT_WEB) eller `setScreen`-kald fra din navigator. Se [React Native-referencen](/da/popup-web/reference/react-native/) for hele opsætningen.
 :::
 
 ---

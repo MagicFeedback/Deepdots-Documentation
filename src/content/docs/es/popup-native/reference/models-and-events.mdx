@@ -27,6 +27,8 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 | `showProgressBar` | `null` | Texto y barra de progreso bajo la cabecera del popup |
 | `appearance` | `null` | Popup claro, oscuro o del sistema. `null` sigue los colores del estilo de la encuesta |
 | `metadata` | `null` | Metadatos arbitrarios del host que se envían al backend |
+| `autoTrack` | `AutoTrack()` (todo activo) | Lo que el SDK detecta por sí solo. Desde **NEXT_NATIVE**. Ver [`AutoTrack`](#autotrack) |
+| `screenName` | `null` | Renombra una pantalla detectada: recibe el nombre de clase, devuelve la ruta a usar, o `null` para mantenerlo. No se aplica a `setPath()`. Desde **NEXT_NATIVE** |
 
 `renderChrome` (por defecto `true`, desde **0.4.0**) controla si el SDK pinta el "modal" del popup — el scrim oscurecido y la tarjeta redondeada con elevación que dibuja `PopupView`. Ponlo en `false` para renderizar el popup transparente y a pantalla completa, de modo que se integre en tu propia pantalla; la encuesta sigue funcional (botón de cerrar en el header, footer con back/start/complete/send). Refleja el flag `renderChrome` de web/RN. Ten en cuenta la divergencia nativa: el chrome es Compose nativo (no HTML) y el SDK sigue auto-montando un overlay a pantalla completa, así que el flag quita el scrim y la tarjeta pero no cede a tu app el montaje del contenedor.
 
@@ -37,6 +39,22 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 :::
 
 `appearance` (por defecto `null`, desde **0.7.13**) elige un popup claro, oscuro o del sistema. `null` mantiene los colores del estilo de la encuesta. También se puede cambiar después con `setAppearance()`. Consulta [Modo claro y oscuro](/es/popup-native/guides/dark-mode/).
+
+### `AutoTrack`
+
+Desde **NEXT_NATIVE**. Todos los campos son `true` por defecto. En Swift, pasa los cinco.
+
+| Campo | Qué detecta |
+|---|---|
+| `lifecycle` | Primer y segundo plano de la app: abre y cierra la sesión de analytics |
+| `screens` | Activities, Fragments y view controllers de UIKit como pantallas (`/ClassName`): `page_view`, segmentos de path y el trigger `exit` |
+| `scroll` | Nada todavía en native. Se mantiene para que las opciones coincidan con los otros SDK |
+| `clicks` | Nada todavía en native. Se mantiene para que las opciones coincidan con los otros SDK |
+| `errors` | Crashes no capturados (y excepciones de Kotlin en iOS). `false` desactiva también los handlers de crash |
+
+El contexto desde el que mostrar los popups (la Activity en pantalla o la key window) siempre se detecta. `attachContext()` lo fija.
+
+Una llamada manual desactiva la detección correspondiente en la instancia: `onForeground()` / `onBackground()` para `lifecycle`, `setPath()` para `screens`.
 
 ### `Appearance`
 

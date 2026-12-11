@@ -5,7 +5,7 @@ description: Cómo integrar el SDK de popups de Deepdots en una app React Native
 
 El SDK incluye un **punto de entrada específico para React Native**, `@magicfeedback/popup-sdk/react-native`, que hace toda la integración por ti: almacenamiento persistente, información del dispositivo, plataforma, ciclo de vida de la app, captura de fallos y renderizado de encuestas en un `Modal` + `WebView`.
 
-Para la mayoría de apps la integración es un solo componente: envuelve tu app en `<DeepdotsProvider>`.
+Para la mayoría de apps la integración es un solo componente: envuelve tu app en `<DeepdotsProvider>`. Desde **NEXT_WEB**, añade una línea para seguir tus pantallas de React Navigation, y el SDK detecta por sí solo las pantallas, los segmentos de path y los triggers `exit`. Ver [Pantallas, scroll y clics](#pantallas-scroll-y-clics).
 
 ## Instalación
 
@@ -88,10 +88,12 @@ Desde la 1.25.0 el Provider ya no carga `react-native-mmkv` ni `react-native-dev
 | Plataforma | `Platform.OS` → `'ios'` / `'android'` en el contexto de analítica |
 | Sesión y engagement | `AppState`: `active` abre una sesión, `inactive` envía lo pendiente y `background` la cierra. Si vuelve en menos de 5 minutos, la misma sesión continúa. Pon `autoTrack: { lifecycle: false }` para desactivarlo |
 | Captura de fallos | `global.ErrorUtils` y promesas rechazadas sin `catch` (con Hermes) → errores de JS no controlados como `deepdots_app_crash`. Pon `autoTrack: { errors: false }` para desactivarlo |
+| Pantallas (desde NEXT_WEB) | `useDeepdotsNavigation(ref)` sigue tu contenedor de React Navigation: `page_view`, segmentos de path y triggers `exit`. Pon `autoTrack: { screens: false }` para desactivarlo |
+| Scroll (desde NEXT_WEB) | `DeepdotsScrollView` o `useDeepdotsScroll()` alimentan los triggers `scroll`. Pon `autoTrack: { scroll: false }` para desactivarlo |
 | Apariencia | `appearance: 'system' \| 'light' \| 'dark'` se pasa al WebView de la encuesta (ver [Modo claro y oscuro](/es/popup-web/guides/dark-mode/)) |
 | Renderizado de encuestas | `ReactNativePopupRenderer` + un `Modal` con un `WebView`, montado bajo demanda |
 
-Hay dos cosas que **no** son automáticas y necesitan unas pocas líneas tuyas: el [tracking de navegación](#tracking-de-navegación) y [arrancar los triggers](#mostrar-popups).
+Dos cosas necesitan una línea tuya: [pasar tu ref de navegación](#pantallas-scroll-y-clics) (desde NEXT_WEB; antes de eso, reportas cada pantalla tú) y [arrancar los triggers de tiempo y evento](#mostrar-popups) con `autoLaunch()`.
 
 ## Acceder al SDK
 
@@ -117,7 +119,7 @@ function ProductScreen() {
 
 ## Mostrar popups
 
-El Provider inicializa el SDK y carga las definiciones de popup, pero **no** arranca los triggers. Llama a `autoLaunch()` una vez desde un componente dentro del Provider:
+El Provider inicializa el SDK y carga las definiciones de popup, pero **no** arranca los triggers `time_on_page` ni `event`. Llama a `autoLaunch()` una vez desde un componente dentro del Provider. Desde NEXT_WEB, los triggers `exit`, `scroll` y `click` funcionan sin ello:
 
 ```tsx
 function DeepdotsBootstrap() {
@@ -134,7 +136,9 @@ function DeepdotsBootstrap() {
 Como alternativa, puedes omitir `autoLaunch()` y mostrar popups de forma imperativa con `dd.triggerEvent('some_event')`: los triggers `event` que coincidan se disparan al momento.
 
 :::note[Qué triggers funcionan en React Native]
-`time_on_page` y `event` funcionan tal como se documenta, incluido el Delay configurado en Deepdots. `scroll`, `click` y `exit` dependen del DOM (`window.scrollY`, `document.getElementById`, History API) y nunca se disparan en React Native: usa triggers `event` más `triggerEvent()` en su lugar. Los segmentos `path` de popups tampoco se evalúan (no hay `location`), así que un popup limitado por ruta se trata como si coincidiera en todas partes. Los segmentos `lang` **sí** funcionan: ver más abajo.
+`time_on_page` y `event` funcionan tal como se documenta, incluido el Delay configurado en Deepdots. Los segmentos `lang` también funcionan, ver más abajo.
+
+Desde **NEXT_WEB**, los triggers `exit`, `scroll` y `click` y los segmentos `path` también funcionan. Usan la pantalla actual, `DeepdotsScrollView` y `triggerClick(id)`. Ver [Pantallas, scroll y clics](#pantallas-scroll-y-clics). Antes de NEXT_WEB nunca se disparan en React Native, y un popup limitado por ruta coincide en todas partes.
 :::
 
 ### Segmentación por idioma
@@ -153,9 +157,54 @@ En la **1.1.7 y anteriores**, esta ruta leía `navigator.language` directamente.
 
 Cuando se muestra un popup, el Provider monta un `Modal` a pantalla completa con un `WebView` que contiene la encuesta. El HTML de la encuesta es autocontenido, pero carga `@magicfeedback/native` desde un CDN, así que **renderizar una encuesta requiere acceso a la red**. El estado del popup (`SHOWED` / `PARTIAL` / `COMPLETED`) se reporta automáticamente a `POST /sdk/popups`, y el `user_id` persistente, el `session_id` y el `mini_service` activo se inyectan en los metadatos de identidad de la encuesta.
 
-## Tracking de navegación
+## Pantallas, scroll y clics
 
-React Native no tiene History API, así que las vistas de pantalla no se detectan automáticamente. Repórtalas con `setScreen(name)`: el SDK emite un evento `deepdots_page_view` con la duración de la pantalla **anterior** cuando reportas la siguiente.
+React Native no tiene `window.location`, ni History API, ni DOM. Desde **NEXT_WEB** el SDK toma de tu app la pantalla actual, la profundidad de scroll y los clics:
+
+```tsx
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import { DeepdotsScrollView, useDeepdotsNavigation, useDeepdots } from '@magicfeedback/popup-sdk/react-native';
+
+const navigationRef = createNavigationContainerRef();
+
+function Navigation() {
+  useDeepdotsNavigation(navigationRef); // screens: no setScreen calls
+  return <NavigationContainer ref={navigationRef}>{/* … */}</NavigationContainer>;
+}
+
+function Article() {
+  const dd = useDeepdots();
+  return (
+    <DeepdotsScrollView>{/* same props as ScrollView; feeds scroll triggers */}
+      <Button title="Buy" onPress={() => dd.triggerClick('buy-button')} />
+    </DeepdotsScrollView>
+  );
+}
+```
+
+- **Pantallas.** `useDeepdotsNavigation(ref)` sigue cada cambio de ruta del `NavigationContainer`. Úsalo en un componente debajo del Provider. La pantalla actual envía `page_view`, y el SDK la usa para `segments.path`, `segments.excludedPaths` y el trigger `exit`. Salir de una pantalla pone en cola sus popups de salida para la siguiente. Con la entrada principal, `dd.trackNavigation(ref)` hace lo mismo y devuelve una función que lo detiene.
+- **Rutas de pantalla.** La ruta es el nombre de la ruta con una `/` delante (`Cart` → `/Cart`). Configura el popup con esa ruta, o renombra las rutas con `screenName` en la configuración: `screenName: (route) => route.name === 'Cart' ? '/cart' : null`. `null` mantiene el nombre de la ruta. Mientras no se conozca ninguna pantalla, los segmentos de path no bloquean un popup.
+- **Scroll.** `DeepdotsScrollView` es un `ScrollView` que reporta cuánto se ha desplazado el contenido. Para un `FlatList` o `SectionList`, pasa `onScroll={useDeepdotsScroll()}`. Cada popup `scroll` se dispara como mucho una vez por pantalla.
+- **Clics.** Llama a `dd.triggerClick(id)` en el `onPress` del elemento. Muestra los popups cuyo trigger `click` tiene ese id.
+- **Delay.** Los triggers de scroll, clic y `exit` esperan al Delay configurado en Deepdots. Un cambio de pantalla cancela un popup que sigue esperando.
+
+Con la entrada principal (`import { DeepdotsPopups } from '@magicfeedback/popup-sdk'`) los componentes y hooks reciben la instancia del SDK como prop o argumento: `<DeepdotsScrollView sdk={dd}>`, `useDeepdotsNavigation(ref, dd)`.
+
+### Desactiva una señal o repórtala tú
+
+Cada señal se puede desactivar en la configuración: `autoTrack: { screens: false, scroll: false, clicks: false }`. Todas están activas por defecto.
+
+También puedes seguir reportándolas tú. La primera llamada manual desactiva la detección de esa señal en la instancia, así que nada se cuenta dos veces:
+
+| Llamada manual | Desactiva |
+| --- | --- |
+| `setScreen(name)` | `autoTrack.screens` |
+| `onScroll(percentage)` | `autoTrack.scroll` |
+| `triggerClick(id)` | `autoTrack.clicks` (en web, el listener de clics del DOM) |
+
+### Reporta las pantallas a mano
+
+Antes de NEXT_WEB, y con navegadores que no son React Navigation, reporta las pantallas con `setScreen(name)`. El SDK emite un evento `deepdots_page_view` con la duración de la pantalla **anterior** cuando reportas la siguiente. Desde NEXT_WEB, `setScreen` también alimenta los segmentos de path y los triggers `exit`.
 
 Con React Navigation:
 

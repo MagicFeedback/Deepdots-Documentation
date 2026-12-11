@@ -62,11 +62,11 @@ At udelade `key` og `analytics` er sikkert under udvikling — dry-run-tilstand 
 
 ## Automatiske data
 
-Følgende data indsamles med **nul ekstra kode**, når SDK'et er initialiseret, tracking er slået til, og du har wiret [livscyklus- og navigations](#livscyklus-og-navigation)-hooks:
+Følgende data indsamles med **nul ekstra kode**, når SDK'et er initialiseret, og tracking er slået til. Fra **NEXT_NATIVE** registrerer SDK'et selv [livscyklus og skærme](#livscyklus-og-navigation):
 
 | Data | Hvordan | Hvor det vises |
 | --- | --- | --- |
-| Skærmvisninger (`deepdots_page_view`) | [`setPath()`](#navigation) ved hver navigation | Events |
+| Skærmvisninger (`deepdots_page_view`) | Registrerede skærme, eller [`setPath()`](#navigation) ved hver navigation | Events |
 | Aktiv engagement-tid (`deepdots_user_engagement`) | Foreground/background-livscyklus | Events |
 | Vedvarende brugeridentitet (`user_id`) | Genereres ved første start, gemmes i `SharedPreferences` (Android) / `NSUserDefaults` (iOS) | Metadata |
 | Enhedstype, OS-version, enhedsmodel, app-version | Hentes fra platformen | Context |
@@ -82,7 +82,9 @@ Lad `InitOptions.storage` være `null`, så bruger SDK'et det vedvarende standar
 
 ## Livscyklus og navigation
 
-Modsat browseren kan det native SDK ikke selv observere navigation eller foreground/background-overgange. To hooks skal wires af hosten — uden dem er der ingen `page_view`-events, ingen engagement-tid og ingen sessionsgrænser.
+Fra **NEXT_NATIVE** registrerer SDK'et begge dele selv: app-livscyklussen åbner og lukker sessioner, og Activities, Fragments og UIKit view controllers bliver til skærme (`/CheckoutActivity`). Slå hvad som helst fra med `autoTrack` (se [Quickstart](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv)). SwiftUI- og Compose-skærme registreres ikke, så rapportér dem med `setPath`.
+
+De manuelle hooks nedenfor virker stadig. På ældre versioner er de påkrævet: uden dem er der ingen `page_view`-events, ingen engagement-tid og ingen sessionsgrænser. Et manuelt kald slår den tilsvarende registrering fra for den instans.
 
 ### Navigation
 
@@ -99,7 +101,7 @@ Stien fodrer også popup-rute-triggers og rute-exit-popups, så hold den opdater
 
 ### Sessioner og engagement
 
-Forbind SDK'et til app-livscyklussen, så en session åbnes i foreground og lukkes i background.
+Fra NEXT_NATIVE registrerer SDK'et dette selv. For at gøre det selv, forbind SDK'et til app-livscyklussen, så en session åbnes i foreground og lukkes i background.
 
 #### Android
 

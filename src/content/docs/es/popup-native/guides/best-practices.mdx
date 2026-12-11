@@ -5,7 +5,7 @@ description: Recomendaciones para integrar el Deepdots Popup SDK en una app Andr
 
 # Buenas prácticas
 
-El SDK nativo no puede observar tu app por sí solo. Las pantallas, el ciclo de vida y la identidad del usuario llegan desde tu código, y la mayoría de los problemas de integración vienen de que una de esas señales falta o llega en el momento equivocado. Esta página recoge lo que recomendamos para una integración en producción.
+Desde NEXT_NATIVE el SDK detecta por sí solo el ciclo de vida de la app, las pantallas y dónde mostrar los popups (ver [Lo que el SDK detecta solo](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). La identidad del usuario, los eventos propios y el scroll siguen viniendo de tu código. Esta página recoge lo que recomendamos para una integración en producción.
 
 ## Configuración
 
@@ -15,9 +15,9 @@ Inicializa el SDK una vez, al arrancar la app (`Application.onCreate` en Android
 
 `initialize()` solo funciona una vez por instancia: una segunda llamada se ignora. No sirve para cambiar de usuario ni de opciones. Para cambiar de usuario, usa [`setUserId`](#identidad).
 
-### Adjunta un contexto
+### Adjunta un contexto (solo si lo necesitas)
 
-Los popups que lanzan los triggers solo se muestran cuando el SDK tiene un contexto desde el que presentarlos:
+Desde NEXT_NATIVE el SDK usa la Activity en pantalla (Android) o la key window (iOS), así que la mayoría de apps no llaman a `attachContext`. Llámalo solo para fijar un contexto concreto; a partir de ahí el SDK deja de buscar uno. Los popups que lanzan los triggers solo se muestran cuando el SDK tiene un contexto desde el que presentarlos:
 
 - **iOS:** adjunta el root view controller cuando exista la ventana, y vuelve a adjuntarlo si tu app sustituye el root (por ejemplo, después de un flujo de login).
 - **Android:** adjunta la `Activity` actual (`PlatformContext(activity)`). Si la app tiene varias activities, adjunta la que está en primer plano (por ejemplo en `onResume`), para que el SDK nunca se quede con una destruida.
@@ -46,6 +46,16 @@ El popup se pinta con Compose Multiplatform, que usa `CADisableMinimumFrameDurat
 
 ## Navegación
 
+Desde NEXT_NATIVE el SDK detecta las Activities, Fragments y view controllers de UIKit como pantallas (`/CheckoutActivity`). Renómbralas con `screenName` para que coincidan con las rutas de Deepdots. **Las pantallas SwiftUI y Compose no se detectan:** informa de ellas con `setPath` o `TrackDeepdotsScreen`.
+
+Las reglas de abajo se aplican a las rutas que envías tú y a los nombres que devuelves desde `screenName`.
+
+## Integración manual (opcional)
+
+Desde NEXT_NATIVE el SDK envía estas señales por sí mismo. Usa esta sección si desactivaste la detección, si tu app usa SwiftUI o Compose, o si usas una versión anterior. Una llamada manual desactiva la detección correspondiente en esa instancia.
+
+### Pantallas con `setPath`
+
 Llama a `setPath` en **cada** cambio de pantalla, también cuando el usuario vuelve a una pantalla anterior. El path decide qué popups se muestran (`segments.path`, `segments.excludedPaths`, triggers de salida) y alimenta las vistas de pantalla en analytics.
 
 - **Engánchalo en un solo sitio.** Usa tu capa de navegación (`NavController.addOnDestinationChangedListener` en Android, tu router o coordinator en iOS) en vez de llamarlo desde cada pantalla: una pantalla olvidada rompe la segmentación sin avisar.
@@ -54,11 +64,11 @@ Llama a `setPath` en **cada** cambio de pantalla, también cuando el usuario vue
 - **Acordad la lista de paths** con quien configure los popups en Deepdots. Si no coinciden, los popups no salen.
 - **Los paths coinciden como prefijo y subcadena.** Una regla sobre `/cart` también aplica a `/cart-recovery`, y `/` a secas aplica a todas las pantallas. Tenlo en cuenta al nombrar las rutas que vayas a segmentar o excluir.
 
-## Ciclo de vida
+### Ciclo de vida
 
 Avisa al SDK cuando la **app** (no una pantalla concreta) pasa entre primer y segundo plano. `onBackground()` cierra la sesión de analytics y la envía; `onForeground()` abre una nueva.
 
-### iOS
+#### iOS
 
 Usa las notificaciones a nivel de app:
 
@@ -73,7 +83,7 @@ NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackground
 
 Con SwiftUI puedes usar `scenePhase`: llama a `onBackground()` en `.background` y a `onForeground()` al volver a `.active` desde `.background`.
 
-### Android
+#### Android
 
 En una app con varias activities, `Activity.onStop` también salta al pasar de una activity a otra, lo que partiría una visita en varias sesiones. Observa el proceso entero (`androidx.lifecycle:lifecycle-process`), desde `Application.onCreate`:
 
@@ -107,7 +117,7 @@ Si el usuario mata la app, ninguna plataforma avisa, así que esa sesión la cie
 
 - **Scroll:** informa de un porcentaje de 0 a 100 con `onScroll`, y solo cuando cambia, no en cada frame de scroll.
 - **Eventos propios:** los nombres de `triggerEvent` tienen que coincidir exactamente con el evento configurado en Deepdots. Acordad una lista fija (en minúsculas y `snake_case`) y usad los mismos nombres en Android e iOS.
-- **Retrasos:** el *Delay (seconds)* configurado en Deepdots se aplica a todos los tipos de trigger. Volver a disparar el mismo trigger no reinicia la cuenta atrás. Pasar a otra pantalla con `setPath` o ir a background cancela un popup que sigue esperando.
+- **Retrasos:** el *Delay (seconds)* configurado en Deepdots se aplica a todos los tipos de trigger. Volver a disparar el mismo trigger no reinicia la cuenta atrás. Pasar a otra pantalla o ir a background (detectado o enviado con `setPath` / `onBackground`) cancela un popup que sigue esperando.
 - **Mejor triggers que mostrar a mano.** `show(...)` muestra el popup en el acto, sin segmentación por path ni reglas de frecuencia. Los popups que lanzan los triggers se pueden reprogramar, resegmentar o pausar desde Deepdots sin sacar una versión de la app.
 - **Deja fuera de los popups los flujos críticos**, como el pago o el onboarding, añadiendo esas rutas a las rutas excluidas del popup.
 
@@ -128,8 +138,9 @@ Si el usuario mata la app, ninguna plataforma avisa, así que esa sesión la cie
 - [ ] `debug = false` y `Environment.Production`
 - [ ] `publicKey` y claves de `analytics` de producción
 - [ ] `CADisableMinimumFrameDurationOnPhone` en el `Info.plist` de iOS (recomendada)
-- [ ] `setPath` llamado desde la capa de navegación, en todas las pantallas
-- [ ] `onForeground` / `onBackground` conectados a nivel de app, no en estados transitorios
+- [ ] Las pantallas detectadas coinciden con las rutas de Deepdots (o se renombran con `screenName`)
+- [ ] Pantallas SwiftUI / Compose informadas con `setPath` o `TrackDeepdotsScreen`
+- [ ] Si llamas tú a `onForeground` / `onBackground`: a nivel de app, no en estados transitorios
 - [ ] `setUserId` llamado en el login y en el logout
 - [ ] Flujo de consentimiento probado, si lo usas
 - [ ] Cada popup probado en el dispositivo más pequeño que soportas, en todos los idiomas que publicas

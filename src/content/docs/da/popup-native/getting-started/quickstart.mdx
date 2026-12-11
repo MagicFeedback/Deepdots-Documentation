@@ -1,11 +1,13 @@
 ---
 title: Quickstart
-description: Initialisér SDK'et, sæt en path, og lad Deepdots begynde at evaluere popup-triggers.
+description: Installér, kald initialize, og SDK'et registrerer selv app-livscyklussen, skærmene og hvor popups skal vises.
 ---
 
 # Quickstart
 
 Popup-definitioner kommer altid fra backend, så den hurtigste måde at validere SDK'et på er at initialisere det med din app-nøgle og lade det hente dine popups i runtime.
+
+Fra **NEXT_NATIVE** er det mindste setup installation + `initialize`. SDK'et registrerer selv app-livscyklussen, skærmene og hvor popups skal vises. Se [Det SDK registrerer selv](#2-det-sdk-registrerer-selv).
 
 ## Inden du starter: hent din app-nøgle
 
@@ -27,10 +29,7 @@ val options = InitOptions(
     metadata = mapOf("userId" to "demo-user")
 )
 
-val sdk = DeepdotsPopups().apply {
-    initialize(options)
-    setPath("/home")
-}
+val sdk = DeepdotsPopups().apply { initialize(options) }
 ```
 
 `environment` styrer backendens base-URL (`Environment.Production` → `https://api.deepdots.com`,
@@ -53,7 +52,7 @@ engelsk. Arabiske surveys spejler popuppens layout fra højre mod venstre. Etike
 
 ### iOS
 
-Swift ser ikke Kotlins standardværdier, så alle parametre i `InitOptions` skal angives i denne rækkefølge. Brug `nil` til dem, du ikke har brug for. `key` er den sidste:
+Swift ser ikke Kotlins standardværdier, så alle parametre i `InitOptions` og `PopupOptions` skal angives i denne rækkefølge. Brug `nil` til dem, du ikke har brug for. Listen slutter med `key`; for at ændre, hvad SDK'et registrerer, skal du tilføje `autoTrack` og `screenName` efter den ([se nedenfor](#skift-det-i-swift)):
 
 ```swift
 let options = InitOptions(
@@ -83,28 +82,115 @@ let options = InitOptions(
 
 let instance = DeepdotsSDK.DeepdotsPopups()
 instance.initialize(options: options)
-instance.setPath(path: "/home")
 ```
 
-## 2. Tilføj en platformskontekst
+Det er al den kode, du skal bruge. Du kalder ikke `setPath`, `attachContext`, `onForeground` eller `onBackground`.
 
-SDK'et har brug for en platformsspecifik kontekst for at rendere popup-UI'et.
+## 2. Det SDK registrerer selv
 
-- Android-eksempel: `sdk.attachContext(PlatformContext(this))`
-- iOS-eksempel: `instance.attachContext(context: PlatformContext(viewController: root))`
+Fra **NEXT_NATIVE** er alt nedenfor slået til som standard (`InitOptions.autoTrack`):
 
-## 3. Hold den aktuelle path opdateret
+| Signal | Android | iOS | Slå fra |
+| --- | --- | --- | --- |
+| Forgrund og baggrund (start og slut på session) | Hele app-processen (`ProcessLifecycleOwner`) | `willEnterForeground` / `didEnterBackground`. `willResignActive` sender kun ventende data | `autoTrack = AutoTrack(lifecycle = false)` |
+| Hvor popuppen vises | Activity'en på skærmen | Root-view-controlleren for key window | Kald `attachContext(...)` |
+| Skærme (`page_view`, path-segmenter, `exit`-trigger) | Activity- og Fragment-klassenavne, som `/CheckoutActivity` | Klassenavnet på view-controlleren, når den vises | `AutoTrack(screens = false)` |
+| Uopfangede crashes | Handler for uopfangede exceptions | Handler for uopfangede exceptions og Kotlin-exceptions | `AutoTrack(errors = false)` |
 
-Eksemplerne ændrer den aktuelle path, efterhånden som brugeren navigerer:
+- En popup, der udløses, når intet er på skærmen, venter på næste skærm.
+- Fragment-skærme kræver `androidx.fragment` i din app. SDK'et tilføjer den ikke.
+- Containere er ikke skærme: `NavHostFragment`, dialog-fragments, navigations- og tab-controllere samt hosting-controllere.
+- På iOS 13+ giver et sheet ikke skærmen tilbage, når det lukkes, fordi skærmen under det ikke vises igen.
+- `scroll` og `clicks` findes, så mulighederne matcher de andre Deepdots-SDK'er. På native kalder du stadig `onScroll(...)` og `triggerClick(...)` selv.
 
-- `/login`
-- `/home`
-- `/detail/1`
-- `/detail/2`
-- `/detail/3`
-- `/detail/4`
+### En manuel kald vinder
 
-Path-opdateringer betyder noget, fordi path-segmentering og nogle trigger-flows afhænger af dem.
+Du kan blive ved med at kalde de manuelle metoder. Hver af dem slår den tilsvarende registrering fra for den instans, så intet sendes to gange:
+
+- Det første `onForeground()` eller `onBackground()` slår den automatiske livscyklus fra.
+- Det første `setPath()` slår automatiske skærme fra. Den skærm, der er registreret indtil da, droppes uden et `page_view`.
+- `attachContext()` fastlåser konteksten. SDK'et holder op med at lede efter skærmen øverst.
+
+En app, der allerede kalder disse metoder, sender de samme data som før.
+
+### Omdøb registrerede skærme
+
+Registrerede skærme er klassenavnet med et `/` foran. Konfigurér popups i Deepdots med den sti, eller map navnene med `screenName`. Returnér `null` for at beholde det registrerede navn. Det gælder ikke for `setPath()`.
+
+```kotlin
+InitOptions(
+    key = "<your-app-key>",
+    screenName = { name -> if (name == "CheckoutActivity") "/checkout" else null },
+)
+```
+
+### Jetpack Compose og SwiftUI
+
+Med Compose eller SwiftUI siger Activity'en eller hosting-controlleren ikke, hvilken skærm der vises. **SwiftUI-skærme registreres ikke.** Rapportér hver destination selv. Det tæller som `setPath()`, så automatiske skærme slås fra for hele instansen; rapportér alle skærme på den måde.
+
+```kotlin
+composable("checkout") { TrackDeepdotsScreen(sdk, "checkout"); CheckoutScreen() }
+```
+
+```swift
+struct DeepdotsScreen: ViewModifier {
+    let sdk: DeepdotsPopups
+    let name: String
+    func body(content: Content) -> some View {
+        content.onAppear { sdk.setPath(path: "/\(name)") }
+    }
+}
+// CheckoutView().modifier(DeepdotsScreen(sdk: instance, name: "checkout"))
+```
+
+### Slå et signal fra
+
+```kotlin
+InitOptions(
+    key = "<your-app-key>",
+    autoTrack = AutoTrack(lifecycle = false, screens = false),
+)
+```
+
+#### Skift det i Swift
+
+`autoTrack` og `screenName` skal stå **sidst**, efter `appearance` og `key`. Swift kræver alle `AutoTrack`-felter:
+
+```swift
+let options = InitOptions(
+    debug: false,
+    environment: Environment.production,
+    mode: nil,
+    popupOptions: PopupOptions(id: nil, publicKey: nil, popups: nil, companyId: nil),
+    provideLang: { Locale.current.language.languageCode?.identifier ?? "en" },
+    autoLaunch: true,
+    storage: nil,
+    trackingEnabled: true,
+    analytics: nil,
+    onFeedbackSession: nil,
+    geolocation: true,
+    contactAttributes: nil,
+    renderChrome: true,
+    showProgressBar: nil,
+    metadata: ["userId": "demo-user"],
+    appearance: nil,
+    key: "<your-app-key>",
+    autoTrack: AutoTrack(lifecycle: true, screens: false, scroll: true, clicks: true, errors: true),
+    screenName: nil
+)
+```
+
+De kortere Swift-initialiserere (der slutter ved `key`, eller de ældre) kompilerer stadig og slår alt til.
+
+## 3. Manuel integration (valgfrit)
+
+Før NEXT_NATIVE skulle værtsappen sende disse signaler selv, og det kan du stadig gøre. Brug det, når din navigation ikke matcher dine Activities eller view controllers, eller når du vil have fuld kontrol.
+
+- **Kontekst:** Android `sdk.attachContext(PlatformContext(this))`, iOS `instance.attachContext(context: PlatformContext(viewController: root))`.
+- **Skærme:** kald `setPath("/home")` ved hver skærmskift. Path-segmenter og `exit`-triggers afhænger af det.
+- **Livscyklus:** kald `onForeground()` og `onBackground()`, når hele appen skifter mellem forgrund og baggrund.
+
+Se [Best practices](/da/popup-native/guides/best-practices/#manuel-integration-valgfrit) for, hvor du kobler hver enkelt på.
 
 ## 4. Lyt efter lifecycle-events
 
@@ -179,7 +265,8 @@ InitOptions(key = "<your-app-key>")
 ## Hvad du bør validere først
 
 - App-`key` er gyldig (og ingen gamle nøgler er tilbage)
-- At værtsappen opdaterer `setPath(...)`, når skærme ændres
+- Skærmene i din analytics (`page_view`) matcher de paths, der er konfigureret i Deepdots, eller du mapper dem med `screenName`
+- SwiftUI- og Compose-apps rapporterer hver skærm med `setPath(...)` eller `TrackDeepdotsScreen`
 - At værtsappen kalder `onScroll`, `triggerEvent` eller andre trigger-helpers, når det er relevant
 - At event-listenere er tilsluttet, så teamet kan bekræfte popup-lifecycle-adfærden
 
