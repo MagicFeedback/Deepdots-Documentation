@@ -3,7 +3,15 @@ title: Changelog
 description: What changed for integrators in each release of the Popup Native SDK, newest first, from 0.8.0.
 ---
 
-The changes that affect how you integrate or what your team sees. Current release: **0.8.0**. Releases before 0.8.0 are not listed here.
+The changes that affect how you integrate or what your team sees. Current release: **0.8.2**. Releases before 0.8.0 are not listed here.
+
+## 0.8.2 (10 December 2026)
+
+- **The anonymous id no longer creates a contact.** When the host passes no `userId` (in `metadata` or `setUserId()`), the popups request carries `anonymous=true`. The API then serves the popups without creating a contact for that device; the contact is created on the first popup event. Before, every phone that opened the app became a contact, even if no popup was shown. An older API ignores the parameter.
+
+## 0.8.1 (9 December 2026)
+
+- **"Collect analytics" switch per app.** The SDK reads the app's switch from the API. When it is off, nothing goes out for analytics (sessions, screens, events, metrics, crashes) and the IP geolocation lookup is skipped; popups, their answers and contacts keep working. The value is remembered, so the next start sends nothing until the API confirms it; when the switch is turned on again, what was held is sent. An API that does not send the switch means on.
 
 ## 0.8.0 (3 December 2026)
 

@@ -186,7 +186,7 @@ Para los colores, mejor los ajustes de la plataforma que el CSS: el `theme`, la 
 
 ### Logger personalizado
 
-Por defecto el SDK escribe su salida de debug en `console`. Pasa un `logger` para enrutarla a otro sitio, un archivo de log, un servicio de logging remoto, Firebase, tu propio buffer, lo que resulta útil en React Native, donde la consola de Metro no está disponible en builds de producción.
+Por defecto el SDK escribe su salida de debug en `console`. Pasa un `logger` para enrutarla a otro sitio, un archivo de log, un servicio de logging remoto, tu propio buffer, lo que resulta útil en React Native, donde la consola de Metro no está disponible en builds de producción.
 
 ```ts
 popups.init({

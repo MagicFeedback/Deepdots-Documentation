@@ -3,7 +3,15 @@ title: Registro de cambios
 description: Qué ha cambiado para quien integra el SDK nativo de popups en cada versión, de la más reciente a la más antigua, desde la 0.8.0.
 ---
 
-Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **0.8.0**. Las versiones anteriores a la 0.8.0 no aparecen aquí.
+Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **0.8.2**. Las versiones anteriores a la 0.8.0 no aparecen aquí.
+
+## 0.8.2 (10 de diciembre de 2026)
+
+- **El id anónimo ya no crea un contacto.** Cuando el host no pasa `userId` (en `metadata` o `setUserId()`), la petición de popups lleva `anonymous=true`. La API sirve entonces los popups sin crear un contacto para ese dispositivo; el contacto se crea con el primer evento del popup. Antes, cada teléfono que abría la app se convertía en contacto, aunque nunca se mostrara un popup. Una API anterior ignora el parámetro.
+
+## 0.8.1 (9 de diciembre de 2026)
+
+- **Interruptor "Collect analytics" por app.** El SDK lee el interruptor de la app desde la API. Cuando está desactivado, no sale nada de analítica (sesiones, pantallas, eventos, métricas, fallos) y se omite la búsqueda de geolocalización por IP; los popups, sus respuestas y los contactos siguen funcionando. El valor se recuerda, así que al arrancar de nuevo no se envía nada hasta que la API lo confirma; si el interruptor vuelve a activarse, se envía lo que estaba retenido. Una API que no envía el interruptor significa activado.
 
 ## 0.8.0 (3 de diciembre de 2026)
 

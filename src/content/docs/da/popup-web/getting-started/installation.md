@@ -3,7 +3,7 @@ title: Installation
 description: Sådan installeres SDK'et, hvilke browsere og frameworks det understøtter, og hvordan udviklingsmiljøet klargøres.
 ---
 
-Den aktuelle version er **1.25.0**.
+Den aktuelle version er **1.26.1**.
 
 ## Installer pakken
 
@@ -14,7 +14,7 @@ npm install @magicfeedback/popup-sdk
 Sådan låses versionen til den, dit team har testet:
 
 ```bash
-npm install @magicfeedback/popup-sdk@^1.25.0
+npm install @magicfeedback/popup-sdk@^1.26.1
 ```
 
 Pakken indeholder TypeScript-typer. Den har ingen afhængigheder ved kørsel.

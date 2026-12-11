@@ -186,7 +186,7 @@ For colors, prefer the platform settings over CSS: the popup's `theme`, `positio
 
 ### Custom logger
 
-By default the SDK writes its debug output to `console`. Pass a `logger` to route it somewhere else, a log file, a remote logging service, Firebase, your own buffer, which is useful on React Native, where the Metro console is not available in production builds.
+By default the SDK writes its debug output to `console`. Pass a `logger` to route it somewhere else, a log file, a remote logging service, your own buffer, which is useful on React Native, where the Metro console is not available in production builds.
 
 ```ts
 popups.init({

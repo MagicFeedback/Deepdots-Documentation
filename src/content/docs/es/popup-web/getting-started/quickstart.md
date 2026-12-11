@@ -14,7 +14,7 @@ Esta única clave hace tres cosas: envía la analítica, carga los popups de la 
 ## 2. Instalación
 
 ```bash
-npm install @magicfeedback/popup-sdk@^1.25.0
+npm install @magicfeedback/popup-sdk@^1.26.1
 ```
 
 `key` necesita la versión **1.25.0** o posterior. Las versiones anteriores solo aceptan las [claves antiguas](#cambiar-desde-las-claves-antiguas).

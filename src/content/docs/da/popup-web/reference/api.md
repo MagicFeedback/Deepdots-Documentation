@@ -186,7 +186,7 @@ Til farver er platformens indstillinger et bedre valg end CSS: popuppens `theme`
 
 ### Tilpasset logger
 
-Som standard skriver SDK'et sit debug-output til `console`. Send en `logger` for at dirigere det et andet sted hen, en logfil, en fjern-logtjeneste, Firebase, din egen buffer, hvilket er nyttigt på React Native, hvor Metro-konsollen ikke er tilgængelig i produktionsbuilds.
+Som standard skriver SDK'et sit debug-output til `console`. Send en `logger` for at dirigere det et andet sted hen, en logfil, en fjern-logtjeneste, din egen buffer, hvilket er nyttigt på React Native, hvor Metro-konsollen ikke er tilgængelig i produktionsbuilds.
 
 ```ts
 popups.init({
