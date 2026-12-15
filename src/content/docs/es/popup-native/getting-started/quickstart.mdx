@@ -7,7 +7,7 @@ description: Instala, llama a initialize y el SDK detecta por sí solo el ciclo 
 
 Las definiciones de popup siempre vienen del backend, así que la forma más rápida de validar el SDK es inicializarlo con tu app key y dejar que cargue tus popups en tiempo de ejecución.
 
-Desde **NEXT_NATIVE** la configuración mínima es instalar + `initialize`. El SDK detecta por sí solo el ciclo de vida de la app, las pantallas y dónde mostrar los popups. Ver [Lo que el SDK detecta solo](#2-lo-que-el-sdk-detecta-solo).
+Desde **0.9.1** la configuración mínima es instalar + `initialize`. El SDK detecta por sí solo el ciclo de vida de la app, las pantallas y dónde mostrar los popups. Ver [Lo que el SDK detecta solo](#2-lo-que-el-sdk-detecta-solo).
 
 ## Antes de empezar: obtén tu app key
 
@@ -88,7 +88,7 @@ Eso es todo el código que necesitas. No llames a `setPath`, `attachContext`, `o
 
 ## 2. Lo que el SDK detecta solo
 
-Desde **NEXT_NATIVE** todo lo siguiente está activo por defecto (`InitOptions.autoTrack`):
+Desde **0.9.1** todo lo siguiente está activo por defecto (`InitOptions.autoTrack`):
 
 | Señal | Android | iOS | Desactivarlo |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Los inicializadores Swift más cortos (que terminan en `key`, o los antiguos) si
 
 ## 3. Integración manual (opcional)
 
-Antes de NEXT_NATIVE, la app host tenía que enviar estas señales por sí misma, y sigue pudiendo hacerlo. Úsalo cuando tu navegación no coincida con tus Activities o view controllers, o cuando quieras control total.
+Antes de 0.9.1, la app host tenía que enviar estas señales por sí misma, y sigue pudiendo hacerlo. Úsalo cuando tu navegación no coincida con tus Activities o view controllers, o cuando quieras control total.
 
 - **Contexto:** Android `sdk.attachContext(PlatformContext(this))`, iOS `instance.attachContext(context: PlatformContext(viewController: root))`.
 - **Pantallas:** llama a `setPath("/home")` en cada cambio de pantalla. Los segmentos de path y los triggers `exit` dependen de ello.

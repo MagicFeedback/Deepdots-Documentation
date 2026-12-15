@@ -5,7 +5,7 @@ description: Recomendaciones para integrar el Deepdots Popup SDK en una app Andr
 
 # Buenas prácticas
 
-Desde NEXT_NATIVE el SDK detecta por sí solo el ciclo de vida de la app, las pantallas y dónde mostrar los popups (ver [Lo que el SDK detecta solo](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). La identidad del usuario, los eventos propios y el scroll siguen viniendo de tu código. Esta página recoge lo que recomendamos para una integración en producción.
+Desde 0.9.1 el SDK detecta por sí solo el ciclo de vida de la app, las pantallas y dónde mostrar los popups (ver [Lo que el SDK detecta solo](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). La identidad del usuario, los eventos propios y el scroll siguen viniendo de tu código. Esta página recoge lo que recomendamos para una integración en producción.
 
 ## Configuración
 
@@ -17,7 +17,7 @@ Inicializa el SDK una vez, al arrancar la app (`Application.onCreate` en Android
 
 ### Adjunta un contexto (solo si lo necesitas)
 
-Desde NEXT_NATIVE el SDK usa la Activity en pantalla (Android) o la key window (iOS), así que la mayoría de apps no llaman a `attachContext`. Llámalo solo para fijar un contexto concreto; a partir de ahí el SDK deja de buscar uno. Los popups que lanzan los triggers solo se muestran cuando el SDK tiene un contexto desde el que presentarlos:
+Desde 0.9.1 el SDK usa la Activity en pantalla (Android) o la key window (iOS), así que la mayoría de apps no llaman a `attachContext`. Llámalo solo para fijar un contexto concreto; a partir de ahí el SDK deja de buscar uno. Los popups que lanzan los triggers solo se muestran cuando el SDK tiene un contexto desde el que presentarlos:
 
 - **iOS:** adjunta el root view controller cuando exista la ventana, y vuelve a adjuntarlo si tu app sustituye el root (por ejemplo, después de un flujo de login).
 - **Android:** adjunta la `Activity` actual (`PlatformContext(activity)`). Si la app tiene varias activities, adjunta la que está en primer plano (por ejemplo en `onResume`), para que el SDK nunca se quede con una destruida.
@@ -46,13 +46,13 @@ El popup se pinta con Compose Multiplatform, que usa `CADisableMinimumFrameDurat
 
 ## Navegación
 
-Desde NEXT_NATIVE el SDK detecta las Activities, Fragments y view controllers de UIKit como pantallas (`/CheckoutActivity`). Renómbralas con `screenName` para que coincidan con las rutas de Deepdots. **Las pantallas SwiftUI y Compose no se detectan:** informa de ellas con `setPath` o `TrackDeepdotsScreen`.
+Desde 0.9.1 el SDK detecta las Activities, Fragments y view controllers de UIKit como pantallas (`/CheckoutActivity`). Renómbralas con `screenName` para que coincidan con las rutas de Deepdots. **Las pantallas SwiftUI y Compose no se detectan:** informa de ellas con `setPath` o `TrackDeepdotsScreen`.
 
 Las reglas de abajo se aplican a las rutas que envías tú y a los nombres que devuelves desde `screenName`.
 
 ## Integración manual (opcional)
 
-Desde NEXT_NATIVE el SDK envía estas señales por sí mismo. Usa esta sección si desactivaste la detección, si tu app usa SwiftUI o Compose, o si usas una versión anterior. Una llamada manual desactiva la detección correspondiente en esa instancia.
+Desde 0.9.1 el SDK envía estas señales por sí mismo. Usa esta sección si desactivaste la detección, si tu app usa SwiftUI o Compose, o si usas una versión anterior. Una llamada manual desactiva la detección correspondiente en esa instancia.
 
 ### Pantallas con `setPath`
 

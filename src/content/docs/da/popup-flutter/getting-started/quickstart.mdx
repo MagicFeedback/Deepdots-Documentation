@@ -7,7 +7,7 @@ sidebar:
 
 Popups konfigureres i Deepdots og hentes i runtime. For at se en i din app skal du kun have din app-nøgle, pluginet initialiseret og dine skærme rapporteret til SDK'et.
 
-Fra **NEXT_FLUTTER** rapporterer pluginet også ufangede Dart-fejl af sig selv. Se [Hvad pluginet opdager af sig selv](#hvad-pluginet-opdager-af-sig-selv).
+Fra **1.4.0** rapporterer pluginet også ufangede Dart-fejl af sig selv. Se [Hvad pluginet opdager af sig selv](#hvad-pluginet-opdager-af-sig-selv).
 
 ## Inden du starter: hent din app-nøgle
 
@@ -46,7 +46,7 @@ Future<void> main() async {
 
 ## Hvad pluginet opdager af sig selv
 
-Fra **NEXT_FLUTTER** er disse signaler slået til som standard (`autoTrack` i `init()`):
+Fra **1.4.0** er disse signaler slået til som standard (`autoTrack` i `init()`):
 
 | Signal | Hvad pluginet gør | Slå det fra |
 |---|---|---|
@@ -144,7 +144,7 @@ await DeepdotsPopups.setTrackingEnabled(true);
 | `showProgressBar` | `bool?` | `null` | Tvinger progress-baren til eller fra. `null` følger surveyens konfiguration. |
 | `metadata` | `Map<String, Object?>?` | `null` | Sendes med hvert survey-svar. `null`-værdier droppes; `userId` har forrang over en `userId`-nøgle her. |
 | `appearance` | `DeepdotsAppearance?` | `null` | Lys eller mørk tilstand. `null` beholder farverne fra surveyens Style. Se [Lys og mørk tilstand](/da/popup-flutter/guides/dark-mode/). |
-| `autoTrack` | `DeepdotsAutoTrack` | alt slået til | Hvad pluginet opdager af sig selv. Fra NEXT_FLUTTER. Se [Hvad pluginet opdager af sig selv](#hvad-pluginet-opdager-af-sig-selv). |
+| `autoTrack` | `DeepdotsAutoTrack` | alt slået til | Hvad pluginet opdager af sig selv. Fra 1.4.0. Se [Hvad pluginet opdager af sig selv](#hvad-pluginet-opdager-af-sig-selv). |
 
 ## Flyt fra de gamle nøgler
 

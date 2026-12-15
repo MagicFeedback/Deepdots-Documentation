@@ -5,7 +5,7 @@ description: Qué ha cambiado para quien integra el SDK nativo de popups en cada
 
 Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **0.8.2**. Las versiones anteriores a la 0.8.0 no aparecen aquí.
 
-## NEXT_NATIVE (sin publicar)
+## 0.9.1
 
 - **Auto-detección: instala, `initialize` y listo.** El SDK detecta el ciclo de vida de la app (`ProcessLifecycleOwner` en Android, notificaciones de primer y segundo plano en iOS), el contexto donde mostrar los popups (la Activity en pantalla o la key window) y las pantallas (nombres de Activity y Fragment en Android, view controllers de UIKit en iOS, como `/NombreDeClase`). En iOS también captura excepciones de Kotlin no capturadas. Ya no necesitas `onForeground`, `onBackground`, `attachContext` ni `setPath`. Ver [Lo que el SDK detecta solo](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo).
 - **Opciones nuevas:** `InitOptions.autoTrack = AutoTrack(lifecycle, screens, scroll, clicks, errors)`, todo activo, y `InitOptions.screenName` para renombrar las pantallas detectadas. `scroll` y `clicks` todavía no detectan nada en native. Helper de Compose `TrackDeepdotsScreen(sdk, name)`.

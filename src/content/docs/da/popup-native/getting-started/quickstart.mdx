@@ -7,7 +7,7 @@ description: Installér, kald initialize, og SDK'et registrerer selv app-livscyk
 
 Popup-definitioner kommer altid fra backend, så den hurtigste måde at validere SDK'et på er at initialisere det med din app-nøgle og lade det hente dine popups i runtime.
 
-Fra **NEXT_NATIVE** er det mindste setup installation + `initialize`. SDK'et registrerer selv app-livscyklussen, skærmene og hvor popups skal vises. Se [Det SDK registrerer selv](#2-det-sdk-registrerer-selv).
+Fra **0.9.1** er det mindste setup installation + `initialize`. SDK'et registrerer selv app-livscyklussen, skærmene og hvor popups skal vises. Se [Det SDK registrerer selv](#2-det-sdk-registrerer-selv).
 
 ## Inden du starter: hent din app-nøgle
 
@@ -88,7 +88,7 @@ Det er al den kode, du skal bruge. Du kalder ikke `setPath`, `attachContext`, `o
 
 ## 2. Det SDK registrerer selv
 
-Fra **NEXT_NATIVE** er alt nedenfor slået til som standard (`InitOptions.autoTrack`):
+Fra **0.9.1** er alt nedenfor slået til som standard (`InitOptions.autoTrack`):
 
 | Signal | Android | iOS | Slå fra |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ De kortere Swift-initialiserere (der slutter ved `key`, eller de ældre) kompile
 
 ## 3. Manuel integration (valgfrit)
 
-Før NEXT_NATIVE skulle værtsappen sende disse signaler selv, og det kan du stadig gøre. Brug det, når din navigation ikke matcher dine Activities eller view controllers, eller når du vil have fuld kontrol.
+Før 0.9.1 skulle værtsappen sende disse signaler selv, og det kan du stadig gøre. Brug det, når din navigation ikke matcher dine Activities eller view controllers, eller når du vil have fuld kontrol.
 
 - **Kontekst:** Android `sdk.attachContext(PlatformContext(this))`, iOS `instance.attachContext(context: PlatformContext(viewController: root))`.
 - **Skærme:** kald `setPath("/home")` ved hver skærmskift. Path-segmenter og `exit`-triggers afhænger af det.

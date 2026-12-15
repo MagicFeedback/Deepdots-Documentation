@@ -27,8 +27,8 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 | `showProgressBar` | `null` | Texto y barra de progreso bajo la cabecera del popup |
 | `appearance` | `null` | Popup claro, oscuro o del sistema. `null` sigue los colores del estilo de la encuesta |
 | `metadata` | `null` | Metadatos arbitrarios del host que se envían al backend |
-| `autoTrack` | `AutoTrack()` (todo activo) | Lo que el SDK detecta por sí solo. Desde **NEXT_NATIVE**. Ver [`AutoTrack`](#autotrack) |
-| `screenName` | `null` | Renombra una pantalla detectada: recibe el nombre de clase, devuelve la ruta a usar, o `null` para mantenerlo. No se aplica a `setPath()`. Desde **NEXT_NATIVE** |
+| `autoTrack` | `AutoTrack()` (todo activo) | Lo que el SDK detecta por sí solo. Desde **0.9.1**. Ver [`AutoTrack`](#autotrack) |
+| `screenName` | `null` | Renombra una pantalla detectada: recibe el nombre de clase, devuelve la ruta a usar, o `null` para mantenerlo. No se aplica a `setPath()`. Desde **0.9.1** |
 
 `renderChrome` (por defecto `true`, desde **0.4.0**) controla si el SDK pinta el "modal" del popup — el scrim oscurecido y la tarjeta redondeada con elevación que dibuja `PopupView`. Ponlo en `false` para renderizar el popup transparente y a pantalla completa, de modo que se integre en tu propia pantalla; la encuesta sigue funcional (botón de cerrar en el header, footer con back/start/complete/send). Refleja el flag `renderChrome` de web/RN. Ten en cuenta la divergencia nativa: el chrome es Compose nativo (no HTML) y el SDK sigue auto-montando un overlay a pantalla completa, así que el flag quita el scrim y la tarjeta pero no cede a tu app el montaje del contenedor.
 
@@ -42,7 +42,7 @@ description: Tipos de opciones principales, formas de trigger y eventos de ciclo
 
 ### `AutoTrack`
 
-Desde **NEXT_NATIVE**. Todos los campos son `true` por defecto. En Swift, pasa los cinco.
+Desde **0.9.1**. Todos los campos son `true` por defecto. En Swift, pasa los cinco.
 
 | Campo | Qué detecta |
 |---|---|

@@ -7,7 +7,7 @@ Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versi
 
 Cada entrada indica el ajuste o el comportamiento que conviene revisar. Las entradas que no requieren acción también aparecen, para que sepas que ese comportamiento existe.
 
-## NEXT_WEB (sin publicar)
+## 1.27.0
 
 - **React Native: pantallas, segmentos de path, triggers de scroll y clic sin código del host.** `useDeepdotsNavigation(ref)` (o `trackNavigation(ref)`) sigue un contenedor de React Navigation, así que ya no llamas a `setScreen`. `init({ screenName })` renombra las rutas detectadas. Ver [React Native → Pantallas, scroll y clics](/es/popup-web/reference/react-native/#pantallas-scroll-y-clics).
 - **React Native: `segments.path`, `segments.excludedPaths` y los triggers `exit` ya funcionan.** Usan la pantalla actual (`Cart` → `/Cart`), desde el helper de navegación o `setScreen`. **Revisa tus popups:** antes un popup con path coincidía con todas las pantallas en React Native, y ahora solo coincide con sus rutas.

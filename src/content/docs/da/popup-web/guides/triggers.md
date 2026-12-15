@@ -20,7 +20,7 @@ Afhængigt af trigger-typen kan din applikation dog have brug for at gøre noget
 Enhver trigger kan også have en **Delay** (i sekunder), der er sat i Deepdots. Se [Forsinkelse](#forsinkelse).
 
 :::note[React Native]
-Der er ingen DOM i React Native. Fra **NEXT_WEB** følger `exit` den aktuelle skærm, `scroll` kommer fra `DeepdotsScrollView`, `useDeepdotsScroll()` eller `onScroll(percentage)`, og `click` kommer fra `triggerClick(id)`. Se [React Native → Skærme, scroll og klik](/da/popup-web/reference/react-native/#skærme-scroll-og-klik).
+Der er ingen DOM i React Native. Fra **1.27.0** følger `exit` den aktuelle skærm, `scroll` kommer fra `DeepdotsScrollView`, `useDeepdotsScroll()` eller `onScroll(percentage)`, og `click` kommer fra `triggerClick(id)`. Se [React Native → Skærme, scroll og klik](/da/popup-web/reference/react-native/#skærme-scroll-og-klik).
 :::
 
 ---

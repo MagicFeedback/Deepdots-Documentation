@@ -7,7 +7,7 @@ sidebar:
 
 Los popups se configuran en Deepdots y se descargan en tiempo de ejecución. Para ver uno en tu app solo necesitas tu app key, el plugin inicializado y tus pantallas reportadas al SDK.
 
-Desde **NEXT_FLUTTER** el plugin también reporta solo los errores de Dart no capturados. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo).
+Desde **1.4.0** el plugin también reporta solo los errores de Dart no capturados. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo).
 
 ## Antes de empezar: obtén tu app key
 
@@ -46,7 +46,7 @@ Future<void> main() async {
 
 ## Qué detecta el plugin por sí solo
 
-Desde **NEXT_FLUTTER** estas señales están activadas por defecto (`autoTrack` en `init()`):
+Desde **1.4.0** estas señales están activadas por defecto (`autoTrack` en `init()`):
 
 | Señal | Qué hace el plugin | Cómo apagarla |
 |---|---|---|
@@ -144,7 +144,7 @@ await DeepdotsPopups.setTrackingEnabled(true);
 | `showProgressBar` | `bool?` | `null` | Fuerza la barra de progreso activada o desactivada. `null` sigue la configuración de la encuesta. |
 | `metadata` | `Map<String, Object?>?` | `null` | Se envía con cada respuesta de encuesta. Los valores `null` se descartan; `userId` tiene prioridad sobre una clave `userId` aquí. |
 | `appearance` | `DeepdotsAppearance?` | `null` | Modo claro u oscuro. `null` mantiene los colores del Style de la encuesta. Ver [Modo claro y oscuro](/es/popup-flutter/guides/dark-mode/). |
-| `autoTrack` | `DeepdotsAutoTrack` | todo activado | Lo que el plugin detecta por sí solo. Desde NEXT_FLUTTER. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo). |
+| `autoTrack` | `DeepdotsAutoTrack` | todo activado | Lo que el plugin detecta por sí solo. Desde 1.4.0. Ver [Qué detecta el plugin por sí solo](#qué-detecta-el-plugin-por-sí-solo). |
 
 ## Cambiar desde las claves antiguas
 

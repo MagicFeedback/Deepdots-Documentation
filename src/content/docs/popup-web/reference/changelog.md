@@ -7,7 +7,7 @@ The changes that affect how you integrate or what your team sees. Current releas
 
 Each entry names the setting or behavior to check. Entries that need no action are still listed, so you know the behavior is there.
 
-## NEXT_WEB (unreleased)
+## 1.27.0
 
 - **React Native: screens, path segments, scroll and click triggers without host code.** `useDeepdotsNavigation(ref)` (or `trackNavigation(ref)`) follows a React Navigation container, so you no longer call `setScreen`. `init({ screenName })` renames detected routes. See [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks).
 - **React Native: `segments.path`, `segments.excludedPaths` and `exit` triggers now work.** They use the current screen (`Cart` → `/Cart`), from the navigation helper or `setScreen`. **Check your popups:** a path-scoped popup used to match every screen in React Native, and now only matches its paths.

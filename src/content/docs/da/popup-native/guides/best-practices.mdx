@@ -5,7 +5,7 @@ description: Anbefalinger til at integrere Deepdots Popup SDK i en Android- elle
 
 # Best practices
 
-Fra NEXT_NATIVE registrerer SDK'et selv app-livscyklussen, skærmene og hvor popups skal vises (se [Det SDK registrerer selv](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv)). Brugeridentitet, egne events og scroll kommer stadig fra din kode. Denne side samler det, vi anbefaler til en integration i produktion.
+Fra 0.9.1 registrerer SDK'et selv app-livscyklussen, skærmene og hvor popups skal vises (se [Det SDK registrerer selv](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv)). Brugeridentitet, egne events og scroll kommer stadig fra din kode. Denne side samler det, vi anbefaler til en integration i produktion.
 
 ## Opsætning
 
@@ -17,7 +17,7 @@ Initialisér SDK'et én gang ved app-start (`Application.onCreate` på Android, 
 
 ### Tilføj en kontekst (kun hvis du har brug for den)
 
-Fra NEXT_NATIVE bruger SDK'et Activity'en på skærmen (Android) eller key window'et (iOS), så de fleste apps kalder ikke `attachContext`. Kald det kun for at fastlåse en bestemt kontekst; derefter holder SDK'et op med at lede efter en. Popups, der startes af triggers, vises først, når SDK'et har en kontekst at præsentere dem fra:
+Fra 0.9.1 bruger SDK'et Activity'en på skærmen (Android) eller key window'et (iOS), så de fleste apps kalder ikke `attachContext`. Kald det kun for at fastlåse en bestemt kontekst; derefter holder SDK'et op med at lede efter en. Popups, der startes af triggers, vises først, når SDK'et har en kontekst at præsentere dem fra:
 
 - **iOS:** tilføj root view controlleren, når vinduet findes, og tilføj den igen, hvis appen udskifter root (for eksempel efter et login-flow).
 - **Android:** tilføj den aktuelle `Activity` (`PlatformContext(activity)`). Har appen flere activities, så tilføj den, der er i forgrunden (for eksempel i `onResume`), så SDK'et aldrig holder fast i en destrueret activity.
@@ -46,13 +46,13 @@ Popuppen renderes med Compose Multiplatform, som bruger `CADisableMinimumFrameDu
 
 ## Navigation
 
-Fra NEXT_NATIVE registrerer SDK'et Activities, Fragments og UIKit view controllers som skærme (`/CheckoutActivity`). Omdøb dem med `screenName`, så de matcher stierne i Deepdots. **SwiftUI- og Compose-skærme registreres ikke:** rapportér dem med `setPath` eller `TrackDeepdotsScreen`.
+Fra 0.9.1 registrerer SDK'et Activities, Fragments og UIKit view controllers som skærme (`/CheckoutActivity`). Omdøb dem med `screenName`, så de matcher stierne i Deepdots. **SwiftUI- og Compose-skærme registreres ikke:** rapportér dem med `setPath` eller `TrackDeepdotsScreen`.
 
 Reglerne nedenfor gælder for de paths, du sender selv, og for de navne, du returnerer fra `screenName`.
 
 ## Manuel integration (valgfrit)
 
-SDK'et sender disse signaler selv fra NEXT_NATIVE. Brug dette afsnit, hvis du har slået registreringen fra, hvis din app bruger SwiftUI eller Compose, eller hvis du er på en ældre version. Et manuelt kald slår den tilsvarende registrering fra for instansen.
+SDK'et sender disse signaler selv fra 0.9.1. Brug dette afsnit, hvis du har slået registreringen fra, hvis din app bruger SwiftUI eller Compose, eller hvis du er på en ældre version. Et manuelt kald slår den tilsvarende registrering fra for instansen.
 
 ### Skærme med `setPath`
 

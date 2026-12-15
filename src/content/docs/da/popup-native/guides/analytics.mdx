@@ -62,7 +62,7 @@ At udelade `key` og `analytics` er sikkert under udvikling — dry-run-tilstand 
 
 ## Automatiske data
 
-Følgende data indsamles med **nul ekstra kode**, når SDK'et er initialiseret, og tracking er slået til. Fra **NEXT_NATIVE** registrerer SDK'et selv [livscyklus og skærme](#livscyklus-og-navigation):
+Følgende data indsamles med **nul ekstra kode**, når SDK'et er initialiseret, og tracking er slået til. Fra **0.9.1** registrerer SDK'et selv [livscyklus og skærme](#livscyklus-og-navigation):
 
 | Data | Hvordan | Hvor det vises |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Lad `InitOptions.storage` være `null`, så bruger SDK'et det vedvarende standar
 
 ## Livscyklus og navigation
 
-Fra **NEXT_NATIVE** registrerer SDK'et begge dele selv: app-livscyklussen åbner og lukker sessioner, og Activities, Fragments og UIKit view controllers bliver til skærme (`/CheckoutActivity`). Slå hvad som helst fra med `autoTrack` (se [Quickstart](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv)). SwiftUI- og Compose-skærme registreres ikke, så rapportér dem med `setPath`.
+Fra **0.9.1** registrerer SDK'et begge dele selv: app-livscyklussen åbner og lukker sessioner, og Activities, Fragments og UIKit view controllers bliver til skærme (`/CheckoutActivity`). Slå hvad som helst fra med `autoTrack` (se [Quickstart](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv)). SwiftUI- og Compose-skærme registreres ikke, så rapportér dem med `setPath`.
 
 De manuelle hooks nedenfor virker stadig. På ældre versioner er de påkrævet: uden dem er der ingen `page_view`-events, ingen engagement-tid og ingen sessionsgrænser. Et manuelt kald slår den tilsvarende registrering fra for den instans.
 
@@ -101,7 +101,7 @@ Stien fodrer også popup-rute-triggers og rute-exit-popups, så hold den opdater
 
 ### Sessioner og engagement
 
-Fra NEXT_NATIVE registrerer SDK'et dette selv. For at gøre det selv, forbind SDK'et til app-livscyklussen, så en session åbnes i foreground og lukkes i background.
+Fra 0.9.1 registrerer SDK'et dette selv. For at gøre det selv, forbind SDK'et til app-livscyklussen, så en session åbnes i foreground og lukkes i background.
 
 #### Android
 

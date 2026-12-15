@@ -11,7 +11,7 @@ Tjek:
 
 - `initialize(...)` eller `init(...)` er kun kaldt én gang på en ny instans
 - et gyldigt `publicKey` er angivet
-- der er en skærm at vise popuppen på. Fra NEXT_NATIVE registrerer SDK'et den; hvis du kalder `attachContext(...)`, skal det være en gyldig platformskontekst, og den fastlåses
+- der er en skærm at vise popuppen på. Fra 0.9.1 registrerer SDK'et den; hvis du kalder `attachContext(...)`, skal det være en gyldig platformskontekst, og den fastlåses
 - den aktuelle sti matcher de stier, som popup-segmenteringen forventer. Registrerede skærme er `/ClassName` (fx `/CheckoutActivity`): omdøb dem med `screenName`, eller konfigurér stien i Deepdots
 - i SwiftUI- eller Compose-apps rapporteres hver skærm med `setPath(...)` eller `TrackDeepdotsScreen` (de skærme registreres ikke)
 - appens sprog (`provideLang`, eller enhedens sprog) er med i popuppens sprogliste (`segments.lang`)

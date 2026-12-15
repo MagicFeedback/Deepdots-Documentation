@@ -63,7 +63,7 @@ Omitir `key` y `analytics` es seguro durante el desarrollo: el modo dry-run impr
 
 ## Datos automáticos
 
-Los siguientes datos se recopilan con **cero código extra** una vez que el SDK está inicializado y el tracking activado. Desde NEXT_NATIVE el SDK detecta por sí solo el [ciclo de vida y las pantallas](#ciclo-de-vida-y-navegación):
+Los siguientes datos se recopilan con **cero código extra** una vez que el SDK está inicializado y el tracking activado. Desde 0.9.1 el SDK detecta por sí solo el [ciclo de vida y las pantallas](#ciclo-de-vida-y-navegación):
 
 | Dato | Cómo | Dónde aparece |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Deja `InitOptions.storage` como `null` y el SDK usa el persistente por defecto (
 
 ## Ciclo de vida y navegación
 
-Desde NEXT_NATIVE el SDK detecta por sí solo ambas cosas: el ciclo de vida de la app abre y cierra las sesiones, y las Activities, Fragments y view controllers de UIKit se convierten en pantallas (`/CheckoutActivity`). Puedes desactivar cualquiera con `autoTrack` (ver [Inicio rápido](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). Las pantallas SwiftUI y Compose no se detectan, así que informa de ellas con `setPath`.
+Desde 0.9.1 el SDK detecta por sí solo ambas cosas: el ciclo de vida de la app abre y cierra las sesiones, y las Activities, Fragments y view controllers de UIKit se convierten en pantallas (`/CheckoutActivity`). Puedes desactivar cualquiera con `autoTrack` (ver [Inicio rápido](/es/popup-native/getting-started/quickstart/#2-lo-que-el-sdk-detecta-solo)). Las pantallas SwiftUI y Compose no se detectan, así que informa de ellas con `setPath`.
 
 Los hooks manuales de abajo siguen funcionando. En versiones anteriores son obligatorios: sin ellos no hay eventos `page_view`, ni tiempo de engagement, ni límites de sesión. Una llamada manual desactiva la detección correspondiente en esa instancia.
 
@@ -102,7 +102,7 @@ El path también alimenta los triggers de ruta de los popups y los popups de sal
 
 ### Sesiones y engagement
 
-Desde NEXT_NATIVE el SDK lo detecta por sí solo. Para hacerlo tú, conecta el SDK al ciclo de vida de la app para que una sesión se abra en foreground y se cierre en background.
+Desde 0.9.1 el SDK lo detecta por sí solo. Para hacerlo tú, conecta el SDK al ciclo de vida de la app para que una sesión se abra en foreground y se cierre en background.
 
 #### Android
 

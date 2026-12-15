@@ -74,7 +74,7 @@ Estos métodos necesitan una pantalla visible y fallan con `PlatformException(no
 | `trackMessage({required stage, required id, required title, required channel, campaign, value, currency, params})` | Etapa de un mensaje push o in-app. |
 | `enterMiniService(String name, [String? entryPointType])` | Entrada en un flujo acotado. |
 | `exitMiniService(String name)` | Salida de ese flujo, con su duración. |
-| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | Error de la app. Desde NEXT_FLUTTER los errores no capturados se reportan solos; úsalo para los que capturas tú. |
+| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | Error de la app. Desde 1.4.0 los errores no capturados se reportan solos; úsalo para los que capturas tú. |
 | `flushAnalytics()` | Envía ahora el lote pendiente. |
 
 Consulta [Analytics](/es/popup-flutter/guides/analytics/).
@@ -126,7 +126,7 @@ DeepdotsScrollListener(child: ListView(children: items));
 
 ## `DeepdotsAutoTrack`
 
-Lo que el plugin detecta por sí solo, en `init(autoTrack: ...)`. Desde NEXT_FLUTTER. Todos los campos son `true` por defecto; `DeepdotsAutoTrack.none()` los pone todos a `false`.
+Lo que el plugin detecta por sí solo, en `init(autoTrack: ...)`. Desde 1.4.0. Todos los campos son `true` por defecto; `DeepdotsAutoTrack.none()` los pone todos a `false`.
 
 | Campo | Con `false` |
 |---|---|

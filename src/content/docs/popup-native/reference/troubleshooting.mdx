@@ -11,7 +11,7 @@ Check:
 
 - `initialize(...)` or `init(...)` was called only once on a fresh instance
 - a valid `publicKey` is present
-- there is a screen to show the popup on. From NEXT_NATIVE the SDK detects it; if you call `attachContext(...)`, it must be a valid platform context, and it pins that one
+- there is a screen to show the popup on. From 0.9.1 the SDK detects it; if you call `attachContext(...)`, it must be a valid platform context, and it pins that one
 - the current path matches the paths expected by popup segmentation. Detected screens are `/ClassName` (for example `/CheckoutActivity`): rename them with `screenName` or configure that path in Deepdots
 - in SwiftUI or Compose apps, each screen is reported with `setPath(...)` or `TrackDeepdotsScreen` (those screens are not detected)
 - the app language (`provideLang`, or the device language) is in the popup's language list (`segments.lang`)

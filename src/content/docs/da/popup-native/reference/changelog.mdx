@@ -5,7 +5,7 @@ description: Hvad der er ændret for integratorer i hver udgivelse af Popup Nati
 
 De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **0.8.2**. Udgivelser før 0.8.0 er ikke angivet her.
 
-## NEXT_NATIVE (ikke udgivet)
+## 0.9.1
 
 - **Automatisk registrering: installér, `initialize`, færdig.** SDK'et registrerer app-livscyklussen (Android `ProcessLifecycleOwner`, iOS-notifikationer for forgrund og baggrund), konteksten at vise popups i (Activity'en på skærmen eller key window'et) og skærmene (Activity- og Fragment-navne på Android, UIKit view controllers på iOS, som `/ClassName`). På iOS fanger den også uopfangede Kotlin-exceptions. Du behøver ikke længere `onForeground`, `onBackground`, `attachContext` eller `setPath`. Se [Det SDK registrerer selv](/da/popup-native/getting-started/quickstart/#2-det-sdk-registrerer-selv).
 - **Nye indstillinger:** `InitOptions.autoTrack = AutoTrack(lifecycle, screens, scroll, clicks, errors)`, alt slået til, og `InitOptions.screenName` til at omdøbe registrerede skærme. `scroll` og `clicks` registrerer endnu intet på native. Compose-hjælperen `TrackDeepdotsScreen(sdk, name)`.

@@ -5,7 +5,7 @@ description: Sådan integrerer du Deepdots Popup SDK i en React Native-applikati
 
 SDK'et leveres med et **dedikeret React Native entry point**, `@magicfeedback/popup-sdk/react-native`, som klarer hele integrationen for dig: persistent storage, device info, platform, app-livscyklus, fejlopsamling og rendering af surveys i en `Modal` + `WebView`.
 
-I de fleste apps er integrationen én komponent: pak din app ind i `<DeepdotsProvider>`. Fra **NEXT_WEB** tilføjer du én linje for at følge dine React Navigation-skærme, og SDK'et registrerer selv skærme, path-segmenter og `exit`-triggers. Se [Skærme, scroll og klik](#skærme-scroll-og-klik).
+I de fleste apps er integrationen én komponent: pak din app ind i `<DeepdotsProvider>`. Fra **1.27.0** tilføjer du én linje for at følge dine React Navigation-skærme, og SDK'et registrerer selv skærme, path-segmenter og `exit`-triggers. Se [Skærme, scroll og klik](#skærme-scroll-og-klik).
 
 ## Installation
 
@@ -88,12 +88,12 @@ Fra 1.25.0 henter Provideren ikke længere `react-native-mmkv` og `react-native-
 | Platform | `Platform.OS` → `'ios'` / `'android'` i analytics-konteksten |
 | Session og engagement | `AppState`: `active` åbner en session, `inactive` sender det ventende, `background` lukker den. Kommer appen tilbage inden for 5 minutter, fortsætter samme session. Sæt `autoTrack: { lifecycle: false }` for at slå det fra |
 | Fangst af fejl | `global.ErrorUtils` og promise-afvisninger uden `catch` (under Hermes) → uhåndterede JS-fejl som `deepdots_app_crash`. Sæt `autoTrack: { errors: false }` for at slå det fra |
-| Skærme (fra NEXT_WEB) | `useDeepdotsNavigation(ref)` følger din React Navigation-container: `page_view`, path-segmenter og `exit`-triggers. Sæt `autoTrack: { screens: false }` for at slå det fra |
-| Scroll (fra NEXT_WEB) | `DeepdotsScrollView` eller `useDeepdotsScroll()` leverer data til `scroll`-triggers. Sæt `autoTrack: { scroll: false }` for at slå det fra |
+| Skærme (fra 1.27.0) | `useDeepdotsNavigation(ref)` følger din React Navigation-container: `page_view`, path-segmenter og `exit`-triggers. Sæt `autoTrack: { screens: false }` for at slå det fra |
+| Scroll (fra 1.27.0) | `DeepdotsScrollView` eller `useDeepdotsScroll()` leverer data til `scroll`-triggers. Sæt `autoTrack: { scroll: false }` for at slå det fra |
 | Udseende | `appearance: 'system' \| 'light' \| 'dark'` sendes til survey-WebView'et (se [Lys og mørk tilstand](/da/popup-web/guides/dark-mode/)) |
 | Rendering af surveys | `ReactNativePopupRenderer` + en `Modal` med en `WebView`, monteret efter behov |
 
-To ting kræver en linje fra dig: [send din navigation-ref](#skærme-scroll-og-klik) (fra NEXT_WEB; før det rapporterer du hver skærm selv) og [start time- og event-triggers](#visning-af-popups) med `autoLaunch()`.
+To ting kræver en linje fra dig: [send din navigation-ref](#skærme-scroll-og-klik) (fra 1.27.0; før det rapporterer du hver skærm selv) og [start time- og event-triggers](#visning-af-popups) med `autoLaunch()`.
 
 ## Adgang til SDK'et
 
@@ -119,7 +119,7 @@ function ProductScreen() {
 
 ## Visning af popups
 
-Provideren initialiserer SDK'et og henter popup-definitionerne, men den **starter ikke** `time_on_page`- og `event`-triggers. Kald `autoLaunch()` én gang fra en komponent inde i Provideren. Fra NEXT_WEB virker `exit`-, `scroll`- og `click`-triggers uden det:
+Provideren initialiserer SDK'et og henter popup-definitionerne, men den **starter ikke** `time_on_page`- og `event`-triggers. Kald `autoLaunch()` én gang fra en komponent inde i Provideren. Fra 1.27.0 virker `exit`-, `scroll`- og `click`-triggers uden det:
 
 ```tsx
 function DeepdotsBootstrap() {
@@ -138,7 +138,7 @@ Alternativt kan du springe `autoLaunch()` over og vise popups imperativt med `dd
 :::note[Hvilke triggers virker i React Native]
 `time_on_page` og `event` virker som dokumenteret, inklusive Delay sat i Deepdots. `lang`-segmenter virker også: se nedenfor.
 
-Fra **NEXT_WEB** virker `exit`-, `scroll`- og `click`-triggers og `path`-segmenter også. De bruger den aktuelle skærm, `DeepdotsScrollView` og `triggerClick(id)`. Se [Skærme, scroll og klik](#skærme-scroll-og-klik). Før NEXT_WEB udløses de aldrig i React Native, og et popup begrænset til en sti matcher overalt.
+Fra **1.27.0** virker `exit`-, `scroll`- og `click`-triggers og `path`-segmenter også. De bruger den aktuelle skærm, `DeepdotsScrollView` og `triggerClick(id)`. Se [Skærme, scroll og klik](#skærme-scroll-og-klik). Før 1.27.0 udløses de aldrig i React Native, og et popup begrænset til en sti matcher overalt.
 :::
 
 ### Sprogsegmenter
@@ -159,7 +159,7 @@ Når et popup vises, monterer Provideren et fuldskærms-`Modal` med en `WebView`
 
 ## Skærme, scroll og klik
 
-React Native har ingen `window.location`, ingen History API og ingen DOM. Fra **NEXT_WEB** henter SDK'et den aktuelle skærm, scroll-dybden og klikkene fra din app:
+React Native har ingen `window.location`, ingen History API og ingen DOM. Fra **1.27.0** henter SDK'et den aktuelle skærm, scroll-dybden og klikkene fra din app:
 
 ```tsx
 import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
@@ -204,7 +204,7 @@ Du kan også blive ved med at rapportere dem selv. Det første manuelle kald sl�
 
 ### Rapportér skærme manuelt
 
-Før NEXT_WEB, og for andre navigatorer end React Navigation, rapporterer du skærme med `setScreen(name)`. SDK'et udsender et `deepdots_page_view`-event med varigheden af den **forrige** skærm, når du rapporterer den næste. Fra NEXT_WEB driver `setScreen` også path-segmenter og `exit`-triggers.
+Før 1.27.0, og for andre navigatorer end React Navigation, rapporterer du skærme med `setScreen(name)`. SDK'et udsender et `deepdots_page_view`-event med varigheden af den **forrige** skærm, når du rapporterer den næste. Fra 1.27.0 driver `setScreen` også path-segmenter og `exit`-triggers.
 
 ```tsx
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';

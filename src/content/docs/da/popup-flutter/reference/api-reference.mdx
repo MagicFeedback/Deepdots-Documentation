@@ -74,7 +74,7 @@ Disse metoder kræver en synlig skærm og fejler med `PlatformException(no_conte
 | `trackMessage({required stage, required id, required title, required channel, campaign, value, currency, params})` | Trin for en push- eller in-app-besked. |
 | `enterMiniService(String name, [String? entryPointType])` | Indgang til et afgrænset flow. |
 | `exitMiniService(String name)` | Udgang fra det flow, med dets varighed. |
-| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App-fejl. Fra NEXT_FLUTTER rapporteres ufangede fejl for dig; brug den til fejl, du selv fanger. |
+| `reportError(Object error, {StackTrace? stackTrace, String severity = 'error', bool handled = true, Map<String, Object?>? context})` | App-fejl. Fra 1.4.0 rapporteres ufangede fejl for dig; brug den til fejl, du selv fanger. |
 | `flushAnalytics()` | Sender det ventende batch nu. |
 
 Se [Analytics](/da/popup-flutter/guides/analytics/).
@@ -126,7 +126,7 @@ DeepdotsScrollListener(child: ListView(children: items));
 
 ## `DeepdotsAutoTrack`
 
-Hvad pluginet opdager af sig selv, givet som `init(autoTrack: ...)`. Fra NEXT_FLUTTER. Alle felter er `true` som standard; `DeepdotsAutoTrack.none()` sætter dem alle til `false`.
+Hvad pluginet opdager af sig selv, givet som `init(autoTrack: ...)`. Fra 1.4.0. Alle felter er `true` som standard; `DeepdotsAutoTrack.none()` sætter dem alle til `false`.
 
 | Felt | Med `false` |
 |---|---|

@@ -27,8 +27,8 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 | `showProgressBar` | `null` | Fremskridtstekst og -bjælke under popuppens header |
 | `appearance` | `null` | Lys, mørk eller systemstyret popup. `null` følger surveyens Style-farver |
 | `metadata` | `null` | Vilkårlige værtsmetadata, der sendes til backend |
-| `autoTrack` | `AutoTrack()` (alt slået til) | Hvad SDK'et registrerer selv. Fra **NEXT_NATIVE**. Se [`AutoTrack`](#autotrack) |
-| `screenName` | `null` | Omdøber en registreret skærm: får klassenavnet, returnerer stien der skal bruges, eller `null` for at beholde navnet. Gælder ikke for `setPath()`. Fra **NEXT_NATIVE** |
+| `autoTrack` | `AutoTrack()` (alt slået til) | Hvad SDK'et registrerer selv. Fra **0.9.1**. Se [`AutoTrack`](#autotrack) |
+| `screenName` | `null` | Omdøber en registreret skærm: får klassenavnet, returnerer stien der skal bruges, eller `null` for at beholde navnet. Gælder ikke for `setPath()`. Fra **0.9.1** |
 
 `renderChrome` (standard `true`, fra **0.4.0**) styrer, om SDK'et tegner popup-"modalen" — det nedtonede scrim og det afrundede kort med elevation, som `PopupView` tegner. Sæt den til `false` for at rendere popuppen gennemsigtig og fuld-bredde, så den falder ind i din egen skærm; surveyen forbliver funktionel (lukkeknap i headeren, footer med back/start/complete/send). Den spejler web/RN-flaget `renderChrome`. Bemærk den native divergens: chromet er native Compose (ikke HTML), og SDK'et auto-monterer stadig et fuldskærms-overlay, så flaget fjerner scrim og kort, men overlader ikke container-monteringen til din app.
 
@@ -42,7 +42,7 @@ description: Centrale option-typer, trigger-former og lifecycle-events defineret
 
 ### `AutoTrack`
 
-Fra **NEXT_NATIVE**. Alle felter er `true` som standard. I Swift skal alle fem angives.
+Fra **0.9.1**. Alle felter er `true` som standard. I Swift skal alle fem angives.
 
 | Felt | Hvad det registrerer |
 |---|---|

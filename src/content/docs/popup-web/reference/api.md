@@ -32,8 +32,8 @@ popups.init({
 | `appearance` | no | `'system'`, `'light'` or `'dark'`. See [Light and dark mode](/popup-web/guides/dark-mode/). |
 | `geolocation` | no | Default `true`. `false` stops the country and city lookup. |
 | `onFeedbackSession` | no | Called with `{ sessionId, status }` when an analytics session opens or closes. See [Linking your backend to a session](/popup-web/guides/analytics/#linking-your-backend-to-a-session). |
-| `autoTrack` | no | What the SDK detects on its own: `{ lifecycle?, screens?, scroll?, clicks?, errors? }`, all on by default. `screens` is React Native; `screens`, `scroll` and `clicks` from NEXT_WEB. A manual `setScreen`, `onScroll` or `triggerClick` turns off that signal for the instance. See [React Native](/popup-web/reference/react-native/#screens-scroll-and-clicks). |
-| `screenName` | no | React Native, from NEXT_WEB. `(route) => string \| null`: renames the screens the navigation helper detects (`route` is `{ name, params }`). `null` keeps the route name. Not applied to `setScreen`. |
+| `autoTrack` | no | What the SDK detects on its own: `{ lifecycle?, screens?, scroll?, clicks?, errors? }`, all on by default. `screens` is React Native; `screens`, `scroll` and `clicks` from 1.27.0. A manual `setScreen`, `onScroll` or `triggerClick` turns off that signal for the instance. See [React Native](/popup-web/reference/react-native/#screens-scroll-and-clicks). |
+| `screenName` | no | React Native, from 1.27.0. `(route) => string \| null`: renames the screens the navigation helper detects (`route` is `{ name, params }`). `null` keeps the route name. Not applied to `setScreen`. |
 | `backgroundTask` | no | React Native on iOS. Replaces the built-in background task for analytics requests. Usually not needed. |
 | `debug`  | no       | Enables the SDK's debug output. Off by default.           |
 | `logger` | no       | Custom destination for that debug output. See [Custom logger](#custom-logger). |
@@ -226,7 +226,7 @@ popups.autoLaunch();
 
 ## `trackNavigation(ref)` / `setScreen(name)` / `onScroll(percentage)` / `triggerClick(id)`
 
-React Native helpers, from **NEXT_WEB**. See [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks).
+React Native helpers, from **1.27.0**. See [React Native → Screens, scroll and clicks](/popup-web/reference/react-native/#screens-scroll-and-clicks).
 
 - `trackNavigation(ref)`: follows a React Navigation container. Returns a function that stops it. `useDeepdotsNavigation(ref)` in `/react-native` is the hook version.
 - `setScreen(name)`: reports the current screen by hand. It feeds `page_view`, path segments and `exit` triggers, and turns off `autoTrack.screens`.

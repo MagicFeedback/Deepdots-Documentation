@@ -7,7 +7,7 @@ De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team 
 
 Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, der ikke kræver handling, er stadig med, så du ved, at adfærden findes.
 
-## NEXT_WEB (ikke udgivet)
+## 1.27.0
 
 - **React Native: skærme, path-segmenter, scroll- og klik-triggers uden værtskode.** `useDeepdotsNavigation(ref)` (eller `trackNavigation(ref)`) følger en React Navigation-container, så du ikke længere kalder `setScreen`. `init({ screenName })` omdøber registrerede ruter. Se [React Native → Skærme, scroll og klik](/da/popup-web/reference/react-native/#skærme-scroll-og-klik).
 - **React Native: `segments.path`, `segments.excludedPaths` og `exit`-triggers virker nu.** De bruger den aktuelle skærm (`Cart` → `/Cart`), fra navigationshjælperen eller `setScreen`. **Tjek dine popups:** et sti-begrænset popup matchede tidligere alle skærme i React Native, og nu matcher det kun sine stier.

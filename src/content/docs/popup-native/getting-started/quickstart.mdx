@@ -7,7 +7,7 @@ description: Install, call initialize, and the SDK detects the app lifecycle, th
 
 Popup definitions always come from the backend, so the fastest way to validate the SDK is to initialize it with your app key and let it fetch your popups at runtime.
 
-From **NEXT_NATIVE** the minimum setup is install + `initialize`. The SDK detects the app lifecycle, the screens and where to show popups by itself. See [What the SDK detects by itself](#2-what-the-sdk-detects-by-itself).
+From **0.9.1** the minimum setup is install + `initialize`. The SDK detects the app lifecycle, the screens and where to show popups by itself. See [What the SDK detects by itself](#2-what-the-sdk-detects-by-itself).
 
 ## Before you start: get your app key
 
@@ -88,7 +88,7 @@ That is all the code you need. You don't call `setPath`, `attachContext`, `onFor
 
 ## 2. What the SDK detects by itself
 
-From **NEXT_NATIVE** everything below is on by default (`InitOptions.autoTrack`):
+From **0.9.1** everything below is on by default (`InitOptions.autoTrack`):
 
 | Signal | Android | iOS | Turn it off |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ The shorter Swift initializers (ending at `key`, or older ones) still compile an
 
 ## 3. Manual integration (optional)
 
-Before NEXT_NATIVE the host had to send these signals itself, and you can still do it. Use it when your navigation does not match your Activities or view controllers, or when you want full control.
+Before 0.9.1 the host had to send these signals itself, and you can still do it. Use it when your navigation does not match your Activities or view controllers, or when you want full control.
 
 - **Context:** Android `sdk.attachContext(PlatformContext(this))`, iOS `instance.attachContext(context: PlatformContext(viewController: root))`.
 - **Screens:** call `setPath("/home")` on every screen change. Path segments and `exit` triggers depend on it.
