@@ -3,9 +3,17 @@ title: Registro de cambios
 description: Qué ha cambiado para quien integra el SDK web de popups en cada versión, de la más reciente a la más antigua, desde la 1.8.2.
 ---
 
-Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.26.1**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
+Los cambios que afectan a cómo se integra el SDK o a lo que ve tu equipo. Versión actual: **1.27.3**. Las versiones anteriores a la 1.8.2 no aparecen aquí.
 
 Cada entrada indica el ajuste o el comportamiento que conviene revisar. Las entradas que no requieren acción también aparecen, para que sepas que ese comportamiento existe.
+
+## 1.27.3
+
+- **React Native: usa tu propio tracker de promesas rechazadas junto al del SDK.** Hermes admite un solo tracker, así que uno instalado por ti (por ejemplo el de Sentry) y el del SDK se sustituían entre sí. Registra el tuyo con `enablePromiseRejectionTracking({ onUnhandled, onHandled, allRejections })` y el SDK lo llama desde el suyo. Consulta [React Native → Usar tu propio tracker de promesas rechazadas](/es/popup-web/reference/react-native/#usar-tu-propio-tracker-de-promesas-rechazadas-desde-1273). Si no haces nada, el SDK sigue capturando los rechazos como antes.
+
+## 1.27.2
+
+- **React Native: las promesas rechazadas sin controlar se capturan de nuevo en Hermes reciente.** En React Native 0.89 el SDK no podía engancharse al tracker, así que los rechazos sin `catch` nunca se informaban como `deepdots_app_crash`. **Acción:** actualiza a 1.27.2 o posterior si dependes de esto; un rechazo con `catch` sigue sin informarse.
 
 ## 1.27.0
 

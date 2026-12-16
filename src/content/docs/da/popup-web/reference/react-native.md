@@ -364,3 +364,21 @@ Uden `react-native-mmkv` gemmes `user_id` ikke: hver start ser ud som en ny brug
 :::caution
 Native iOS/Android-crashes fanges ikke, kun uhåndterede **JS**-fejl via `global.ErrorUtils`. Hvis du bruger Crashlytics eller Sentry, så videresend deres rapporter til `reportError()`.
 :::
+
+### Brug din egen tracker til afviste promises (fra 1.27.3)
+
+Hermes accepterer kun én tracker til afviste promises, og en React Native-app kan hverken læse eller pakke den, der er installeret. SDK'et installerer sin egen for at rapportere uhåndterede afviste promises, så en tracker, du installerer direkte på `HermesInternal` (eller som Sentry eller Crashlytics installerer som standard), og SDK'ets erstatter hinanden: kun den sidst installerede modtager afvisningen.
+
+Vil du bruge begge, så registrer din tracker via SDK'et. Det kalder din fra sin egen, før eller efter `init()`:
+
+```ts
+import { enablePromiseRejectionTracking } from '@magicfeedback/popup-sdk/react-native';
+
+enablePromiseRejectionTracking({
+  allRejections: true,
+  onUnhandled: (id, error) => myReporter.captureException(error),
+  onHandled: (id) => myReporter.markHandled(id),
+});
+```
+
+Den returnerer `false`, hvor der intet er at registrere (web, JavaScriptCore). Vil du beholde din egen tracker alene, så sæt `autoTrack: { errors: false }`, og SDK'et installerer ingen.

@@ -3,9 +3,17 @@ title: Changelog
 description: What changed for integrators in each release of the Popup Web SDK, newest first, from 1.8.2.
 ---
 
-The changes that affect how you integrate or what your team sees. Current release: **1.26.1**. Releases before 1.8.2 are not listed here.
+The changes that affect how you integrate or what your team sees. Current release: **1.27.3**. Releases before 1.8.2 are not listed here.
 
 Each entry names the setting or behavior to check. Entries that need no action are still listed, so you know the behavior is there.
+
+## 1.27.3
+
+- **React Native: use your own promise rejection tracker next to the SDK's.** Hermes accepts one tracker only, so a tracker you install yourself (for example Sentry's) and the SDK's replaced each other. Register yours with `enablePromiseRejectionTracking({ onUnhandled, onHandled, allRejections })` and the SDK calls it from its own. See [React Native → Using your own promise rejection tracker](/popup-web/reference/react-native/#using-your-own-promise-rejection-tracker-from-1273). If you do nothing, the SDK keeps capturing rejections as before.
+
+## 1.27.2
+
+- **React Native: unhandled promise rejections are captured again on recent Hermes.** On React Native 0.89 the SDK could not hook the rejection tracker, so rejections without `catch` were never reported as `deepdots_app_crash`. **Action:** upgrade to 1.27.2 or later if you rely on this; a rejection with a `catch` is still not reported.
 
 ## 1.27.0
 
