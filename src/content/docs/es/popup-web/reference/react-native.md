@@ -366,3 +366,21 @@ Sin `react-native-mmkv` el `user_id` no se persiste: cada arranque parece un usu
 :::caution
 Los fallos nativos de iOS/Android no se capturan: solo los errores de **JS** no controlados a través de `global.ErrorUtils`. Si usas Crashlytics o Sentry, reenvía sus informes a `reportError()`.
 :::
+
+### Usar tu propio tracker de promesas rechazadas (desde 1.27.3)
+
+Hermes admite un solo tracker de promesas rechazadas y una app de React Native no puede leer ni envolver el que está instalado. El SDK instala el suyo para informar de las promesas rechazadas sin controlar, así que un tracker que instales directamente en `HermesInternal` (o que Sentry o Crashlytics instalen por defecto) y el del SDK se sustituyen entre sí: solo el último instalado recibe el rechazo.
+
+Para usar los dos, registra tu tracker a través del SDK. Él llama al tuyo desde el suyo, antes o después de `init()`:
+
+```ts
+import { enablePromiseRejectionTracking } from '@magicfeedback/popup-sdk/react-native';
+
+enablePromiseRejectionTracking({
+  allRejections: true,
+  onUnhandled: (id, error) => myReporter.captureException(error),
+  onHandled: (id) => myReporter.markHandled(id),
+});
+```
+
+Devuelve `false` donde no hay nada que registrar (web, JavaScriptCore). Si prefieres dejar tu tracker solo, pon `autoTrack: { errors: false }` y el SDK no instala ninguno.

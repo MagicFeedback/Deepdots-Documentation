@@ -3,9 +3,17 @@ title: Changelog
 description: Hvad der er ændret for integratorer i hver udgivelse af Popup Web SDK'et, nyeste først, fra 1.8.2.
 ---
 
-De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.26.1**. Udgivelser før 1.8.2 er ikke angivet her.
+De ændringer, der påvirker, hvordan du integrerer SDK'et, eller hvad dit team ser. Aktuel version: **1.27.3**. Udgivelser før 1.8.2 er ikke angivet her.
 
 Hver post angiver den indstilling eller adfærd, du skal kontrollere. Poster, der ikke kræver handling, er stadig med, så du ved, at adfærden findes.
+
+## 1.27.3
+
+- **React Native: brug din egen tracker til afviste promises ved siden af SDK'ets.** Hermes accepterer kun én tracker, så en, du selv installerer (for eksempel Sentrys), og SDK'ets erstattede hinanden. Registrer din med `enablePromiseRejectionTracking({ onUnhandled, onHandled, allRejections })`, og SDK'et kalder den fra sin egen. Se [React Native → Brug din egen tracker til afviste promises](/da/popup-web/reference/react-native/#brug-din-egen-tracker-til-afviste-promises-fra-1273). Gør du ingenting, fanger SDK'et afvisninger som før.
+
+## 1.27.2
+
+- **React Native: uhåndterede afviste promises fanges igen på nyere Hermes.** På React Native 0.89 kunne SDK'et ikke koble sig på trackeren, så afvisninger uden `catch` aldrig blev rapporteret som `deepdots_app_crash`. **Handling:** opgrader til 1.27.2 eller nyere, hvis du bruger det; en afvisning med `catch` rapporteres stadig ikke.
 
 ## 1.27.0
 
