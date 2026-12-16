@@ -7,7 +7,7 @@ sidebar:
 
 Every release, newest first.
 
-## 1.4.0 (unreleased)
+## 1.4.0
 
 - **Uncaught Dart errors are reported with no code.** `init()` installs `FlutterError.onError` (reported as `error`) and `PlatformDispatcher.instance.onError` (reported as `fatal`), both as unhandled. It always calls the handlers that were set before, so Sentry, Crashlytics or your own keep receiving every error. Call `init()` after setting them up. Errors Flutter marks `silent` are not reported. See [What the plugin detects by itself](/popup-flutter/getting-started/quickstart/#what-the-plugin-detects-by-itself).
 - **New `autoTrack` option:** `DeepdotsAutoTrack(lifecycle, screens, scroll, clicks, errors)`, all on, same names as the other Deepdots SDKs. Each flag turns one signal off.

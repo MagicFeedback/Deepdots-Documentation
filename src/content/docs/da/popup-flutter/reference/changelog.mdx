@@ -7,7 +7,7 @@ sidebar:
 
 Alle udgivelser, nyeste først.
 
-## 1.4.0 (ikke udgivet)
+## 1.4.0
 
 - **Ufangede Dart-fejl rapporteres uden kode.** `init()` installerer `FlutterError.onError` (rapporteret som `error`) og `PlatformDispatcher.instance.onError` (rapporteret som `fatal`), begge som ikke-håndterede. Den kalder altid de handlers, der var sat før, så Sentry, Crashlytics eller din egen stadig modtager alle fejl. Kald `init()` efter du har sat dem op. Fejl, som Flutter markerer som `silent`, rapporteres ikke. Se [Hvad pluginet opdager af sig selv](/da/popup-flutter/getting-started/quickstart/#hvad-pluginet-opdager-af-sig-selv).
 - **Ny `autoTrack`-indstilling:** `DeepdotsAutoTrack(lifecycle, screens, scroll, clicks, errors)`, alt slået til, med de samme navne som de andre Deepdots-SDK'er. Hvert flag slår ét signal fra.
