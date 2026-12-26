@@ -62,7 +62,7 @@ From the row: **Edit survey**, **View results**, and in **⋯**: **Duplicate**, 
 
 ## Good to know
 
-* Answers sent while the analysis is paused are saved but never analysed afterwards.
+* Answers sent while the analysis is paused are saved but not analysed, even after you resume.
 * **One response per link** counts only answers finished after you turn it on. The parameter name is not case-sensitive.
-* Parameter values are not added as columns in exports from the panel. Ask us if you need them.
+* Parameter values can be added as columns in exports from the panel: pick them in **Metadata to add as columns** (Rows or Columns only).
 * The copied link already contains `?project=...`. Add your own parameters with `&`.

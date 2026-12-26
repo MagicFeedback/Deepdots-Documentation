@@ -49,7 +49,7 @@ Times are in Central European Time (CET, CEST in summer). A report can start a c
 Open the **⋯** menu on a report's row:
 
 * **Edit**: change its name, schedule, data and content, then click **Save**.
-* **Regenerate**: build the report again now.
+* **Regenerate**: build the report again now. Its recipients get no new email unless you tick **Email it again to its recipients**.
 * **Copy link**: a link to the report for teammates.
 * **Delete**: remove the report.
 
@@ -63,4 +63,4 @@ To email a report each time it is ready, see [Report emails](/platform/guides/re
 
 * A scheduled report that has not run when expected shows **Delayed**. It tries again at its next time, or you can regenerate it.
 * Google Docs and Google Slides copies are shared with your own email only.
-* **Edit** is only offered for standard report types. Reports you saved from the assistant cannot be edited: ask the assistant to create them again with the change.
+* **Edit** is offered for standard reports and for reports you saved from the assistant. You can change the name, the schedule and the report's settings. Saving a change to the name, description or schedule does not run the report again; changing its settings does.

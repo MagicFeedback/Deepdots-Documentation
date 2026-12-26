@@ -55,4 +55,4 @@ You can also open the action's menu in **Menu › Settings › Actions** and cho
 * An action can also send every report of a type, or every report. The panel shows this under each action, for example **Every report of this type**.
 * **Send a test** is not offered for report emails.
 * A question repeated on a schedule in Research has its own email: the person who asked gets each run, plus anyone in **Cc**. See [Research](/platform/guides/requests/).
-* Regenerating a report also emails it to its recipients again.
+* Regenerating a report emails it to its recipients again only if you tick **Email it again to its recipients**. The box is off by default. Scheduled runs always email.

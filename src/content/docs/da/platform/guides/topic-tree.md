@@ -15,7 +15,7 @@ Al feedback sorteres i emner. Emnerne er samlet i et træ: områder på første 
 
 Hvor: **Menu › Udforsker** ([app.deepdots.com/explorer](https://app.deepdots.com/explorer)). Editoren ligger på [app.deepdots.com/explorer/topics/edit](https://app.deepdots.com/explorer/topics/edit).
 
-Hvem kan gøre det: alle, der kan se feedback, kan se emner. For at redigere træet skal du have tilladelsen **Emnehierarki** › **Redigér**. Standardrollerne har den ikke: bed os om at sætte en rolle op, der har den.
+Hvem kan gøre det: alle, der kan se feedback, kan se emner. For at redigere træet skal du have tilladelsen **Emnehierarki** › **Redigér**. Redaktører har den. For andre roller skal du bede din administrator om at give dem tilladelsen.
 
 ## Se emnerne
 

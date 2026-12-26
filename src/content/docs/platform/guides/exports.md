@@ -49,8 +49,8 @@ The CSV and Google Sheets files follow the page's period and filters. The PDF is
 
 ## Good to know
 
-* **Rows**, **Columns** and **Pivot** include only responses whose analysis has finished. A response sent a few minutes ago may be missing. Responses received while an integration's analysis is paused are never analysed, so they do not appear in the panel or in exports.
+* **Rows**, **Columns** and **Pivot** include only responses whose analysis has finished. A response sent a few minutes ago may be missing. Responses received while an integration's analysis is paused do not appear in the panel or in exports, unless you choose to analyse them when you resume.
 * A CSV from the row menu, or with **Results** chosen, comes from a download link that works for 24 hours.
-* Values passed in the survey link (URL parameters) are not exported as columns. See them in each response's **Metadata** tab.
+* Values passed in the survey link (URL parameters) can be added as columns in **Rows** and **Columns**: pick them in **Metadata to add as columns**. Each one adds two columns, its name and its value. The option shows only when the survey has them. They also show in each response's **Metadata** tab.
 * Sources without feedback, such as Google Cloud Storage, Amazon S3 and Amplitude, have no **Export**.
 * The **Feedback** page in **Menu › Data sources** exports from **⋯** › **Export table**: see [Feedback](/platform/guides/feedback/).

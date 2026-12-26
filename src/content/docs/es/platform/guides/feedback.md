@@ -90,4 +90,4 @@ El archivo Excel sigue los filtros de la página. Para exportar todas las respue
 * Las respuestas nuevas muestran **En cola** o **Procesando** hasta que termina el análisis. Sus problemas y elogios aparecen cuando está **Procesado**.
 * Las respuestas pueden estar en cualquier idioma. Los problemas, los elogios y los resúmenes se muestran en el idioma de tu producto.
 * Los filtros guardados se guardan en tu navegador. No te siguen a otro ordenador.
-* Las personas que pueden eliminar feedback también ven **Regenerar** y **Eliminar** en **Detalles**. **Regenerar** vuelve a analizar esa respuesta, sin coste extra y sin contar para tu límite mensual de análisis. Eliminar no se puede deshacer.
+* En **Detalles**, las personas que pueden editar feedback ven **Regenerar**, y las que pueden eliminarlo ven **Eliminar**. **Regenerar** vuelve a analizar esa respuesta, sin coste extra y sin contar para tu límite mensual de análisis. Eliminar no se puede deshacer.

@@ -59,7 +59,7 @@ Under **⋯** knytter **Tildel** metrikker til integrationen.
 1. Åbn **⋯** på rækken, og klik på **Sæt analyse på pause**.
 2. Bekræft under **Sæt analysen på pause?**.
 
-Ny feedback gemmes stadig, men analyseres ikke. Rækken viser **Analyse sat på pause**. Klik på **Genoptag analyse** for at starte igen.
+Ny feedback gemmes stadig, men analyseres ikke. Rækken viser **Analyse sat på pause**. Klik på **Genoptag analyse** for at starte igen. Hvis der kom feedback ind under pausen, kan du sætte flueben i **Analysér dem** for også at analysere den. Det tæller med i din månedlige analysegrænse.
 
 For Google Cloud Storage og Amazon S3 stopper **Sæt på pause** importen af filer: de venter i bucketen og importeres, når du genoptager. For Amplitude stopper den importen af målgrupper.
 
@@ -71,7 +71,7 @@ For at fjerne en kilde klikker du på **Slet** under **⋯**.
 
 ## Godt at vide
 
-* Feedback, der gemmes, mens analysen er sat på pause, bliver aldrig analyseret bagefter.
+* Feedback, der gemmes, mens analysen er sat på pause, analyseres kun, hvis du sætter flueben i **Analysér dem**, når du genoptager.
 * Når du sætter en app eller et website på pause, stopper opdateringen af dens analyse også.
 * **Kør analyse** under **⋯** starter en analysekørsel for en app eller et website. Det kræver en rolle, der også kan oprette research.
 * For at eksportere en kildes feedback, se [Eksporter](/da/platform/guides/exports/).

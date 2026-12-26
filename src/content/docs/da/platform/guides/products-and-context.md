@@ -36,7 +36,7 @@ For at starte fra et eksisterende produkt åbner du dets menu **⋯** og klikker
 3. Tjek listen under **En god kontekst siger**: hvad det er, og hvem der svarer, hvad det dækker, hvad kunden kan og ikke kan handle på, og hvilke generelle klager der ikke er muligheder.
 4. Klik på **Gem** og derefter på **Markér som gennemgået**.
 
-Analysen af hvert svar, emnetræet og mulighederne læser konteksten. Dens status vises i listen og på siden: **Tom**, **For kort**, **AI-udkast**, **Ny kilde ikke i konteksten** eller **Gennemgået**. En kontekst under 150 tegn tæller som for kort.
+Analysen af hvert svar, emnetræet og mulighederne læser konteksten. Dens status vises i listen og på siden: **Tom**, **For kort**, **AI-udkast**, **Ny kilde ikke i konteksten** eller **Gennemgået**. En kontekst under 150 tegn tæller som for kort. En kontekst kan have op til 6.000 tegn: tælleren under feltet viser, hvor mange du bruger, og over 6.000 bliver den rød, og **Gem** er slået fra.
 
 ## Angiv konteksten for opfølgning
 

@@ -90,4 +90,4 @@ Excel-filen følger filtrene på siden. For at eksportere alle svar fra én kild
 * Nye svar viser **I kø** eller **Behandles**, indtil analysen er færdig. Deres problemer og ros vises, når status er **Færdig**.
 * Svar kan være på et hvilket som helst sprog. Problemer, ros og resuméer vises på dit produkts sprog.
 * Gemte filtre gemmes i din browser. De følger ikke med dig til en anden computer.
-* Personer, der kan slette feedback, ser også **Regenerer** og **Slet** under **Detaljer**. **Regenerer** analyserer svaret igen uden ekstra omkostning og uden at tælle med i din månedlige analysegrænse. Sletning kan ikke fortrydes.
+* Under **Detaljer** ser personer, der kan redigere feedback, **Regenerer**, og personer, der kan slette feedback, ser **Slet**. **Regenerer** analyserer svaret igen uden ekstra omkostning og uden at tælle med i din månedlige analysegrænse. Sletning kan ikke fortrydes.

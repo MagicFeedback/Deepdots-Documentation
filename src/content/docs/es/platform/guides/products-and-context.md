@@ -36,7 +36,7 @@ Para empezar desde un producto que ya existe, abre su menú **⋯** y haz clic e
 3. Revisa la lista de **Un buen contexto dice**: qué es y quién responde, qué cubre, sobre qué puede actuar el cliente y sobre qué no, y qué quejas genéricas no son oportunidades.
 4. Haz clic en **Guardar** y después en **Marcar como revisado**.
 
-El análisis de cada respuesta, el árbol de temas y las oportunidades leen el contexto. Su estado aparece en la lista y en la página: **Vacío**, **Demasiado corto**, **Borrador de IA**, **Fuente nueva fuera del contexto** o **Revisado**. Un contexto de menos de 150 caracteres cuenta como demasiado corto.
+El análisis de cada respuesta, el árbol de temas y las oportunidades leen el contexto. Su estado aparece en la lista y en la página: **Vacío**, **Demasiado corto**, **Borrador de IA**, **Fuente nueva fuera del contexto** o **Revisado**. Un contexto de menos de 150 caracteres cuenta como demasiado corto. Un contexto puede tener hasta 6.000 caracteres: el contador bajo el cuadro muestra cuántos usas y, por encima de 6.000, se pone en rojo y **Guardar** se desactiva.
 
 ## Configura el contexto de seguimiento
 

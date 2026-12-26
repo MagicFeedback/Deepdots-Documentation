@@ -55,4 +55,4 @@ Du kan også åbne handlingens menu under **Menu › Indstillinger › Handlinge
 * En handling kan også sende alle rapporter af en type eller alle rapporter. Panelet viser det under hver handling, fx **Alle rapporter af denne type**.
 * **Send en test** tilbydes ikke for rapportmails.
 * Et spørgsmål, der gentages efter en tidsplan i Research, har sin egen e-mail: den person, der spurgte, får hver kørsel, og det samme gør alle under **Cc**. Se [Research](/da/platform/guides/requests/).
-* Når en rapport genereres igen, sendes den også igen på e-mail til modtagerne.
+* Når en rapport genereres igen, sendes den kun igen på e-mail til modtagerne, hvis du sætter flueben i **Send den igen på e-mail til modtagerne**. Feltet er slået fra som standard. Planlagte kørsler sender altid e-mailen.

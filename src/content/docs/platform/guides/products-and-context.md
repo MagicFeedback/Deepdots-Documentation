@@ -36,7 +36,7 @@ To start from an existing product, open its **⋯** menu and click **Duplicate**
 3. Check the list under **A good context says**: what it is and who answers, what it covers, what the client can and cannot act on, and which generic complaints are not opportunities.
 4. Click **Save**, then **Mark as reviewed**.
 
-The analysis of every answer, the topic tree and the opportunities read the context. Its status shows in the list and on the page: **Empty**, **Too short**, **AI draft**, **New source not in context** or **Reviewed**. A context under 150 characters counts as too short.
+The analysis of every answer, the topic tree and the opportunities read the context. Its status shows in the list and on the page: **Empty**, **Too short**, **AI draft**, **New source not in context** or **Reviewed**. A context under 150 characters counts as too short. A context can have up to 6,000 characters: the counter under the box shows how many you use, and over 6,000 it turns red and **Save** is disabled.
 
 ## Set the follow-up context
 

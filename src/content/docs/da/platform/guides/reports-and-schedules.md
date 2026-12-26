@@ -49,7 +49,7 @@ Tiderne er i centraleuropæisk tid (CET, CEST om sommeren). En rapport kan start
 Åbn menuen **⋯** på en rapports række:
 
 * **Rediger**: skift navn, tidsplan, data og indhold, og klik derefter på **Gem**.
-* **Regenerer**: byg rapporten igen nu.
+* **Regenerer**: byg rapporten igen nu. Modtagerne får ingen ny e-mail, medmindre du sætter flueben i **Send den igen på e-mail til modtagerne**.
 * **Kopiér link**: et link til rapporten til dine kolleger.
 * **Slet**: fjern rapporten.
 
@@ -63,4 +63,4 @@ For at sende en rapport på e-mail, hver gang den er klar, se [Rapportmails](/da
 
 * En planlagt rapport, der ikke har kørt til tiden, viser **Forsinket**. Den prøver igen ved sit næste tidspunkt, eller du kan generere den igen.
 * Kopier i Google Docs og Google Slides deles kun med din egen e-mail.
-* **Rediger** tilbydes kun for standardtyper af rapporter. Rapporter, du har gemt fra assistenten, kan ikke redigeres: bed assistenten om at oprette dem igen med ændringen.
+* **Rediger** tilbydes for standardrapporter og for rapporter, du har gemt fra assistenten. Du kan ændre navnet, planen og rapportens indstillinger. Når du gemmer en ændring af navn, beskrivelse eller plan, køres rapporten ikke igen; ændrer du dens indstillinger, gør den.
