@@ -46,6 +46,17 @@ export default defineConfig({
       plugins: [
         starlightSidebarTopics([
           {
+            id: 'platform',
+            label: { en: 'Platform guide', es: 'Guía de la plataforma', da: 'Platformguide' },
+            link: '/platform/',
+            icon: 'open-book',
+            items: [
+              { label: 'Getting Started', autogenerate: { directory: 'platform/getting-started' } },
+              { label: 'Guides', autogenerate: { directory: 'platform/guides' } },
+              { label: 'Reference', autogenerate: { directory: 'platform/reference' } },
+            ],
+          },
+          {
             id: 'popup-web',
             label: { en: 'Popup Web SDK', es: 'SDK Popup Web', da: 'Popup Web SDK' },
             link: '/popup-web/',
