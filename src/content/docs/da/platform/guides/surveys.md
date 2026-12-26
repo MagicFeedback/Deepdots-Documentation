@@ -64,5 +64,5 @@ Fra rækken: **Rediger undersøgelse**, **Se resultater** og under **⋯**: **Du
 
 * Svar, der sendes, mens analysen er sat på pause, gemmes, men analyseres ikke, heller ikke når du genoptager.
 * **Én besvarelse pr. link** tæller kun svar, der er afsluttet, efter du har slået det til. Der skelnes ikke mellem store og små bogstaver i parameterens navn.
-* Parameterværdier tilføjes ikke som kolonner i eksporter fra panelet. Spørg os, hvis du har brug for dem.
+* Parameterværdier kan tilføjes som kolonner i eksporter fra panelet: vælg dem under **Metadata, der skal tilføjes som kolonner** (kun Rækker eller Kolonner).
 * Det kopierede link indeholder allerede `?project=...`. Tilføj dine egne parametre med `&`.
