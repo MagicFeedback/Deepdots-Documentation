@@ -15,7 +15,7 @@ Cada feedback se clasifica en temas. Los temas se agrupan en un árbol: áreas d
 
 Dónde: **Menú › Explorador** ([app.deepdots.com/explorer](https://app.deepdots.com/explorer)). El editor está en [app.deepdots.com/explorer/topics/edit](https://app.deepdots.com/explorer/topics/edit).
 
-Quién puede hacerlo: todas las personas que pueden ver feedback pueden ver los temas. Para editar el árbol necesitas el permiso **Jerarquía de temas** › **Editar**. Los roles estándar no lo incluyen: pídenos que configuremos un rol que lo tenga.
+Quién puede hacerlo: todas las personas que pueden ver feedback pueden ver los temas. Para editar el árbol necesitas el permiso **Jerarquía de temas** › **Editar**. Los editores lo tienen. Para otros roles, pide a tu administrador que les dé ese permiso.
 
 ## Mira los temas
 

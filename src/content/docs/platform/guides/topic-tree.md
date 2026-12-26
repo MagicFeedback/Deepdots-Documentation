@@ -15,7 +15,7 @@ Every piece of feedback is sorted into topics. The topics are grouped in a tree:
 
 Where: **Menu › Explorer** ([app.deepdots.com/explorer](https://app.deepdots.com/explorer)). The editor is at [app.deepdots.com/explorer/topics/edit](https://app.deepdots.com/explorer/topics/edit).
 
-Who can do this: everyone who can see feedback can view topics. Editing the tree needs the **Topic hierarchy** › **Edit** permission. The standard roles do not include it: ask us to set up a role that has it.
+Who can do this: everyone who can see feedback can view topics. Editing the tree needs the **Topic hierarchy** › **Edit** permission. Editors have it. For other roles, ask your admin to give them that permission.
 
 ## View the topics
 
