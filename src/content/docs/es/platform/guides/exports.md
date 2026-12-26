@@ -49,7 +49,7 @@ Los archivos CSV y Google Sheets siguen el periodo y los filtros de la página. 
 
 ## Conviene saber
 
-* **Filas**, **Columnas** y **Pivot** solo incluyen las respuestas cuyo análisis ha terminado. Puede faltar una respuesta enviada hace unos minutos. Las respuestas recibidas mientras el análisis de una integración está en pausa nunca se analizan, así que no aparecen en el panel ni en las exportaciones.
+* **Filas**, **Columnas** y **Pivot** solo incluyen las respuestas cuyo análisis ha terminado. Puede faltar una respuesta enviada hace unos minutos. Las respuestas recibidas mientras el análisis de una integración está en pausa no aparecen en el panel ni en las exportaciones, salvo que elijas analizarlas al reanudar.
 * Un CSV desde el menú de la fila, o con **Resultados** elegido, llega por un enlace de descarga que funciona durante 24 horas.
 * Los valores que se pasan en el enlace de la encuesta (parámetros de URL) no se exportan como columnas. Los ves en la pestaña **Metadatos** de cada respuesta.
 * Las fuentes sin feedback, como Google Cloud Storage, Amazon S3 y Amplitude, no tienen **Exportar**.

@@ -59,7 +59,7 @@ In **⋯**, **Assign** links metrics to the integration.
 1. Open **⋯** on the row and click **Pause analysis**.
 2. Confirm in **Pause analysis?**.
 
-New feedback is still saved but not analysed. The row shows **Analysis paused**. Click **Resume analysis** to start again.
+New feedback is still saved but not analysed. The row shows **Analysis paused**. Click **Resume analysis** to start again. If feedback arrived while paused, you can tick **Analyse them** to analyse it too. It counts towards your monthly analysis limit.
 
 For Google Cloud Storage and Amazon S3, **Pause** stops importing files: they wait in the bucket and are imported when you resume. For Amplitude, it stops the audience import.
 
@@ -71,7 +71,7 @@ To remove a source, click **Delete** in **⋯**.
 
 ## Good to know
 
-* Feedback saved while the analysis is paused is never analysed afterwards.
+* Feedback saved while the analysis is paused is analysed only if you tick **Analyse them** when you resume.
 * Pausing an app or website also stops its analytics from updating.
 * **Run analytics** in **⋯** starts an analytics run for an app or website. It needs a role that can also create research.
 * To export a source's feedback, see [Exports](/platform/guides/exports/).

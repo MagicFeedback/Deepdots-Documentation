@@ -59,7 +59,7 @@ En **⋯**, **Asignar** vincula métricas a la integración.
 1. Abre **⋯** en la fila y haz clic en **Pausar análisis**.
 2. Confirma en **Pausar el análisis?**.
 
-El feedback nuevo se sigue guardando, pero no se analiza. La fila muestra **Análisis en pausa**. Haz clic en **Reanudar análisis** para empezar de nuevo.
+El feedback nuevo se sigue guardando, pero no se analiza. La fila muestra **Análisis en pausa**. Haz clic en **Reanudar análisis** para empezar de nuevo. Si llegó feedback durante la pausa, puedes marcar **Analizarlas** para analizarlo también. Cuenta para tu límite mensual de análisis.
 
 En Google Cloud Storage y Amazon S3, **Pausar** detiene la importación de archivos: esperan en el bucket y se importan cuando reanudas. En Amplitude, detiene la importación de audiencias.
 
@@ -71,7 +71,7 @@ Para quitar una fuente, haz clic en **Eliminar** en **⋯**.
 
 ## Conviene saber
 
-* El feedback guardado mientras el análisis está en pausa nunca se analiza después.
+* El feedback guardado mientras el análisis está en pausa solo se analiza si marcas **Analizarlas** al reanudar.
 * Pausar una app o una web también detiene la actualización de su analítica.
 * **Ejecutar analítica** en **⋯** inicia una ejecución de analítica para una app o una web. Necesita un rol que también pueda crear research.
 * Para exportar el feedback de una fuente, consulta [Exportaciones](/es/platform/guides/exports/).

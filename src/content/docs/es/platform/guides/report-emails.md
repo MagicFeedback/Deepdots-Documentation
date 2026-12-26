@@ -55,4 +55,4 @@ También puedes abrir el menú de la acción en **Menú › Ajustes › Acciones
 * Una acción también puede enviar todos los informes de un tipo, o todos los informes. El panel lo muestra debajo de cada acción, por ejemplo **Todos los reports de este tipo**.
 * **Enviar una prueba** no está disponible para los correos de informes.
 * Una pregunta que se repite de forma programada en Research tiene su propio correo: la persona que preguntó recibe cada ejecución, y también quien esté en **Cc**. Consulta [Research](/es/platform/guides/requests/).
-* Regenerar un informe también lo vuelve a enviar por correo a sus destinatarios.
+* Regenerar un informe solo lo vuelve a enviar por email a sus destinatarios si marcas **Enviarlo de nuevo por email a sus destinatarios**. La casilla está desmarcada por defecto. Las ejecuciones programadas siempre envían el email.

@@ -49,7 +49,7 @@ Las horas están en la hora de Europa Central (CET, CEST en verano). Un informe 
 Abre el menú **⋯** en la fila de un informe:
 
 * **Editar**: cambia su nombre, su programación, sus datos y su contenido, y haz clic en **Guardar**.
-* **Regenerar**: vuelve a crear el informe ahora.
+* **Regenerar**: vuelve a crear el informe ahora. Sus destinatarios no reciben un email nuevo salvo que marques **Enviarlo de nuevo por email a sus destinatarios**.
 * **Copiar enlace**: un enlace al informe para tus compañeros.
 * **Eliminar**: quita el informe.
 
@@ -63,4 +63,4 @@ Para enviar un informe por correo cada vez que esté listo, consulta [Correos de
 
 * Un informe programado que no se ha generado cuando se esperaba muestra **Retrasado**. Lo vuelve a intentar en su siguiente hora, o puedes regenerarlo.
 * Las copias en Google Docs y Google Slides solo se comparten con tu propio correo.
-* **Editar** solo está disponible para los tipos de informe estándar. Los informes que guardaste desde el asistente no se pueden editar: pide al asistente que los vuelva a crear con el cambio.
+* **Editar** está disponible para los informes estándar y para los que guardaste desde el asistente. Puedes cambiar el nombre, la programación y los ajustes del informe. Guardar un cambio de nombre, descripción o programación no vuelve a ejecutar el informe; cambiar sus ajustes sí.

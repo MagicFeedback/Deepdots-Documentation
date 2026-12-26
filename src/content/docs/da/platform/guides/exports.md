@@ -49,7 +49,7 @@ CSV- og Google Sheets-filerne følger sidens periode og filtre. PDF'en er siden 
 
 ## Godt at vide
 
-* **Rækker**, **Kolonner** og **Pivot** indeholder kun besvarelser, hvis analyse er færdig. En besvarelse, der blev sendt for få minutter siden, kan mangle. Besvarelser, der modtages, mens analysen af en integration er sat på pause, bliver aldrig analyseret, så de vises hverken i panelet eller i eksporter.
+* **Rækker**, **Kolonner** og **Pivot** indeholder kun besvarelser, hvis analyse er færdig. En besvarelse, der blev sendt for få minutter siden, kan mangle. Besvarelser, der modtages, mens analysen af en integration er sat på pause, vises hverken i panelet eller i eksporter, medmindre du vælger at analysere dem, når du genoptager.
 * En CSV fra rækkemenuen, eller med **Resultater** valgt, kommer fra et downloadlink, der virker i 24 timer.
 * Værdier, der sendes med i undersøgelseslinket (URL-parametre), eksporteres ikke som kolonner. Se dem under fanen **Metadata** på hver besvarelse.
 * Kilder uden feedback, fx Google Cloud Storage, Amazon S3 og Amplitude, har ingen **Eksportér**.
