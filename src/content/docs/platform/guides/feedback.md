@@ -90,5 +90,5 @@ The Excel file follows the filters on the page. To export every answer of one so
 * New answers show **In queue** or **Processing** until the analysis ends. Their problems and praise appear when it is **Done**.
 * Answers can be in any language. Problems, praise and summaries are shown in the language of your product.
 * Saved filters are kept in your browser. They do not follow you to another computer.
-* People who can delete feedback also see **Regenerate** and **Delete** in **Details**. **Regenerate** analyses that answer again, at no extra cost and without counting towards your monthly analysis limit. Deleting cannot be undone.
+* In **Details**, people who can edit feedback see **Regenerate**, and people who can delete feedback see **Delete**. **Regenerate** analyses that answer again, at no extra cost and without counting towards your monthly analysis limit. Deleting cannot be undone.
 
