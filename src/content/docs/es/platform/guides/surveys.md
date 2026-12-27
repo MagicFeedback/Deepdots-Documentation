@@ -62,7 +62,7 @@ Desde la fila: **Editar encuesta**, **Ver resultados**, y en **⋯**: **Duplicar
 
 ## Conviene saber
 
-* Las respuestas enviadas mientras el análisis está en pausa se guardan, pero no se analizan, ni siquiera al reanudar.
+* Las respuestas enviadas mientras el análisis está en pausa se guardan, pero no se analizan. Al reanudar, marca **Analizarlas** para analizarlas también. Cuenta para tu límite mensual de análisis.
 * **Una respuesta por enlace** solo cuenta las respuestas terminadas después de activarlo. El nombre del parámetro no distingue mayúsculas y minúsculas.
 * Los valores de los parámetros se pueden añadir como columnas en las exportaciones del panel: elígelos en **Metadatos para añadir como columnas** (solo Filas o Columnas).
 * El enlace copiado ya contiene `?project=...`. Añade tus propios parámetros con `&`.
