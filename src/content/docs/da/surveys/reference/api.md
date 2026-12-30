@@ -87,7 +87,7 @@ await magicfeedback.send(
 
 ## `previewPage(selector, input, options?)`
 
-Renderer én side (med dens spørgsmål) fra creatoren **uden at ramme API'en** og uden at persistere svar. Bruges af MagicFeedback-dashboardet til live previews.
+Renderer én side (med dens spørgsmål) fra creatoren **uden at ramme API'en** og uden at persistere svar. Bruges af Deepdots-dashboardet til live previews.
 
 ```ts
 await magicfeedback.previewPage("preview-root", {

@@ -639,8 +639,8 @@ Svar gemmes altid på surveyens standardsprog, så rapporter og ruter virker sta
 
 ## Hvad du ikke kan ændre fra SDK'et
 
-- **Rækkefølge og indhold af spørgsmål** — de lever i MagicFeedback-dashboardet.
+- **Rækkefølge og indhold af spørgsmål** — de lever i Deepdots-dashboardet.
 - **API-endpoints** — vælges af `init({ env })` mellem `prod` og `dev`.
 - Listen af **understøttede spørgsmålstyper** — se [API-reference → Understøttede spørgsmålstyper](/da/surveys/reference/api/#supported-question-types).
 
-Har du brug for en spørgsmålstype, et layout eller en adfærd SDK'et ikke eksponerer, så tal med din MagicFeedback-kontakt frem for at patche SDK'et i userland.
+Har du brug for en spørgsmålstype, et layout eller en adfærd SDK'et ikke eksponerer, så tal med din Deepdots-kontakt frem for at patche SDK'et i userland.

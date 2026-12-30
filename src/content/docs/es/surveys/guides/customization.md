@@ -639,8 +639,8 @@ Las respuestas se guardan siempre en el idioma por defecto de la encuesta, así 
 
 ## Lo que no puedes cambiar desde el SDK
 
-- El **orden y contenido de las preguntas** — viven en el dashboard de MagicFeedback.
+- El **orden y contenido de las preguntas** — viven en el dashboard de Deepdots.
 - Los **endpoints de la API** — seleccionados por `init({ env })` entre `prod` y `dev`.
 - La lista de **tipos de pregunta soportados** — mira [Referencia de la API → Tipos de pregunta soportados](/es/surveys/reference/api/#supported-question-types).
 
-Si necesitas un tipo de pregunta, layout o comportamiento que el SDK no expone, habla con tu contacto de MagicFeedback en lugar de parchear el SDK en user-land.
+Si necesitas un tipo de pregunta, layout o comportamiento que el SDK no expone, habla con tu contacto de Deepdots en lugar de parchear el SDK en user-land.

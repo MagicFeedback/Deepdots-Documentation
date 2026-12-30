@@ -3,7 +3,7 @@ title: Instalación
 description: Añade @magicfeedback/native a tu proyecto.
 ---
 
-El MagicFeedback SDK se publica en npm como `@magicfeedback/native`. Esta documentación cubre la versión **2.2.48**, la última en npm. Para instalar exactamente esa versión, ejecuta:
+El Deepdots Surveys SDK se publica en npm como `@magicfeedback/native`. Esta documentación cubre la versión **2.2.48**, la última en npm. Para instalar exactamente esa versión, ejecuta:
 
 ```bash
 npm install @magicfeedback/native@2.2.48
@@ -57,7 +57,7 @@ Para React Native, mira la [referencia de React Native](/es/surveys/reference/re
 import magicfeedback from "@magicfeedback/native";
 
 magicfeedback.init({ env: "dev", debug: true });
-console.log("MagicFeedback SDK initialized");
+console.log("Deepdots Surveys SDK initialized");
 ```
 
 Si ves la línea de log sin errores, estás listo para renderizar un formulario — pasa al [Quickstart](/es/surveys/getting-started/quickstart/).

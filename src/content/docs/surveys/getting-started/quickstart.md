@@ -1,9 +1,9 @@
 ---
 title: Quickstart
-description: Render your first MagicFeedback form in three steps.
+description: Render your first Deepdots form in three steps.
 ---
 
-You need two values from MagicFeedback:
+You need two values from Deepdots:
 
 - `APP_ID` — your integration id
 - `PUBLIC_KEY` — your public key

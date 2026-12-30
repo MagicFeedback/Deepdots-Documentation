@@ -1,9 +1,9 @@
 ---
 title: Quickstart
-description: Render din første MagicFeedback-formular i tre trin.
+description: Render din første Deepdots-formular i tre trin.
 ---
 
-Du skal bruge to værdier fra MagicFeedback:
+Du skal bruge to værdier fra Deepdots:
 
 - `APP_ID` — dit integrations-id
 - `PUBLIC_KEY` — din public key

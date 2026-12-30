@@ -21,7 +21,7 @@ Fires when the form (or its start screen) is mounted and ready to be interacted 
 ```ts
 onLoadedEvent: ({ formData, progress, total, error }) => {
   if (error) {
-    console.error("MagicFeedback failed to load", error);
+    console.error("Deepdots failed to load", error);
     return;
   }
   analytics.track("survey_loaded", { progress, total });

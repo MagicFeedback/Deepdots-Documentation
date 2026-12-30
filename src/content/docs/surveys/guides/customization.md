@@ -639,8 +639,8 @@ Answers are always stored in the survey's default language, so reports and route
 
 ## What you cannot change from the SDK
 
-- The **order and content of questions** — those live in the MagicFeedback dashboard.
+- The **order and content of questions** — those live in the Deepdots dashboard.
 - The **API endpoints** — selected by `init({ env })` between `prod` and `dev`.
 - The list of **supported question types** — see [API reference → Supported question types](/surveys/reference/api/#supported-question-types).
 
-If you need a question type, layout, or behavior the SDK does not expose, talk to your MagicFeedback contact rather than patching the SDK in user-land.
+If you need a question type, layout, or behavior the SDK does not expose, talk to your Deepdots contact rather than patching the SDK in user-land.

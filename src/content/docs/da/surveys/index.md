@@ -1,15 +1,15 @@
 ---
-title: MagicFeedback SDK
-description: Render MagicFeedback-undersøgelser og formularer direkte inde i dit produkt, hvor du har brug for dem — fra en dedikeret side til en modal, drawer eller bottom sheet.
+title: Deepdots Surveys SDK
+description: Render Deepdots-undersøgelser og formularer direkte inde i dit produkt, hvor du har brug for dem — fra en dedikeret side til en modal, drawer eller bottom sheet.
 ---
 
-# MagicFeedback SDK
+# Deepdots Surveys SDK
 
-**MagicFeedback SDK** (`@magicfeedback/native`) er et browser-SDK, der renderer MagicFeedback-undersøgelser og formularer direkte ind i en DOM-container, du selv vælger. Du har fuld kontrol over hvor undersøgelsen vises, hvordan den ser ud, og hvad der sker før og efter hver indsendelse.
+**Deepdots Surveys SDK** (`@magicfeedback/native`) er et browser-SDK, der renderer Deepdots-undersøgelser og formularer direkte ind i en DOM-container, du selv vælger. Du har fuld kontrol over hvor undersøgelsen vises, hvordan den ser ud, og hvad der sker før og efter hver indsendelse.
 
 ## Hvad det gør
 
-- **Renderer** en hostet MagicFeedback-formular ind i et DOM-element, du peger på.
+- **Renderer** en hostet Deepdots-formular ind i et DOM-element, du peger på.
 - **Genoptager** en eksisterende undersøgelses-session via `sessionId`.
 - **Indsender** feedback direkte via API'en, når du selv ejer UI'et.
 - **Forhåndsviser** et enkelt spørgsmål eller en side lokalt til QA.
@@ -19,7 +19,7 @@ description: Render MagicFeedback-undersøgelser og formularer direkte inde i di
 
 - Det er **ikke** et modal- eller popup-framework. SDK'et tegner ingen modal, drawer eller bottom sheet — det renderer ind i den container, du giver det. Placér containeren hvor end dit produkt har brug for at vise undersøgelsen.
 - Det er **ikke** en WebView-wrapper. På webben renderes undersøgelsen som **alm. DOM inde i din side**, fuldt styleable med CSS.
-- Det er **ikke** en native renderer til React Native. Til React Native er den anbefalede vej at indlæse den hostede MagicFeedback-survey-URL i en `WebView` — se [React Native-referencen](/da/surveys/reference/react-native/).
+- Det er **ikke** en native renderer til React Native. Til React Native er den anbefalede vej at indlæse den hostede Deepdots-survey-URL i en `WebView` — se [React Native-referencen](/da/surveys/reference/react-native/).
 
 ## Typiske spørgsmål dette SDK besvarer
 
