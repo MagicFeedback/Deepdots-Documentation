@@ -1,6 +1,6 @@
 ---
 title: React
-description: Cómo usar el MagicFeedback SDK dentro de una aplicación React (web).
+description: Cómo usar el Deepdots Surveys SDK dentro de una aplicación React (web).
 ---
 
 ## Compatibilidad

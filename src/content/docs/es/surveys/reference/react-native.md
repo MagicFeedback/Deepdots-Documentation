@@ -1,13 +1,13 @@
 ---
 title: React Native
-description: Cómo mostrar encuestas de MagicFeedback en una app React Native vía WebView.
+description: Cómo mostrar encuestas de Deepdots en una app React Native vía WebView.
 ---
 
 ## Por qué esto es distinto de la web
 
-El MagicFeedback SDK es una librería **de navegador**: depende de `window`, `document` y `localStorage` para renderizar la UI de la encuesta directamente en el DOM. React Native no tiene DOM, así que el SDK **no se puede usar directamente** desde código RN.
+El Deepdots Surveys SDK es una librería **de navegador**: depende de `window`, `document` y `localStorage` para renderizar la UI de la encuesta directamente en el DOM. React Native no tiene DOM, así que el SDK **no se puede usar directamente** desde código RN.
 
-La vía soportada es renderizar la **URL de la encuesta alojada por MagicFeedback dentro de un `WebView`**. Eso te da:
+La vía soportada es renderizar la **URL de la encuesta alojada por Deepdots dentro de un `WebView`**. Eso te da:
 
 - La misma UI de encuesta que ven tus usuarios web, sin duplicar implementación nativa.
 - Todos los tipos de pregunta soportados por el SDK.
@@ -25,7 +25,7 @@ npm install react-native-webview
 
 Necesitas una URL pública que arranque el SDK y renderice un formulario. Dos opciones:
 
-1. **URL de encuesta alojada por MagicFeedback** — pídele a tu contacto en MagicFeedback la URL standalone para tu `appId`/`publicKey`.
+1. **URL de encuesta alojada por Deepdots** — pídele a tu contacto en Deepdots la URL standalone para tu `appId`/`publicKey`.
 2. **Página fina self-hosted** — un fichero HTML en tu CDN que cargue el SDK y renderice el formulario. Pasa `appId`, `publicKey` y cualquier metadata vía query params.
 
 Ejemplo de página self-hosted (`https://your-cdn.example.com/mf-survey.html`):
@@ -191,7 +191,7 @@ Mira [Customization](/es/surveys/guides/customization/) para la superficie compl
 
 ## Enviar desde RN sin WebView
 
-Si no necesitas la UI renderizada y solo quieres enviar feedback (p. ej. un prompt NPS one-off en UI nativa), puedes llamar a la API REST de MagicFeedback directamente desde RN — sin SDK. Es el mismo payload que el SDK envía internamente; pídele a tu contacto el contrato del endpoint para tu cuenta.
+Si no necesitas la UI renderizada y solo quieres enviar feedback (p. ej. un prompt NPS one-off en UI nativa), puedes llamar a la API REST de Deepdots directamente desde RN — sin SDK. Es el mismo payload que el SDK envía internamente; pídele a tu contacto el contrato del endpoint para tu cuenta.
 
 ## Errores comunes
 

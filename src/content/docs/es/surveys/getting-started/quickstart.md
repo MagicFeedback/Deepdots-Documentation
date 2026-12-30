@@ -1,9 +1,9 @@
 ---
 title: Quickstart
-description: Renderiza tu primer formulario de MagicFeedback en tres pasos.
+description: Renderiza tu primer formulario de Deepdots en tres pasos.
 ---
 
-Necesitas dos valores de MagicFeedback:
+Necesitas dos valores de Deepdots:
 
 - `APP_ID` — tu id de integración
 - `PUBLIC_KEY` — tu clave pública

@@ -87,7 +87,7 @@ await magicfeedback.send(
 
 ## `previewPage(selector, input, options?)`
 
-Renders one page (with its questions) from the survey creator **without hitting the API** and without persisting answers. Used by the MagicFeedback dashboard for live previews.
+Renders one page (with its questions) from the survey creator **without hitting the API** and without persisting answers. Used by the Deepdots dashboard for live previews.
 
 ```ts
 await magicfeedback.previewPage("preview-root", {

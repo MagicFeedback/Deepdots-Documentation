@@ -1,15 +1,15 @@
 ---
-title: MagicFeedback SDK
-description: Render MagicFeedback surveys and forms directly inside your product, wherever you need them — from a dedicated page to a modal, drawer, or bottom sheet.
+title: Deepdots Surveys SDK
+description: Render Deepdots surveys and forms directly inside your product, wherever you need them — from a dedicated page to a modal, drawer, or bottom sheet.
 ---
 
-# MagicFeedback SDK
+# Deepdots Surveys SDK
 
-The **MagicFeedback SDK** (`@magicfeedback/native`) is a browser SDK that renders MagicFeedback surveys and forms directly into a DOM container of your choice. You stay in full control of where the survey appears, how it looks, and what happens before and after each submission.
+The **Deepdots Surveys SDK** (`@magicfeedback/native`) is a browser SDK that renders Deepdots surveys and forms directly into a DOM container of your choice. You stay in full control of where the survey appears, how it looks, and what happens before and after each submission.
 
 ## What it does
 
-- **Renders** a hosted MagicFeedback form into any DOM element you point it to.
+- **Renders** a hosted Deepdots form into any DOM element you point it to.
 - **Resumes** an existing survey session by `sessionId`.
 - **Submits** feedback directly via API when you already own the UI.
 - **Previews** a single question or page locally for QA.
@@ -19,7 +19,7 @@ The **MagicFeedback SDK** (`@magicfeedback/native`) is a browser SDK that render
 
 - It is **not** a modal or popup framework. The SDK does not draw a modal, drawer, or bottom sheet — it renders into whatever container you give it. Place that container wherever your product needs the survey to appear.
 - It is **not** a WebView wrapper. On the web, the survey is rendered as **plain DOM inside your page**, fully styleable with CSS.
-- It is **not** a React Native native renderer. For React Native, the recommended path is to load the hosted MagicFeedback survey URL inside a `WebView` — see the [React Native reference](/surveys/reference/react-native/).
+- It is **not** a React Native native renderer. For React Native, the recommended path is to load the hosted Deepdots survey URL inside a `WebView` — see the [React Native reference](/surveys/reference/react-native/).
 
 ## Typical questions answered by this SDK
 

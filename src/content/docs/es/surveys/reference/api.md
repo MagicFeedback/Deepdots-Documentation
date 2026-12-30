@@ -88,7 +88,7 @@ await magicfeedback.send(
 
 ## `previewPage(selector, input, options?)`
 
-Renderiza una página (con sus preguntas) del creator **sin tocar la API** ni persistir respuestas. Lo usa el dashboard de MagicFeedback para previsualizar en vivo.
+Renderiza una página (con sus preguntas) del creator **sin tocar la API** ni persistir respuestas. Lo usa el dashboard de Deepdots para previsualizar en vivo.
 
 ```ts
 await magicfeedback.previewPage("preview-root", {

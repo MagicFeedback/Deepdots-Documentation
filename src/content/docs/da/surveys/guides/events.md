@@ -21,7 +21,7 @@ Fyrer når formularen (eller dens start-skærm) er monteret og klar til interakt
 ```ts
 onLoadedEvent: ({ formData, progress, total, error }) => {
   if (error) {
-    console.error("MagicFeedback failed to load", error);
+    console.error("Deepdots failed to load", error);
     return;
   }
   analytics.track("survey_loaded", { progress, total });

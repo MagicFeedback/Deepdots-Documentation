@@ -3,7 +3,7 @@ title: Installation
 description: Tilføj @magicfeedback/native til dit projekt.
 ---
 
-MagicFeedback SDK'et er publiceret på npm som `@magicfeedback/native`. Denne dokumentation dækker version **2.2.48**, den seneste på npm. For at installere præcis den version, kør:
+Deepdots Surveys SDK'et er publiceret på npm som `@magicfeedback/native`. Denne dokumentation dækker version **2.2.48**, den seneste på npm. For at installere præcis den version, kør:
 
 ```bash
 npm install @magicfeedback/native@2.2.48
@@ -57,7 +57,7 @@ Til React Native, se [React Native-referencen](/da/surveys/reference/react-nativ
 import magicfeedback from "@magicfeedback/native";
 
 magicfeedback.init({ env: "dev", debug: true });
-console.log("MagicFeedback SDK initialized");
+console.log("Deepdots Surveys SDK initialized");
 ```
 
 Hvis log-linjen vises uden fejl, er du klar til at rendere en formular — videre til [Quickstart](/da/surveys/getting-started/quickstart/).
